@@ -4,6 +4,14 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Complete final local validation of the PR75 test-only correction. Root adopts
+  the exact web baseline (51,302 bytes); one normal replay passes 1,331 tests / 202
+  inputs and reproduces all 17 accepted outputs byte for byte through sanitized
+  local packaging (3,331,140 bytes), without upload. Reuse source-qualified
+  infrastructure 20/20 for unchanged code; do not claim a new execution. Preserve
+  frozen production/build, all history and debts. Publication/new-head review/CI,
+  exact-merge acceptance and full T38 remain OPEN.
+
 - Complete final local validation of all five accepted PR75 second-review
   corrections. Root adopts the exact web baseline, 51,180 bytes; one normal replay
   passes 1,331 tests / 202 inputs with all 824 ratio/uncovered contexts and 16 floors

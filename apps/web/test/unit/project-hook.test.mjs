@@ -118,11 +118,14 @@ for (const phase of ['workspace', 'project', 'task'])
         'error',
         'the authority probe creates fresh failure feedback',
       );
-      // WorkspaceFailure exposes status/code only; its accepted transport has no requestId.
-      assert.equal(
-        hook.state.requestId,
-        failure === '503' && phase !== 'workspace' ? 'retry-authority' : null,
-      );
+      if (failure === '503' && phase !== 'workspace') {
+        assert.equal(hook.state.requestId, 'retry-authority', 'new correlated failure feedback');
+      } else {
+        // Contract documentation only: these four values were already null. Fresh
+        // feedback is proved independently by the public null-outcome -> error transition.
+        // WorkspaceFailure remains status/code-only; native offline has no request ID.
+        assert.equal(hook.state.requestId, null, 'accepted uncorrelated failure contract');
+      }
       assert.deepEqual(hook.state.retryTarget, captured);
       assert.equal(browser.posts().length, 1);
       browser.server.mutate = () => Response.json(task(1, 'a', 'p', 2));

@@ -241,12 +241,36 @@ for (const kind of ['project', 'task'])
     assert.equal(b.posts().length, 0);
     const fresh = isTask ? task(1, 'a', 'p', 2) : project('p', 'a', 2);
     b.server.responses.set(path, fresh);
+    if (isTask) {
+      const page = b.server.taskPage('a');
+      b.server.responses.set('/api/v1/workspaces/a/projects/p/tasks', {
+        ...page,
+        items: page.items.map((row) =>
+          row.id === fresh.id ? { ...row, version: fresh.version } : row,
+        ),
+      });
+    } else {
+      const catalogue = b.state.canonical.projects;
+      b.server.responses.set('/api/v1/workspaces/a/projects', {
+        ...catalogue,
+        items: catalogue.items.map((row) => (row.id === fresh.id ? fresh : row)),
+      });
+    }
     await act(async () => held.resolve(Response.json(fresh)));
     await act(async () => b.state.canonical.refresh());
     assert.equal(b.state.content.formAuthorized, true);
     assert.equal(b.state.content.formAwaitingAuthority, false);
     assert.equal((isTask ? b.state.canonical.task : b.state.canonical.project).version, 2);
     assert.notEqual(fresh.version, captured.expectedVersion);
+    assert.equal(
+      (isTask ? b.state.canonical.tasks : b.state.canonical.projects).items.find(
+        (row) => row.id === fresh.id,
+      ).version,
+      2,
+    );
+    assert.equal(b.server.version, 1, 'unrelated default entity versions are unchanged');
+    if (isTask)
+      assert.equal(b.state.canonical.tasks.items.find((row) => row.id === 't2').version, 1);
     assert.equal(
       isTask ? b.state.content.taskValue.title : b.state.content.projectValue.name,
       'Typed while authority pending',

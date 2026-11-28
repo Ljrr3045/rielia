@@ -10,9 +10,14 @@ import {
   identitySession,
 } from './dom-harness.mjs';
 import { projectBrowser, project, task } from './project-hook-harness.mjs';
+import {
+  beginProjectViewObservation,
+  registerProjectViewObservation,
+} from './project-view-observer.mjs';
 
-// Only stylesheet loading and finite browser/HTTP boundaries are replaced.
-// The actual screen, forms, focus hooks, controller and transports execute.
+// Stylesheets and finite browser/HTTP boundaries are replaced; named public
+// hook/component ports are transparently observed. The actual screen, forms,
+// focus hooks, controller and transports still execute.
 const css = registerHooks({
   resolve(specifier, context, next) {
     // Node ESM requires the extension; execute the real installed Next Link.
@@ -27,7 +32,9 @@ const css = registerHooks({
     return next(url, context);
   },
 });
+const observationModules = registerProjectViewObservation();
 const { ProjectsView } = await import('../../src/app/projects/projects-view.tsx');
+observationModules.deregister();
 css.deregister();
 
 // A real background project authority GET must not remove the captured dialog
@@ -98,7 +105,14 @@ test('R1 task400 feedback dismiss', async (t) => {
   assert.equal(b.posts().length, 1, 'dismissal cannot queue a replacement save');
 });
 
-async function mount(t, search = '?workspace=a&project=p', lang = 'en', configure = () => {}) {
+async function mount(
+  t,
+  search = '?workspace=a&project=p',
+  lang = 'en',
+  configure = () => {},
+  observe = false,
+) {
+  const observation = observe ? beginProjectViewObservation() : null;
   const b = projectBrowser(t, search);
   b.server.rows = 2;
   b.replace(b.window, 'matchMedia', (media) => ({
@@ -130,6 +144,7 @@ async function mount(t, search = '?workspace=a&project=p', lang = 'en', configur
       await b.unmount();
     } finally {
       restores.reverse().forEach((restore) => restore());
+      observation?.stop();
     }
   });
   async function flush() {
@@ -164,7 +179,7 @@ async function mount(t, search = '?workspace=a&project=p', lang = 'en', configur
     });
   }
   await flush();
-  return { ...b, flush, click, input };
+  return { ...b, flush, click, input, observation };
 }
 
 for (const lang of ['en', 'es'])
@@ -1479,8 +1494,12 @@ for (const operation of ['edit', 'archive', 'restore'])
         record.capabilities.canArchive = false;
         record.capabilities.canEdit = false;
       }
-      const b = await mount(t, '?workspace=a&project=p&task=t1', 'en', (browser) =>
-        browser.server.responses.set(taskPath, record),
+      const b = await mount(
+        t,
+        '?workspace=a&project=p&task=t1',
+        'en',
+        (browser) => browser.server.responses.set(taskPath, record),
+        true,
       );
       await b.clock.advance(500);
       await b.click(
@@ -1501,6 +1520,9 @@ for (const operation of ['edit', 'archive', 'restore'])
           : operation === 'archive'
             ? 'Archive task'
             : 'Restore task';
+      assert.equal(b.observation.hook.draft, null, 'no real incumbent before any authority GET');
+      assert.equal(b.observation.stages.length, 0);
+      assert.equal(b.observation.submits.length, 0);
       const held = b.server.holdNext(taskPath);
       await act(async () =>
         b.server.streams
@@ -1508,11 +1530,9 @@ for (const operation of ['edit', 'archive', 'restore'])
           .emit({ type: 'invalidate', entity: 'task', projectId: 'p', id: 't1', version: 2 }),
       );
       assert.ok(held.request);
-      assert.equal(
-        queryByRole(b.container, 'button', { name: 'Discard draft', exact: true }),
-        null,
-        'no incumbent command can normalize a wrongly rebased form version',
-      );
+      assert.equal(b.observation.hook.draft, null, 'the real public owner has no incumbent');
+      assert.equal(b.observation.stages.length, 0, 'opening/suspending never stages a command');
+      assert.equal(b.observation.submits.length, 0);
       assert.equal(getByRole(b.container, 'dialog'), form);
       assert.equal(getByRole(form, 'button', { name: action, exact: true }).disabled, true);
       await b.click(action, form);
@@ -1552,6 +1572,9 @@ for (const operation of ['edit', 'archive', 'restore'])
       assert.equal(getByRole(b.container, 'dialog'), form);
       assert.equal(getByRole(form, 'button', { name: action, exact: true }).disabled, false);
       assert.equal(b.container.querySelector('[data-detail-heading]').textContent, fresh.title);
+      assert.equal(b.observation.hook.task.version, 2);
+      assert.equal(b.observation.hook.draft, null);
+      assert.equal(b.observation.stages.length, 0);
       if (operation === 'edit') {
         assert.equal(getByRole(form, 'textbox', { name: /^Title/ }).value, record.title);
         // First stage occurs only after the genuinely newer authority GET; no incumbent
@@ -1566,6 +1589,12 @@ for (const operation of ['edit', 'archive', 'restore'])
         });
       await b.click(action, form);
       assert.equal(b.posts().length, 1);
+      assert.ok(b.observation.stages.length > 0, 'the real public stage port executed');
+      assert.ok(
+        b.observation.stages.every((command) => command.expectedVersion === 1),
+        'the form itself supplies its captured version before controller normalization',
+      );
+      assert.equal(b.observation.submits.length, 1);
       assert.equal(
         JSON.parse(b.posts()[0].options.body).expectedVersion,
         1,
@@ -1702,10 +1731,16 @@ for (const mode of ['visibility', 'access'])
         },
       ],
     };
-    const b = await mount(t, undefined, 'en', (browser) => {
-      browser.server.responses.set(projectPath, record);
-      browser.server.responses.set(`${projectPath}/access`, access);
-    });
+    const b = await mount(
+      t,
+      undefined,
+      'en',
+      (browser) => {
+        browser.server.responses.set(projectPath, record);
+        browser.server.responses.set(`${projectPath}/access`, access);
+      },
+      true,
+    );
     await b.clock.advance(500);
     await b.click('Access');
     const form = getByRole(b.container, 'dialog');
@@ -1732,13 +1767,51 @@ for (const mode of ['visibility', 'access'])
     assert.equal(queryByRole(form, 'button', { name: 'Grant access', exact: true }), null);
     assert.equal(getByRole(form, 'button', { name: 'Close', exact: true }).disabled, false);
     assert.equal(b.posts().length, 0);
+    const observation = b.observation;
+    const member = () => observation.panel.access.items.find((row) => row.principalId === 'person');
+    assert.equal(observation.panel.authoritySuspended, true);
+    assert.equal(observation.hook.project.id, 'p');
+    assert.equal(observation.hook.project.capabilities.canManageAccess, true);
+    assert.equal(member().capabilities.canGrant, true);
+    assert.equal(observation.hook.policyDraft, null);
+    assert.equal(observation.hook.moveDraft, null);
+    assert.equal(observation.hook.mutationPending, null);
+    assert.equal(observation.hook.policyRetryTarget, null);
+    assert.equal(observation.hook.retryTarget, null);
+    assert.equal(observation.hook.moveRetryTarget, null);
+    // Call the latest real callback ports, independently of disabled native clicks.
+    await act(async () => {
+      observation.panel.onStageVisibility('private');
+      observation.panel.onReviewAccess(member(), 'active');
+    });
+    assert.equal(
+      observation.stages.length,
+      0,
+      'suspended handlers do not reach the real stage port',
+    );
+    assert.equal(observation.submits.length, 0);
+    assert.equal(observation.hook.policyDraft, null);
+    assert.equal(b.posts().length, 0);
     await act(async () => first.resolve(Response.json(record)));
     await b.flush();
     assert.equal(grant.disabled, false);
+    assert.equal(observation.panel.authoritySuspended, false);
     if (mode === 'visibility') {
       await act(async () => getByRole(form, 'radio', { name: /Private/ }).click());
-      await b.click('Review change', form);
-    } else await b.click('Grant access to Private access member', form);
+      await act(async () => observation.panel.onStageVisibility('private'));
+    } else await act(async () => observation.panel.onReviewAccess(member(), 'active'));
+    await b.flush();
+    assert.equal(
+      observation.stages.length,
+      1,
+      'the same public stage port executes when authorized',
+    );
+    assert.equal(
+      observation.stages[0].type,
+      mode === 'visibility' ? 'change-visibility' : 'change-access',
+    );
+    assert.equal(observation.stages[0].expectedVersion, 1);
+    assert.ok(observation.hook.policyDraft, 'submission has a valid incumbent policy command');
     const action = mode === 'visibility' ? 'Change visibility' : 'Grant access';
     const held = b.server.holdNext(projectPath);
     await act(async () =>
@@ -1755,6 +1828,24 @@ for (const mode of ['visibility', 'access'])
     assert.equal(getByRole(form, 'button', { name: action, exact: true }).disabled, true);
     await b.click(action, form);
     assert.equal(b.posts().length, 0);
+    assert.equal(observation.panel.authoritySuspended, true);
+    assert.ok(observation.hook.policyDraft);
+    assert.equal(observation.hook.moveDraft, null);
+    assert.equal(observation.hook.mutationPending, null);
+    assert.equal(observation.hook.policyPending, null);
+    assert.equal(observation.hook.policyRetryTarget, null);
+    assert.equal(observation.hook.retryTarget, null);
+    assert.equal(observation.hook.moveRetryTarget, null);
+    await act(async () =>
+      mode === 'visibility' ? observation.panel.onSubmitVisibility() : observation.panel.onSubmit(),
+    );
+    assert.equal(observation.stages.length, 1);
+    assert.equal(
+      observation.submits.length,
+      0,
+      'the suspended submit handler never calls its real port',
+    );
+    assert.equal(b.posts().length, 0);
     await act(async () => held.resolve(Response.json({ code: 'unavailable' }, { status: 503 })));
     await b.flush();
     assert.equal(getByRole(b.container, 'dialog'), form);
@@ -1767,8 +1858,17 @@ for (const mode of ['visibility', 'access'])
     assert.equal(getByRole(b.container, 'dialog'), form);
     assert.equal(getByRole(form, 'button', { name: action, exact: true }).disabled, false);
     assert.equal(b.posts().length, 0);
+    assert.equal(observation.panel.authoritySuspended, false);
     b.server.mutate = () => Response.json({ ...record, version: 3 });
-    await b.click(action, form);
+    await act(async () =>
+      mode === 'visibility' ? observation.panel.onSubmitVisibility() : observation.panel.onSubmit(),
+    );
+    await b.flush();
+    assert.equal(
+      observation.submits.length,
+      1,
+      'the same real submit port executes when authorized',
+    );
     assert.equal(b.posts().length, 1);
     assert.equal(JSON.parse(b.posts()[0].options.body).expectedVersion, 1);
     await b.click('Close', form);

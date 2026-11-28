@@ -362,7 +362,7 @@
     },
     "apps/web/src/app/projects/projects-view.tsx": {
       "branches": {
-        "covered": 198,
+        "covered": 201,
         "total": 251
       },
       "functions": {
@@ -370,11 +370,11 @@
         "total": 42
       },
       "lines": {
-        "covered": 146,
+        "covered": 148,
         "total": 189
       },
       "statements": {
-        "covered": 150,
+        "covered": 153,
         "total": 206
       }
     },
@@ -1847,18 +1847,19 @@
       "apps/web/test/unit/identity-hook.test.mjs": "c9b0ae7bd603ab0e6cb375bb65106ff466bbfa46ebafa3803fdec0db6266ff2a",
       "apps/web/test/unit/identity-view.test.mjs": "5906ae34ba9b93abc070879303bebc326bc51853c6fb31366d4a03d8417d620a",
       "apps/web/test/unit/mutation-witness.mjs": "ad5ea2e60af38550c56dab4bd4cdcf33d4a8cd74319c02a311aacaa9501fc268",
-      "apps/web/test/unit/project-content-forms.test.mjs": "e1fcf95b6d6a00794239b4e24d575b8d5b215efeb09808b2209e3af05f89f0fd",
+      "apps/web/test/unit/project-content-forms.test.mjs": "c96c894faf820814fb4d0ba3f2372dcba008d41d8496f0a73ac96ac990792f5b",
       "apps/web/test/unit/project-content-model.test.mjs": "ded751e8601f571d4536bdbeeb017752d5175e1723fbf7ee5bc7547423c2bd01",
       "apps/web/test/unit/project-dom-hooks.test.mjs": "fed7602ba90530cc2463794b6cf1beabfbada2704224cb30230f508faf756ed0",
       "apps/web/test/unit/project-hook-harness.mjs": "35a109eeb7959de6bd15b1d9fa7bf009851ecf3bf231aa44ac5ad23ae27638af",
-      "apps/web/test/unit/project-hook.test.mjs": "a5755f3b3941777a40d77c9a97d550dffa51d9b9e1e70e22ee4727cd849575c1",
+      "apps/web/test/unit/project-hook.test.mjs": "767987c15bdb9a5e15422f498fe8dff6b64fa35a6254062c3c5c31af8c1fd259",
       "apps/web/test/unit/project-interaction-harness.mjs": "29839e4cf4e30c3b70665c58f57a2172021f501600e7b1fa3a89eb8f1b5429c7",
       "apps/web/test/unit/project-navigation-focus.test.mjs": "735d3a714873f43c3df6f3515a42c7bd9f4580c193842da078cac2b96ce4192f",
-      "apps/web/test/unit/project-recovery.test.mjs": "faabe68f221270ffa22c89b2bbfbc266df58b2a45de199441b7089ce7960184e",
+      "apps/web/test/unit/project-recovery.test.mjs": "56e9b16bb4bea2436a9f827c2a749160029153f855c62b587d4dd372479605b4",
       "apps/web/test/unit/project-sprint-location.test.mjs": "d1fbc0d52afdc4f2d9327697d0bbdae9404c47ef74fe0b0e4a64ddbe8e989ea9",
       "apps/web/test/unit/project-task-fixtures.mjs": "27ffdbd9a87ff8077fd3962fefd10914ff36c63166d07b4bd36884add83a5b3b",
       "apps/web/test/unit/project-task-query-owner.test.mjs": "bb366cdb6c6298a1eeafe0d0c8ed1c9fbe20848949b5345695f899f487c8f3cb",
       "apps/web/test/unit/project-task-query-pages.test.mjs": "55120bce2ac1b38f513910bcaa3c54b271813c1260cf0ec60f899f7beaf65625",
+      "apps/web/test/unit/project-view-observer.mjs": "c7e19c1e4fe077da422c823aa375554e5a0cfeef7de2a8dafbd85644534a3b52",
       "apps/web/test/unit/sprint-client-fixtures.mjs": "f7cca8e2db1092faab0623cf15a801a7cd51ea65549bb6953118d8f1393a5cc9",
       "apps/web/test/unit/sprint-close.test.mjs": "18a67b7346560f45f1d9ef92b174840a56d4ad65f49fbc2f0ef88ade6b6487e7",
       "apps/web/test/unit/sprint-controller.test.mjs": "bc8e751b736f0a3212a18cd251e7b98f6bfd4abc5e77ee38b729f5c03d300c25",
@@ -1889,7 +1890,7 @@
   "scope": "web",
   "total": {
     "branches": {
-      "covered": 5889,
+      "covered": 5892,
       "total": 7783
     },
     "functions": {
@@ -1897,11 +1898,11 @@
       "total": 1618
     },
     "lines": {
-      "covered": 4800,
+      "covered": 4802,
       "total": 5868
     },
     "statements": {
-      "covered": 5313,
+      "covered": 5316,
       "total": 6661
     }
   }
