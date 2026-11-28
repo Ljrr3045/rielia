@@ -4,6 +4,14 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Complete final local validation of all five accepted PR75 second-review
+  corrections. Root adopts the exact web baseline, 51,180 bytes; one normal replay
+  passes 1,331 tests / 202 inputs with all 824 ratio/uncovered contexts and 16 floors
+  retained. Infrastructure passes 20/20; all 17 reports are byte-exact across measure,
+  replay and sanitized local artifacts (3,331,020 bytes), without upload. Preserve
+  frozen source/build, all historical failures and owned debts. Publication,
+  current-head review/CI, exact-merge acceptance and full T38 remain OPEN.
+
 - Record coordinator-only adoption of the exact PR75 correction web baseline.
   The normal1,325-test/202-input replay reproduces all17 accepted outputs, retaining
   all824 ratio/uncovered contexts and16floors. Official infrastructure20/20 and

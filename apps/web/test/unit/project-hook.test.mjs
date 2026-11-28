@@ -77,6 +77,10 @@ for (const phase of ['workspace', 'project', 'task'])
       await act(async () => hook.state.submit());
       const captured = hook.state.retryTarget;
       const original = browser.posts()[0];
+      assert.equal(hook.state.outcome, 'error');
+      await act(async () => hook.state.dismissOutcome());
+      assert.equal(hook.state.outcome, null, 'clear the previous unknown-write feedback');
+      assert.deepEqual(hook.state.retryTarget, captured);
       const path =
         phase === 'workspace'
           ? '/api/v1/workspaces/a'
@@ -109,7 +113,16 @@ for (const phase of ['workspace', 'project', 'task'])
         null,
         'a public explicit retry must settle rather than leak a rejected probe',
       );
-      assert.equal(hook.state.outcome, 'error');
+      assert.equal(
+        hook.state.outcome,
+        'error',
+        'the authority probe creates fresh failure feedback',
+      );
+      // WorkspaceFailure exposes status/code only; its accepted transport has no requestId.
+      assert.equal(
+        hook.state.requestId,
+        failure === '503' && phase !== 'workspace' ? 'retry-authority' : null,
+      );
       assert.deepEqual(hook.state.retryTarget, captured);
       assert.equal(browser.posts().length, 1);
       browser.server.mutate = () => Response.json(task(1, 'a', 'p', 2));
@@ -122,129 +135,117 @@ for (const phase of ['workspace', 'project', 'task'])
       );
     });
 
-test(
-  'standalone task navigation retains its page while a write is pending without queuing a later view',
-  { timeout: 30000 },
-  async (t) => {
-    const { browser, hook } = await mounted(t);
-    await act(async () => hook.state.stage(createDraft()));
-    const held = browser.server.holdNext((request) => request.options.method === 'POST');
-    let saving;
-    await act(async () => {
-      saving = hook.state.submit();
-    });
-    const originalURL = hook.state.url;
-    await act(async () => {
-      await hook.state.setTaskScope('mine');
-      await hook.state.setSearchQuery('pending search');
-      await hook.state.setDiscoveryProject('p');
-      await hook.state.setTaskLayout('board');
-      await hook.state.setTaskFilters({ status: 'todo' });
-      await hook.state.setTaskColumn('done');
-    });
-    assert.equal(hook.state.url, originalURL);
-    assert.equal(hook.state.integratedNavigation, null);
-    assert.equal(hook.state.mutationPending, 'create-task');
-    assert.equal(browser.posts().length, 1);
-    await act(async () => {
-      held.resolve(Response.json(task(115), { status: 201 }));
-      await saving;
-    });
-    await browser.clock.advance(500);
-    assert.equal(hook.state.taskScope, 'project');
-    assert.equal(hook.state.taskView.layout, 'list');
-    assert.equal(hook.state.taskView.column, 'backlog');
-    assert.deepEqual(hook.state.taskView.filters, {});
-    assert.equal(hook.state.integratedNavigation, null);
-    assert.equal(browser.posts().length, 1);
-  },
-);
+// Original case description: standalone task navigation retains its page while a write is pending without queuing a later view
+test('R2 case 21', { timeout: 30000 }, async (t) => {
+  const { browser, hook } = await mounted(t);
+  await act(async () => hook.state.stage(createDraft()));
+  const held = browser.server.holdNext((request) => request.options.method === 'POST');
+  let saving;
+  await act(async () => {
+    saving = hook.state.submit();
+  });
+  const originalURL = hook.state.url;
+  await act(async () => {
+    await hook.state.setTaskScope('mine');
+    await hook.state.setSearchQuery('pending search');
+    await hook.state.setDiscoveryProject('p');
+    await hook.state.setTaskLayout('board');
+    await hook.state.setTaskFilters({ status: 'todo' });
+    await hook.state.setTaskColumn('done');
+  });
+  assert.equal(hook.state.url, originalURL);
+  assert.equal(hook.state.integratedNavigation, null);
+  assert.equal(hook.state.mutationPending, 'create-task');
+  assert.equal(browser.posts().length, 1);
+  await act(async () => {
+    held.resolve(Response.json(task(115), { status: 201 }));
+    await saving;
+  });
+  await browser.clock.advance(500);
+  assert.equal(hook.state.taskScope, 'project');
+  assert.equal(hook.state.taskView.layout, 'list');
+  assert.equal(hook.state.taskView.column, 'backlog');
+  assert.deepEqual(hook.state.taskView.filters, {});
+  assert.equal(hook.state.integratedNavigation, null);
+  assert.equal(browser.posts().length, 1);
+});
 
-test(
-  'real stream hints supersede an aborted page and preserve the latest authorized reset',
-  { timeout: 30_000 },
-  async (t) => {
-    const { browser, hook } = await mounted(t);
-    const before = browser.reads(tasksPath).length;
-    browser.server.title = 'Earlier commit';
-    browser.server.version = 2;
-    const snapshot = browser.server.taskPage();
-    const held = browser.server.holdNext(tasksPath);
-    await emit(browser, hint(2));
-    assert.ok(held.request);
-    const sessions = browser.reads('/api/v1/identity/session').length;
-    browser.server.title = 'Latest committed';
-    browser.server.version = 3;
-    await emit(browser, { type: 'reset' });
-    await emit(browser, hint(3));
-    assert.equal(
-      browser.reads('/api/v1/identity/session').length,
-      sessions + 1,
-      'the reset verifies once after cancelling the obsolete native-signal read',
-    );
-    assert.equal(held.request.options.signal.aborted, true);
-    await act(async () => held.resolve(Response.json(snapshot)));
-    await browser.clock.advance(500);
-    assert.equal(hook.state.tasks.items[0].title, 'Latest committed 1');
-    assert.equal(hook.state.tasks.items[0].version, 3);
-    assert.equal(
-      browser.reads(tasksPath).length,
-      before + 2,
-      'one obsolete held request and one authorized coalesced follow-up',
-    );
-    assert.equal(hook.state.refreshRequired, false);
-    const settled = browser.requests.length;
-    await browser.clock.advance(500);
-    assert.equal(browser.requests.length, settled);
-  },
-);
+// Original case description: real stream hints supersede an aborted page and preserve the latest authorized reset
+test('R2 case 29', { timeout: 30_000 }, async (t) => {
+  const { browser, hook } = await mounted(t);
+  const before = browser.reads(tasksPath).length;
+  browser.server.title = 'Earlier commit';
+  browser.server.version = 2;
+  const snapshot = browser.server.taskPage();
+  const held = browser.server.holdNext(tasksPath);
+  await emit(browser, hint(2));
+  assert.ok(held.request);
+  const sessions = browser.reads('/api/v1/identity/session').length;
+  browser.server.title = 'Latest committed';
+  browser.server.version = 3;
+  await emit(browser, { type: 'reset' });
+  await emit(browser, hint(3));
+  assert.equal(
+    browser.reads('/api/v1/identity/session').length,
+    sessions + 1,
+    'the reset verifies once after cancelling the obsolete native-signal read',
+  );
+  assert.equal(held.request.options.signal.aborted, true);
+  await act(async () => held.resolve(Response.json(snapshot)));
+  await browser.clock.advance(500);
+  assert.equal(hook.state.tasks.items[0].title, 'Latest committed 1');
+  assert.equal(hook.state.tasks.items[0].version, 3);
+  assert.equal(
+    browser.reads(tasksPath).length,
+    before + 2,
+    'one obsolete held request and one authorized coalesced follow-up',
+  );
+  assert.equal(hook.state.refreshRequired, false);
+  const settled = browser.requests.length;
+  await browser.clock.advance(500);
+  assert.equal(browser.requests.length, settled);
+});
 
-test(
-  'a reset received during initial loading is flushed when the actual hook becomes ready',
-  { timeout: 30_000 },
-  async (t) => {
-    const browser = projectBrowser(t);
-    const oldPage = browser.server.taskPage();
-    const held = browser.server.holdNext(tasksPath);
-    const hook = await mountHook(browser, useProjectTasks);
-    assert.equal(hook.state.status, 'loading');
-    assert.ok(held.request);
-    assert.equal(
-      browser.server.streams.filter((stream) => !stream.request.options.signal.aborted).length,
-      1,
-    );
-    browser.server.title = 'After initial reset';
-    browser.server.version = 2;
-    await act(async () => held.resolve(Response.json(oldPage)));
-    await browser.clock.advance(500);
-    assert.equal(hook.state.tasks.items[0].title, 'After initial reset 1');
-    assert.equal(hook.state.tasks.items[0].version, 2);
-    assert.equal(hook.state.refreshRequired, false);
-  },
-);
+// Original case description: a reset received during initial loading is flushed when the actual hook becomes ready
+test('R2 case 28', { timeout: 30_000 }, async (t) => {
+  const browser = projectBrowser(t);
+  const oldPage = browser.server.taskPage();
+  const held = browser.server.holdNext(tasksPath);
+  const hook = await mountHook(browser, useProjectTasks);
+  assert.equal(hook.state.status, 'loading');
+  assert.ok(held.request);
+  assert.equal(
+    browser.server.streams.filter((stream) => !stream.request.options.signal.aborted).length,
+    1,
+  );
+  browser.server.title = 'After initial reset';
+  browser.server.version = 2;
+  await act(async () => held.resolve(Response.json(oldPage)));
+  await browser.clock.advance(500);
+  assert.equal(hook.state.tasks.items[0].title, 'After initial reset 1');
+  assert.equal(hook.state.tasks.items[0].version, 2);
+  assert.equal(hook.state.refreshRequired, false);
+});
 
-test(
-  'hidden browser events avoid reads while visible return reconnects and refreshes current data',
-  { timeout: 30_000 },
-  async (t) => {
-    const { browser, hook } = await mounted(t);
-    const before = browser.requests.length;
-    const oldStream = browser.server.streams.at(-1);
-    await browser.visibility('hidden');
-    for (const event of ['focus', 'pageshow', 'online']) await browser.event(event);
-    await browser.clock.advance(500);
-    assert.equal(browser.requests.length, before);
-    browser.server.title = 'Visible return';
-    await browser.visibility('visible');
-    await browser.clock.advance(500);
-    assert.equal(hook.state.tasks.items[0].title, 'Visible return 1');
-    assert.equal(oldStream.request.options.signal.aborted, true);
-    assert.equal(hook.state.streamStatus, 'live');
-    const settled = browser.requests.length;
-    await browser.clock.advance(500);
-    assert.equal(browser.requests.length, settled);
-  },
-);
+// Original case description: hidden browser events avoid reads while visible return reconnects and refreshes current data
+test('R2 case 25', { timeout: 30_000 }, async (t) => {
+  const { browser, hook } = await mounted(t);
+  const before = browser.requests.length;
+  const oldStream = browser.server.streams.at(-1);
+  await browser.visibility('hidden');
+  for (const event of ['focus', 'pageshow', 'online']) await browser.event(event);
+  await browser.clock.advance(500);
+  assert.equal(browser.requests.length, before);
+  browser.server.title = 'Visible return';
+  await browser.visibility('visible');
+  await browser.clock.advance(500);
+  assert.equal(hook.state.tasks.items[0].title, 'Visible return 1');
+  assert.equal(oldStream.request.options.signal.aborted, true);
+  assert.equal(hook.state.streamStatus, 'live');
+  const settled = browser.requests.length;
+  await browser.clock.advance(500);
+  assert.equal(browser.requests.length, settled);
+});
 
 test(
   'dirty drafts defer invalidation data replacement until explicit discard',
@@ -279,60 +280,57 @@ test(
   },
 );
 
-test(
-  'pending and unknown intents survive resets and retry the original key and body once',
-  { timeout: 30_000 },
-  async (t) => {
-    const { browser, hook } = await mounted(t);
-    await act(async () =>
-      hook.state.stage({
-        type: 'edit-project',
-        workspaceId: 'a',
-        projectId: 'p',
-        expectedVersion: 1,
-        name: 'Retained project edit',
-        description: '',
-      }),
-    );
-    const held = browser.server.holdNext((request) => request.options.method === 'POST');
-    let saving;
-    await act(async () => {
-      saving = hook.state.submit();
-      void hook.state.submit();
-    });
-    assert.equal(browser.posts().length, 1);
-    assert.equal(hook.state.mutationPending, 'edit-project');
-    assert.equal(hook.state.draftGuard.canDiscard, false);
-    await emit(browser, { type: 'reset' });
-    assert.equal(hook.state.refreshDeferred, true);
-    await act(async () => {
-      held.reject(new Error('Lost HTTP response'));
-      await saving;
-    });
-    assert.equal(hook.state.mutationPending, null);
-    assert.equal(hook.state.draftGuard.kind, 'recovery');
-    assert.equal(hook.state.outcome, 'error');
-    await emit(browser, hint(3));
-    assert.equal(
-      browser.posts().length,
-      1,
-      'background invalidation never resubmits an unknown command',
-    );
-    browser.server.mutate = () => Response.json(project('p', 'a', 2), { status: 201 });
-    await act(async () => hook.state.retrySave());
-    assert.equal(browser.posts().length, 2);
-    const [first, retry] = browser.posts();
-    assert.equal(retry.options.body, first.options.body);
-    assert.equal(
-      new globalThis.Headers(retry.options.headers).get('idempotency-key'),
-      new globalThis.Headers(first.options.headers).get('idempotency-key'),
-    );
-    assert.equal(hook.state.outcome, 'success');
-    assert.equal(hook.state.retryTarget, null);
-    await browser.clock.advance(500);
-    assert.equal(browser.posts().length, 2);
-  },
-);
+// Original case description: pending and unknown intents survive resets and retry the original key and body once
+test('R2 case 31', { timeout: 30_000 }, async (t) => {
+  const { browser, hook } = await mounted(t);
+  await act(async () =>
+    hook.state.stage({
+      type: 'edit-project',
+      workspaceId: 'a',
+      projectId: 'p',
+      expectedVersion: 1,
+      name: 'Retained project edit',
+      description: '',
+    }),
+  );
+  const held = browser.server.holdNext((request) => request.options.method === 'POST');
+  let saving;
+  await act(async () => {
+    saving = hook.state.submit();
+    void hook.state.submit();
+  });
+  assert.equal(browser.posts().length, 1);
+  assert.equal(hook.state.mutationPending, 'edit-project');
+  assert.equal(hook.state.draftGuard.canDiscard, false);
+  await emit(browser, { type: 'reset' });
+  assert.equal(hook.state.refreshDeferred, true);
+  await act(async () => {
+    held.reject(new Error('Lost HTTP response'));
+    await saving;
+  });
+  assert.equal(hook.state.mutationPending, null);
+  assert.equal(hook.state.draftGuard.kind, 'recovery');
+  assert.equal(hook.state.outcome, 'error');
+  await emit(browser, hint(3));
+  assert.equal(
+    browser.posts().length,
+    1,
+    'background invalidation never resubmits an unknown command',
+  );
+  browser.server.mutate = () => Response.json(project('p', 'a', 2), { status: 201 });
+  await act(async () => hook.state.retrySave());
+  assert.equal(browser.posts().length, 2);
+  const [first, retry] = browser.posts();
+  assert.equal(retry.options.body, first.options.body);
+  assert.equal(
+    new globalThis.Headers(retry.options.headers).get('idempotency-key'),
+    new globalThis.Headers(first.options.headers).get('idempotency-key'),
+  );
+  assert.equal(hook.state.outcome, 'success');
+  assert.equal(hook.state.retryTarget, null);
+  await browser.clock.advance(500);
+  assert.equal(browser.posts().length, 2);
+});
 
 for (const differentAccount of [false, true]) {
   test(
@@ -388,57 +386,51 @@ for (const differentAccount of [false, true]) {
   );
 }
 
-test(
-  'workspace navigation aborts and ignores an old background page that resolves late',
-  { timeout: 30_000 },
-  async (t) => {
-    const { browser, hook } = await mounted(t);
-    const oldPage = browser.server.taskPage();
-    const held = browser.server.holdNext(tasksPath);
-    await emit(browser, hint(2));
-    assert.ok(held.request);
-    await act(async () => hook.state.selectWorkspace('b'));
-    assert.equal(held.request.options.signal.aborted, true);
-    assert.equal(hook.state.selection.workspaceId, 'b');
-    await act(async () => held.resolve(Response.json(oldPage)));
-    await browser.clock.advance(500);
-    assert.equal(hook.state.selection.workspaceId, 'b');
-    assert.ok(hook.state.tasks.items.every((row) => row.workspaceId === 'b'));
-  },
-);
+// Original case description: workspace navigation aborts and ignores an old background page that resolves late
+test('R2 case 34', { timeout: 30_000 }, async (t) => {
+  const { browser, hook } = await mounted(t);
+  const oldPage = browser.server.taskPage();
+  const held = browser.server.holdNext(tasksPath);
+  await emit(browser, hint(2));
+  assert.ok(held.request);
+  await act(async () => hook.state.selectWorkspace('b'));
+  assert.equal(held.request.options.signal.aborted, true);
+  assert.equal(hook.state.selection.workspaceId, 'b');
+  await act(async () => held.resolve(Response.json(oldPage)));
+  await browser.clock.advance(500);
+  assert.equal(hook.state.selection.workspaceId, 'b');
+  assert.ok(hook.state.tasks.items.every((row) => row.workspaceId === 'b'));
+});
 
-test(
-  'a failed background read stays recoverable without a hot loop and a later hint still refreshes',
-  { timeout: 30_000 },
-  async (t) => {
-    const { browser, hook } = await mounted(t);
-    const oldPage = hook.state.tasks;
-    const held = browser.server.holdNext('/api/v1/workspaces/a/projects/p');
-    await emit(browser, hint(2));
-    await act(async () => held.resolve(Response.json({ code: 'unavailable' }, { status: 503 })));
-    assert.equal(hook.state.tasks, null, 'error screen does not expose the stale flat projection');
-    assert.deepEqual(hook.state.resources.tasks.data, oldPage);
-    assert.equal(
-      hook.state.resources.tasks.data.items[0],
-      oldPage.items[0],
-      'Query retains the original admitted row as stale',
-    );
-    assert.equal(hook.state.resources.tasks.stale, true);
-    assert.equal(hook.state.refreshRequired, true);
-    const reads = browser.requests.length;
-    await browser.clock.advance(1000);
-    assert.equal(
-      browser.requests.length,
-      reads,
-      'read failure must not start an unbounded retry loop',
-    );
-    browser.server.title = 'Recovered through new hint';
-    await emit(browser, hint(3));
-    await browser.clock.advance(500);
-    assert.equal(hook.state.tasks.items[0].title, 'Recovered through new hint 1');
-    assert.equal(hook.state.refreshRequired, false);
-  },
-);
+// Original case description: a failed background read stays recoverable without a hot loop and a later hint still refreshes
+test('R2 case 24', { timeout: 30_000 }, async (t) => {
+  const { browser, hook } = await mounted(t);
+  const oldPage = hook.state.tasks;
+  const held = browser.server.holdNext('/api/v1/workspaces/a/projects/p');
+  await emit(browser, hint(2));
+  await act(async () => held.resolve(Response.json({ code: 'unavailable' }, { status: 503 })));
+  assert.equal(hook.state.tasks, null, 'error screen does not expose the stale flat projection');
+  assert.deepEqual(hook.state.resources.tasks.data, oldPage);
+  assert.equal(
+    hook.state.resources.tasks.data.items[0],
+    oldPage.items[0],
+    'Query retains the original admitted row as stale',
+  );
+  assert.equal(hook.state.resources.tasks.stale, true);
+  assert.equal(hook.state.refreshRequired, true);
+  const reads = browser.requests.length;
+  await browser.clock.advance(1000);
+  assert.equal(
+    browser.requests.length,
+    reads,
+    'read failure must not start an unbounded retry loop',
+  );
+  browser.server.title = 'Recovered through new hint';
+  await emit(browser, hint(3));
+  await browser.clock.advance(500);
+  assert.equal(hook.state.tasks.items[0].title, 'Recovered through new hint 1');
+  assert.equal(hook.state.refreshRequired, false);
+});
 
 test(
   'a reset rechecks current denial even while a local draft is deferred',
@@ -457,38 +449,35 @@ test(
   },
 );
 
-test(
-  'stream reconnect resumes its opaque cursor, refreshes once, and unmount owns every listener and timer',
-  { timeout: 30_000 },
-  async (t) => {
-    const { browser, hook } = await mounted(t);
-    const stream = browser.server.streams.at(-1);
-    const count = browser.requests.length;
-    await act(async () => stream.emit({ type: 'heartbeat' }, 'resume_marker'));
-    assert.equal(browser.requests.length, count, 'heartbeats are not task invalidations');
-    await act(async () => stream.disconnect());
-    assert.equal(hook.state.streamStatus, 'reconnecting');
-    browser.server.title = 'After reconnect';
-    await browser.clock.advance(1000);
-    await browser.clock.advance(500);
-    const next = browser.server.streams.at(-1);
-    assert.notEqual(next, stream);
-    assert.equal(
-      new globalThis.Headers(next.request.options.headers).get('last-event-id'),
-      'resume_marker',
-    );
-    assert.equal(hook.state.tasks.items[0].title, 'After reconnect 1');
-    assert.equal(hook.state.streamStatus, 'live');
-    await browser.unmount();
-    assert.equal(next.request.options.signal.aborted, true);
-    const settled = browser.requests.length;
-    for (const type of ['focus', 'online', 'offline', 'pageshow', 'popstate'])
-      await browser.event(type);
-    await browser.visibility('visible');
-    await browser.clock.advance(5000);
-    assert.equal(browser.requests.length, settled);
-  },
-);
+// Original case description: stream reconnect resumes its opaque cursor, refreshes once, and unmount owns every listener and timer
+test('R2 case 15', { timeout: 30_000 }, async (t) => {
+  const { browser, hook } = await mounted(t);
+  const stream = browser.server.streams.at(-1);
+  const count = browser.requests.length;
+  await act(async () => stream.emit({ type: 'heartbeat' }, 'resume_marker'));
+  assert.equal(browser.requests.length, count, 'heartbeats are not task invalidations');
+  await act(async () => stream.disconnect());
+  assert.equal(hook.state.streamStatus, 'reconnecting');
+  browser.server.title = 'After reconnect';
+  await browser.clock.advance(1000);
+  await browser.clock.advance(500);
+  const next = browser.server.streams.at(-1);
+  assert.notEqual(next, stream);
+  assert.equal(
+    new globalThis.Headers(next.request.options.headers).get('last-event-id'),
+    'resume_marker',
+  );
+  assert.equal(hook.state.tasks.items[0].title, 'After reconnect 1');
+  assert.equal(hook.state.streamStatus, 'live');
+  await browser.unmount();
+  assert.equal(next.request.options.signal.aborted, true);
+  const settled = browser.requests.length;
+  for (const type of ['focus', 'online', 'offline', 'pageshow', 'popstate'])
+    await browser.event(type);
+  await browser.visibility('visible');
+  await browser.clock.advance(5000);
+  assert.equal(browser.requests.length, settled);
+});
 
 test(
   'unmount rejects a late initial session before any private collection can load',
@@ -526,29 +515,26 @@ test(
   },
 );
 
-test(
-  'the current expiry schedule replaces the old one and clears private state at expiry',
-  { timeout: 30_000 },
-  async (t) => {
-    const { browser, hook } = await mounted(t);
-    assert.equal(browser.timers.size, 1);
-    const [oldTimer] = browser.timers.keys();
-    const expires = Date.now() + 2000;
-    browser.server.session = identitySession('human', expires);
-    await browser.event('focus');
-    await browser.clock.advance(500);
-    assert.equal(browser.timers.has(oldTimer), false);
-    assert.equal(browser.timers.size, 1);
-    const [newTimer] = browser.timers.keys();
-    browser.setNow(expires);
-    await browser.fireTimer(newTimer);
-    assert.equal(hook.state.status, 'signed-out');
-    assert.equal(hook.state.session, null);
-    assert.equal(hook.state.tasks, null);
-    assert.equal(browser.timers.size, 0);
-    assert.equal(browser.server.streams.at(-1).request.options.signal.aborted, true);
-  },
-);
+// Original case description: the current expiry schedule replaces the old one and clears private state at expiry
+test('R2 case 32', { timeout: 30_000 }, async (t) => {
+  const { browser, hook } = await mounted(t);
+  assert.equal(browser.timers.size, 1);
+  const [oldTimer] = browser.timers.keys();
+  const expires = Date.now() + 2000;
+  browser.server.session = identitySession('human', expires);
+  await browser.event('focus');
+  await browser.clock.advance(500);
+  assert.equal(browser.timers.has(oldTimer), false);
+  assert.equal(browser.timers.size, 1);
+  const [newTimer] = browser.timers.keys();
+  browser.setNow(expires);
+  await browser.fireTimer(newTimer);
+  assert.equal(hook.state.status, 'signed-out');
+  assert.equal(hook.state.session, null);
+  assert.equal(hook.state.tasks, null);
+  assert.equal(browser.timers.size, 0);
+  assert.equal(browser.server.streams.at(-1).request.options.signal.aborted, true);
+});
 
 // Original case description: a fresh long-lived project session retains exact unknown intent across timer clamps until its real expiry
 test('project expiry: long unknown retry', async (t) => {
@@ -1072,7 +1058,8 @@ for (const navigation of ['task', 'project', 'workspace'])
     assert.equal(browser.posts().length, 1);
   });
 
-test('confirmed result clears at expiry and cannot return after same-session reauthentication', async (t) => {
+// Original case description: confirmed result clears at expiry and cannot return after same-session reauthentication
+test('R2 case 27', async (t) => {
   const { browser, hook } = await mounted(t);
   await act(async () => {
     hook.state.stage(createDraft());
@@ -1136,7 +1123,8 @@ for (const failure of ['503', 'changed'])
     assert.equal(browser.posts().length, 0, 'read recovery does not replay a command');
   });
 
-test('a failed task root hides old DTO authority and recovers only after another actual verification/read', async (t) => {
+// Original case description: a failed task root hides old DTO authority and recovers only after another actual verification/read
+test('R2 case 19', async (t) => {
   const { browser, hook } = await mounted(t);
   const held = browser.server.holdNext(tasksPath);
   let reading;
@@ -1242,7 +1230,7 @@ for (const collection of ['assignees', 'projectAccess'])
   test(`R1 W3 ${collection} root retry`, async (t) => {
     const browser = projectBrowser(t);
     const record = project();
-    record.capabilities.canManageAccess = true;
+    record.capabilities.canManageAccess = collection === 'projectAccess';
     browser.server.responses.set('/api/v1/workspaces/a/projects/p', record);
     const path = `/api/v1/workspaces/a/projects/p/${collection === 'projectAccess' ? 'access' : 'assignees'}`;
     const value = {
@@ -1257,6 +1245,11 @@ for (const collection of ['assignees', 'projectAccess'])
     const hook = await mountHook(browser, useProjectTasks);
     await browser.clock.advance(500);
     assert.deepEqual(hook.state.resources[collection].data, value);
+    assert.deepEqual(hook.state.policyPageErrors, {});
+    if (collection === 'assignees') {
+      assert.equal(browser.reads('/api/v1/workspaces/a/projects/p/access').length, 0);
+      assert.equal(hook.state.resources.projectAccess.data, null);
+    }
     const failed = browser.server.holdNext(path);
     let refreshing;
     await act(async () => {
@@ -1293,5 +1286,8 @@ for (const collection of ['assignees', 'projectAccess'])
     });
     assert.equal(hook.state.resources[collection].stale, false);
     assert.equal(hook.state.policyPageErrors[collection], undefined);
+    assert.deepEqual(hook.state.policyPageErrors, {}, 'no unrelated policy read failed');
+    if (collection === 'assignees')
+      assert.equal(browser.reads('/api/v1/workspaces/a/projects/p/access').length, 0);
     assert.equal(browser.posts().length, 0);
   });

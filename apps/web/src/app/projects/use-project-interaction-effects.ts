@@ -309,6 +309,7 @@ export function useProjectInteractionEffects({
         active instanceof HTMLElement &&
         active !== document.body &&
         active !== document.documentElement &&
+        dialog.contains(active) &&
         reachable(active)
       )
         return;
@@ -316,7 +317,7 @@ export function useProjectInteractionEffects({
       (target ?? dialog).focus();
     });
     return () => cancelAnimationFrame(frame);
-  }, [form, status]);
+  }, [form, status, formAuthorized, formAwaitingAuthority]);
 
   useEffect(() => {
     if (form !== null) return;

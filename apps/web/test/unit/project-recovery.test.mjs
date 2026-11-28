@@ -30,6 +30,51 @@ const css = registerHooks({
 const { ProjectsView } = await import('../../src/app/projects/projects-view.tsx');
 css.deregister();
 
+// A real background project authority GET must not remove the captured dialog
+// while the shell still treats that unexpired project form as modal.
+test('R2 project modal probe', async (t) => {
+  const b = await mount(t);
+  await b.clock.advance(500);
+  await b.click('Project settings');
+  const form = getByRole(b.container, 'dialog');
+  await b.input(getByRole(form, 'textbox', { name: /^Project name/ }), 'Retained project modal');
+  assert.equal(form.contains(b.document.activeElement), true, 'focus starts in the captured form');
+  const held = b.server.holdNext('/api/v1/workspaces/a/projects/p');
+  await act(async () =>
+    b.server.streams.at(-1).emit({
+      type: 'invalidate',
+      entity: 'project',
+      projectId: 'p',
+      id: 'p',
+      version: 1,
+    }),
+  );
+  assert.ok(held.request, 'the actual native project authority GET is held');
+  assert.equal(b.posts().length, 0);
+  assert.ok(
+    queryByRole(b.container, 'dialog'),
+    'the captured project dialog remains mounted during its authority probe',
+  );
+  assert.equal(getByRole(b.container, 'dialog'), form);
+  assert.equal(
+    getByRole(form, 'textbox', { name: /^Project name/ }).value,
+    'Retained project modal',
+  );
+  assert.equal(getByRole(form, 'button', { name: 'Save changes', exact: true }).disabled, true);
+  assert.equal(b.document.body.style.overflow, 'hidden');
+  assert.equal(b.container.querySelector('main').hasAttribute('inert'), true);
+  await b.flush();
+  assert.equal(form.contains(b.document.activeElement), true);
+  assert.equal(b.document.activeElement.closest('[inert]'), null);
+  await act(async () => held.resolve(Response.json(project())));
+  await b.click('Cancel', form);
+  assert.equal(queryByRole(b.container, 'dialog'), null);
+  assert.equal(b.document.body.style.overflow, '');
+  assert.equal(b.container.querySelector('main').hasAttribute('inert'), false);
+  assert.equal(b.document.activeElement.closest('[inert]'), null);
+  assert.equal(b.posts().length, 0);
+});
+
 // A contractual HTTP400 reaches the real invalid-content feedback; dismissing it
 // keeps the task's typed intent and never resubmits a rejected command.
 test('R1 task400 feedback dismiss', async (t) => {
@@ -210,7 +255,8 @@ for (const allowed of [false, true])
     }
   });
 
-test('denied draft is cleared on replacement session and never remounts private fields', async (t) => {
+// Original case description: denied draft is cleared on replacement session and never remounts private fields
+test('R2 case 35', async (t) => {
   const b = await mount(t);
   await b.click('Project settings');
   await b.input(getByRole(b.container, 'textbox', { name: /Project name/ }), 'Old private draft');
@@ -304,7 +350,8 @@ for (const response of ['success', 'lost', 'forbidden', 'conflict'])
     }
   });
 
-test('a fresh read revoking edit permission closes the form; restored permission needs deliberate Return', async (t) => {
+// Original case description: a fresh read revoking edit permission closes the form; restored permission needs deliberate Return
+test('R2 case 20', async (t) => {
   const b = await mount(t);
   await b.click('Project settings');
   await b.input(
@@ -344,7 +391,8 @@ test('a fresh read revoking edit permission closes the form; restored permission
   assert.equal(b.posts().length, 0);
 });
 
-test('confirmed read403 has only generic confirmation; dismissal focuses main and later reads cannot resurrect it', async (t) => {
+// Original case description: confirmed read403 has only generic confirmation; dismissal focuses main and later reads cannot resurrect it
+test('R2 case 08', async (t) => {
   const b = await mount(t);
   await b.click('Project settings');
   b.server.mutate = () =>
@@ -478,7 +526,8 @@ for (const operation of ['project-restore', 'task-archive', 'task-restore'])
     );
   });
 
-test('current project access capability mounts real administration; revoked and restored capability cannot remount it automatically', async (t) => {
+// Original case description: current project access capability mounts real administration; revoked and restored capability cannot remount it automatically
+test('R2 case 01', async (t) => {
   const record = project();
   record.capabilities.canManageAccess = true;
   const b = await mount(t, undefined, 'en', (browser) => {
@@ -600,7 +649,8 @@ for (const result of ['success', '503', 'cancel'])
     assert.equal(b.posts().length, 0);
   });
 
-test('an open versioned draft survives read503 in a reachable modal without stale fields or duplicate save', async (t) => {
+// Original case description: an open versioned draft survives read503 in a reachable modal without stale fields or duplicate save
+test('R2 case 18', async (t) => {
   const b = await mount(t);
   await b.click('Project settings');
   const dialog = getByRole(b.container, 'dialog');
@@ -745,7 +795,8 @@ for (const width of [390, 768, 1280])
       assert.equal(JSON.parse(b.posts()[0].options.body).expectedVersion, 1);
     });
 
-test('selected task preserves deliberate current focus while the recovery frame is pending', async (t) => {
+// Original case description: selected task preserves deliberate current focus while the recovery frame is pending
+test('R2 case 30', async (t) => {
   const b = await mount(t, '?workspace=a&project=p&task=t1', 'en', overlayAt(768));
   await b.click('Edit');
   const form = getByRole(b.container, 'dialog', { name: 'Edit task', exact: true });
@@ -763,7 +814,8 @@ test('selected task preserves deliberate current focus while the recovery frame 
   assert.equal(b.posts().length, 0);
 });
 
-test('selected task unknown retry keeps its key and uses a reachable modal fallback when fields are disabled', async (t) => {
+// Original case description: selected task unknown retry keeps its key and uses a reachable modal fallback when fields are disabled
+test('R2 case 14', async (t) => {
   const b = await mount(t, '?workspace=a&project=p&task=t1', 'en', overlayAt(768));
   await b.click('Edit');
   const form = getByRole(b.container, 'dialog', { name: 'Edit task', exact: true });
@@ -791,7 +843,8 @@ test('selected task unknown retry keeps its key and uses a reachable modal fallb
   );
 });
 
-test('selected task cancellation during a read cannot remount the form and returns focus to the live detail', async (t) => {
+// Original case description: selected task cancellation during a read cannot remount the form and returns focus to the live detail
+test('R2 case 16', async (t) => {
   const b = await mount(t, '?workspace=a&project=p&task=t1', 'en', overlayAt(390));
   await b.click('Edit');
   const form = getByRole(b.container, 'dialog', { name: 'Edit task', exact: true });
@@ -825,7 +878,8 @@ test('selected task cancellation during a read cannot remount the form and retur
   assert.equal(b.posts().length, 0);
 });
 
-test('selected task navigation guard owns focus before an outstanding form-recovery frame', async (t) => {
+// Original case description: selected task navigation guard owns focus before an outstanding form-recovery frame
+test('R2 case 33', async (t) => {
   const b = await mount(t, '?workspace=a&project=p&task=t1', 'en', overlayAt(768));
   await b.click('Edit');
   const form = getByRole(b.container, 'dialog', { name: 'Edit task', exact: true });
@@ -864,7 +918,8 @@ test('selected task navigation guard owns focus before an outstanding form-recov
   assert.equal(b.posts().length, 0);
 });
 
-test('current access and assignee HTTP roots expose reachable loading and failure states without authorizing a write', async (t) => {
+// Original case description: current access and assignee HTTP roots expose reachable loading and failure states without authorizing a write
+test('R2 case 05', async (t) => {
   let access, assignees;
   const record = project();
   record.capabilities.canManageAccess = true;
@@ -898,7 +953,8 @@ test('current access and assignee HTTP roots expose reachable loading and failur
   assert.equal(b.posts().length, 0);
 });
 
-test('live notices reflect actual offline and guarded invalidation without auto-saving', async (t) => {
+// Original case description: live notices reflect actual offline and guarded invalidation without auto-saving
+test('R2 case 36', async (t) => {
   const b = await mount(t, '?workspace=a&project=p&task=t1');
   await b.event('offline');
   await b.flush();
@@ -937,7 +993,8 @@ function discoveryPageForScreen(
   };
 }
 
-test('discovery root retry renders a real loading skeleton and creation follows the refreshed project catalogue', async (t) => {
+// Original case description: discovery root retry renders a real loading skeleton and creation follows the refreshed project catalogue
+test('R2 case 10', async (t) => {
   let initial;
   const path = '/api/v1/workspaces/a/task-discovery';
   const b = await mount(t, '?workspace=a&taskScope=search', 'en', (browser) => {
@@ -980,7 +1037,8 @@ test('discovery root retry renders a real loading skeleton and creation follows 
   assert.equal(b.posts().length, 0);
 });
 
-test('same-session off-target task draft returns explicitly and survives a failed selected read without resubmission', async (t) => {
+// Original case description: same-session off-target task draft returns explicitly and survives a failed selected read without resubmission
+test('R2 case 06', async (t) => {
   const b = await mount(t, '?workspace=a&project=p&task=t1');
   await b.click('Edit');
   const dialog = getByRole(b.container, 'dialog', { name: 'Edit task', exact: true });
@@ -1042,7 +1100,8 @@ for (const missing of [false, true])
     assert.equal(b.posts().length, 0);
   });
 
-test('rendered move recovery preserves original order/key and a changed destination needs deliberate discard', async (t) => {
+// Original case description: rendered move recovery preserves original order/key and a changed destination needs deliberate discard
+test('R2 case 12', async (t) => {
   const b = await mount(t);
   b.server.mutate = () => {
     throw new Error('Lost move response');
@@ -1083,7 +1142,8 @@ test('rendered move recovery preserves original order/key and a changed destinat
   assert.equal(queryByRole(b.container, 'button', { name: 'Discard move' }), null);
 });
 
-test('rendered policy unknown retry keeps its exact target then a new visibility review uses current version', async (t) => {
+// Original case description: rendered policy unknown retry keeps its exact target then a new visibility review uses current version
+test('R2 case 13', async (t) => {
   const record = project();
   record.capabilities = {
     ...record.capabilities,
@@ -1158,7 +1218,8 @@ test('rendered policy unknown retry keeps its exact target then a new visibility
   assert.equal(b.posts().length, 2);
 });
 
-test('collaboration return banner keeps an unsent comment reachable in its exact task and supports deliberate discard', async (t) => {
+// Original case description: collaboration return banner keeps an unsent comment reachable in its exact task and supports deliberate discard
+test('R2 case 04', async (t) => {
   const b = await mount(t, '?workspace=a&project=p&task=t1');
   const editor = getByRole(b.container, 'textbox', { name: 'Write a comment…' });
   await act(async () => {
@@ -1196,7 +1257,8 @@ test('collaboration return banner keeps an unsent comment reachable in its exact
   assert.equal(b.posts().length, 0);
 });
 
-test('an explicitly rejected comment remains editable under current authority and discard clears it without replay', async (t) => {
+// Original case description: an explicitly rejected comment remains editable under current authority and discard clears it without replay
+test('R2 case 07', async (t) => {
   const b = await mount(t, '?workspace=a&project=p&task=t1');
   const editor = getByRole(b.container, 'textbox', { name: 'Write a comment…' });
   await act(async () => {
@@ -1222,7 +1284,8 @@ test('an explicitly rejected comment remains editable under current authority an
   assert.equal(editor.value, '');
 });
 
-test('compact project actions return focus and discovery quick capture waits for the actual selected project', async (t) => {
+// Original case description: compact project actions return focus and discovery quick capture waits for the actual selected project
+test('R2 case 11', async (t) => {
   const b = await mount(t, undefined, 'en', overlayAt(390));
   const summary = b.container.querySelector('summary[aria-label]');
   assert.ok(summary);
@@ -1233,7 +1296,8 @@ test('compact project actions return focus and discovery quick capture waits for
   assert.equal(b.posts().length, 0);
 });
 
-test('a discovered project selection moves focus into current quick capture without copying discovery DTOs', async (t) => {
+// Original case description: a discovered project selection moves focus into current quick capture without copying discovery DTOs
+test('R2 case 17', async (t) => {
   const path = '/api/v1/workspaces/a/task-discovery';
   const b = await mount(t, '?workspace=a&taskScope=search', 'en', (browser) =>
     browser.server.responses.set(path, discoveryPageForScreen()),
@@ -1437,8 +1501,6 @@ for (const operation of ['edit', 'archive', 'restore'])
           : operation === 'archive'
             ? 'Archive task'
             : 'Restore task';
-      if (operation === 'edit')
-        await b.input(getByRole(form, 'textbox', { name: /^Title/ }), 'Held form text survives');
       const held = b.server.holdNext(taskPath);
       await act(async () =>
         b.server.streams
@@ -1446,6 +1508,11 @@ for (const operation of ['edit', 'archive', 'restore'])
           .emit({ type: 'invalidate', entity: 'task', projectId: 'p', id: 't1', version: 2 }),
       );
       assert.ok(held.request);
+      assert.equal(
+        queryByRole(b.container, 'button', { name: 'Discard draft', exact: true }),
+        null,
+        'no incumbent command can normalize a wrongly rebased form version',
+      );
       assert.equal(getByRole(b.container, 'dialog'), form);
       assert.equal(getByRole(form, 'button', { name: action, exact: true }).disabled, true);
       await b.click(action, form);
@@ -1474,15 +1541,23 @@ for (const operation of ['edit', 'archive', 'restore'])
         'failure exposes no enabled commit action',
       );
       assert.equal(b.posts().length, 0);
+      const fresh = { ...record, version: 2, title: 'New task authority v2' };
+      assert.notEqual(fresh.version, record.version);
+      b.server.responses.set(taskPath, fresh);
+      const authorityRead = b.server.holdNext(taskPath);
       await b.click('Load again', form);
+      assert.ok(authorityRead.request, 'Load again starts a new native authority GET');
+      await act(async () => authorityRead.resolve(Response.json(fresh)));
       await b.flush();
       assert.equal(getByRole(b.container, 'dialog'), form);
       assert.equal(getByRole(form, 'button', { name: action, exact: true }).disabled, false);
-      if (operation === 'edit')
-        assert.equal(
-          getByRole(form, 'textbox', { name: /^Title/ }).value,
-          'Held form text survives',
-        );
+      assert.equal(b.container.querySelector('[data-detail-heading]').textContent, fresh.title);
+      if (operation === 'edit') {
+        assert.equal(getByRole(form, 'textbox', { name: /^Title/ }).value, record.title);
+        // First stage occurs only after the genuinely newer authority GET; no incumbent
+        // command can repair an incorrect form version before this discriminating POST.
+        await b.input(getByRole(form, 'textbox', { name: /^Title/ }), 'Held form text survives');
+      }
       b.server.mutate = () =>
         Response.json({
           ...record,
@@ -1497,3 +1572,206 @@ for (const operation of ['edit', 'archive', 'restore'])
         'the captured version is preserved through authority recovery',
       );
     });
+
+// Real project lifecycle forms keep one reachable modal through the background
+// authority probe and failed read, then submit the captured version after a newer GET.
+for (const operation of ['archive', 'restore'])
+  test(`R2 project ${operation} modal`, async (t) => {
+    const record = project();
+    if (operation === 'restore') {
+      record.archivedAt = '2026-01-01T00:00:00.000Z';
+      record.capabilities.canRestore = true;
+      record.capabilities.canArchive = false;
+      record.capabilities.canEdit = false;
+    }
+    const b = await mount(t, undefined, 'en', (browser) =>
+      browser.server.responses.set(projectPath, record),
+    );
+    await b.clock.advance(500);
+    const action = operation === 'archive' ? 'Archive project' : 'Restore project';
+    const opener = [...b.container.querySelectorAll('button')].find(
+      (button) => button.textContent === action,
+    );
+    assert.ok(opener);
+    await act(async () => opener.click());
+    await b.flush();
+    const form = getByRole(b.container, 'dialog');
+    const held = b.server.holdNext(projectPath);
+    await act(async () =>
+      b.server.streams.at(-1).emit({
+        type: 'invalidate',
+        entity: 'project',
+        projectId: 'p',
+        id: 'p',
+        version: 2,
+      }),
+    );
+    assert.ok(held.request);
+    assert.equal(getByRole(b.container, 'dialog'), form);
+    assert.equal(getByRole(form, 'button', { name: action, exact: true }).disabled, true);
+    await b.click(action, form);
+    assert.equal(b.posts().length, 0);
+    assert.equal(b.document.body.style.overflow, 'hidden');
+    assert.equal(b.container.querySelector('main').hasAttribute('inert'), true);
+    assert.equal(form.contains(b.document.activeElement), true);
+    await act(async () => held.resolve(Response.json({ code: 'unavailable' }, { status: 503 })));
+    await b.flush();
+    assert.equal(getByRole(b.container, 'dialog'), form);
+    assert.match(form.textContent, /Projects could not be loaded/);
+    b.server.responses.set(projectPath, { ...record, version: 2 });
+    const fresh = b.server.holdNext(projectPath);
+    await b.click('Load again', form);
+    assert.ok(fresh.request);
+    await act(async () => fresh.resolve(Response.json({ ...record, version: 2 })));
+    await b.flush();
+    assert.equal(getByRole(b.container, 'dialog'), form);
+    assert.equal(getByRole(form, 'button', { name: action, exact: true }).disabled, false);
+    assert.equal(b.posts().length, 0);
+    b.server.mutate = () =>
+      Response.json({
+        ...record,
+        version: 3,
+        archivedAt: operation === 'archive' ? '2026-11-06T12:00:00.000Z' : null,
+      });
+    await b.click(action, form);
+    assert.equal(b.posts().length, 1);
+    assert.equal(JSON.parse(b.posts()[0].options.body).expectedVersion, 1);
+    assert.equal(queryByRole(b.container, 'dialog'), null);
+    assert.equal(b.container.querySelector('main').hasAttribute('inert'), false);
+    assert.equal(b.document.body.style.overflow, '');
+  });
+
+// Create authority belongs to the catalogue. A pending native catalogue GET
+// suspends this existing form; fresh capability loss closes it without a write.
+test('R2 project create modal', async (t) => {
+  const b = await mount(t);
+  await b.clock.advance(500);
+  await b.click('Create project');
+  const form = getByRole(b.container, 'dialog');
+  const held = b.server.holdNext(projectsPath);
+  await act(async () =>
+    b.server.streams.at(-1).emit({
+      type: 'invalidate',
+      entity: 'project',
+      projectId: 'q',
+      id: 'q',
+      version: 2,
+    }),
+  );
+  assert.ok(held.request);
+  assert.equal(getByRole(b.container, 'dialog'), form);
+  assert.equal(getByRole(form, 'button', { name: 'Create project', exact: true }).disabled, true);
+  await b.click('Create project', form);
+  assert.equal(b.posts().length, 0);
+  assert.equal(b.document.body.style.overflow, 'hidden');
+  assert.equal(b.container.querySelector('main').hasAttribute('inert'), true);
+  await act(async () =>
+    held.resolve(
+      Response.json({
+        items: [project()],
+        total: 1,
+        nextCursor: null,
+        capabilities: { canCreate: false },
+      }),
+    ),
+  );
+  await b.flush();
+  assert.equal(queryByRole(b.container, 'dialog'), null);
+  assert.equal(b.document.body.style.overflow, '');
+  assert.equal(b.container.querySelector('main').hasAttribute('inert'), false);
+  assert.equal(b.posts().length, 0);
+});
+
+// Both real policy confirmation families must remain mounted and disabled.
+// An unstaged probe also exercises the visibility radios and member-review buttons.
+for (const mode of ['visibility', 'access'])
+  test(`R2 project ${mode} suspension`, async (t) => {
+    const record = project();
+    record.capabilities.canManageAccess = true;
+    record.capabilities.canChangeVisibility = true;
+    const access = {
+      ...accessPage(),
+      total: 1,
+      nextCursor: null,
+      items: [
+        {
+          ...accessPage().items[0],
+          explicitAccess: null,
+          effectiveAccess: false,
+          capabilities: { canGrant: true, canRevoke: false },
+        },
+      ],
+    };
+    const b = await mount(t, undefined, 'en', (browser) => {
+      browser.server.responses.set(projectPath, record);
+      browser.server.responses.set(`${projectPath}/access`, access);
+    });
+    await b.clock.advance(500);
+    await b.click('Access');
+    const form = getByRole(b.container, 'dialog');
+    const first = b.server.holdNext(projectPath);
+    await act(async () =>
+      b.server.streams.at(-1).emit({
+        type: 'invalidate',
+        entity: 'project',
+        projectId: 'p',
+        id: 'p',
+        version: 1,
+      }),
+    );
+    assert.ok(first.request);
+    assert.equal(getByRole(b.container, 'dialog'), form);
+    for (const radio of form.querySelectorAll('input[type=radio]'))
+      assert.equal(radio.disabled, true);
+    const grant = getByRole(form, 'button', {
+      name: 'Grant access to Private access member',
+      exact: true,
+    });
+    assert.equal(grant.disabled, true);
+    await b.click('Grant access to Private access member', form);
+    assert.equal(queryByRole(form, 'button', { name: 'Grant access', exact: true }), null);
+    assert.equal(getByRole(form, 'button', { name: 'Close', exact: true }).disabled, false);
+    assert.equal(b.posts().length, 0);
+    await act(async () => first.resolve(Response.json(record)));
+    await b.flush();
+    assert.equal(grant.disabled, false);
+    if (mode === 'visibility') {
+      await act(async () => getByRole(form, 'radio', { name: /Private/ }).click());
+      await b.click('Review change', form);
+    } else await b.click('Grant access to Private access member', form);
+    const action = mode === 'visibility' ? 'Change visibility' : 'Grant access';
+    const held = b.server.holdNext(projectPath);
+    await act(async () =>
+      b.server.streams.at(-1).emit({
+        type: 'invalidate',
+        entity: 'project',
+        projectId: 'p',
+        id: 'p',
+        version: 2,
+      }),
+    );
+    assert.ok(held.request);
+    assert.equal(getByRole(b.container, 'dialog'), form);
+    assert.equal(getByRole(form, 'button', { name: action, exact: true }).disabled, true);
+    await b.click(action, form);
+    assert.equal(b.posts().length, 0);
+    await act(async () => held.resolve(Response.json({ code: 'unavailable' }, { status: 503 })));
+    await b.flush();
+    assert.equal(getByRole(b.container, 'dialog'), form);
+    assert.equal(form.contains(b.document.activeElement), true);
+    assert.doesNotMatch(form.textContent, /Private access member/);
+    record.version = 2;
+    access.projectVersion = 2;
+    await b.click('Load again', form);
+    await b.flush();
+    assert.equal(getByRole(b.container, 'dialog'), form);
+    assert.equal(getByRole(form, 'button', { name: action, exact: true }).disabled, false);
+    assert.equal(b.posts().length, 0);
+    b.server.mutate = () => Response.json({ ...record, version: 3 });
+    await b.click(action, form);
+    assert.equal(b.posts().length, 1);
+    assert.equal(JSON.parse(b.posts()[0].options.body).expectedVersion, 1);
+    await b.click('Close', form);
+    assert.equal(b.document.body.style.overflow, '');
+    assert.equal(b.container.querySelector('main').hasAttribute('inert'), false);
+  });

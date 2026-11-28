@@ -445,6 +445,8 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
     views,
     workspace,
   });
+  const policyAuthoritySuspended =
+    !formAuthorized || formAwaitingAuthority || !resourceReady('projectAccess');
   const detailOpen = task !== null && selection.taskId !== null;
 
   const overlayOpen = detailOverlay && detailOpen;
@@ -589,9 +591,7 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
   function stageVisibilityChange(visibility: ProjectVisibility) {
     if (
       !project ||
-      !canManageAccess ||
-      !resourceReady('project') ||
-      !resourceReady('projectAccess') ||
+      policyAuthoritySuspended ||
       blocked ||
       policyDraft !== null ||
       moveDraft !== null
@@ -613,9 +613,7 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
   function reviewAccess(member: ProjectAccessMember, state: 'active' | 'revoked') {
     if (
       !project ||
-      !canManageAccess ||
-      !resourceReady('project') ||
-      !resourceReady('projectAccess') ||
+      policyAuthoritySuspended ||
       blocked ||
       policyDraft !== null ||
       moveDraft !== null
@@ -636,7 +634,7 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
   }
 
   function submitPolicy() {
-    if (policyDraft === null || blocked || moveDraft !== null) return;
+    if (policyDraft === null || policyAuthoritySuspended || blocked || moveDraft !== null) return;
     lastOutcomeSourceRef.current = 'policy';
     void submit();
   }
@@ -1082,6 +1080,7 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
       <>
         {!projectOwner.integratedNavigation &&
           renderProjectDialogs({
+            policyAuthoritySuspended,
             status,
             anyPending,
             assigneeOptions,

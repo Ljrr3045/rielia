@@ -53,6 +53,7 @@ export interface ProjectContentDialogPorts {
   pageErrorBlock: ReactNode;
   pending: ProjectTaskCommand['type'] | null;
   policyBlocked: boolean;
+  policyAuthoritySuspended: boolean;
   policyDraft: ProjectPolicyCommand | null;
   policyFeedbackNode: ReactNode;
   policyMember: ProjectAccessMember | null;
@@ -100,6 +101,7 @@ export function renderProjectDialogs({
   pageErrorBlock,
   pending,
   policyBlocked,
+  policyAuthoritySuspended,
   policyDraft,
   policyFeedbackNode,
   policyMember,
@@ -128,7 +130,7 @@ export function renderProjectDialogs({
     <>
       {form !== null &&
         (readUnverified ||
-          ((formAuthorized || (formAwaitingAuthority && 'taskId' in form)) &&
+          ((formAuthorized || formAwaitingAuthority) &&
             (status === 'ready' || (status === 'empty' && form.kind === 'project-create')))) &&
         workspaceNavigation === null && (
           <ModalFrame
@@ -195,6 +197,7 @@ export function renderProjectDialogs({
                 {pageError?.collection === 'members' && pageErrorBlock}
                 {form.kind === 'project-access' && project !== null && outcome !== 'forbidden' && (
                   <ProjectAccessPanel
+                    authoritySuspended={policyAuthoritySuspended}
                     access={projectAccess}
                     accessError={policyPageErrors.projectAccess ?? null}
                     feedback={policyFeedbackNode}

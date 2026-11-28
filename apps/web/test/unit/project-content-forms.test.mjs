@@ -52,34 +52,31 @@ test(
   },
 );
 
-test(
-  'unknown response preserves exact key and captured payload; explicit retry posts once more',
-  { timeout: 30_000 },
-  async (t) => {
-    const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p&task=t1' });
-    await act(async () => b.state.content.openTaskEdit());
-    await act(async () => b.state.content.stageTask({ title: 'Unknown outcome' }));
-    b.server.mutate = () => {
-      throw new Error('Lost response at HTTP boundary');
-    };
-    await act(async () => b.state.content.submitTaskForm());
-    assert.equal(b.state.canonical.outcome, 'error');
-    assert.equal(b.state.canonical.retryTarget.expectedVersion, 1);
-    const first = b.posts()[0];
-    await act(async () => b.state.content.stageTask({ title: 'Must not replace recovery' }));
-    assert.equal(b.state.canonical.retryTarget.fields.title, 'Unknown outcome');
-    assert.equal(b.posts().length, 1);
-    b.server.mutate = () => Response.json(task(1));
-    await act(async () => b.state.canonical.retrySave());
-    assert.equal(b.posts().length, 2);
-    assert.equal(b.posts()[1].options.body, first.options.body);
-    assert.equal(
-      b.posts()[1].options.headers['Idempotency-Key'],
-      first.options.headers['Idempotency-Key'],
-    );
-    await b.framesUntilIdle();
-  },
-);
+// Original case description: unknown response preserves exact key and captured payload; explicit retry posts once more
+test('R2 case 26', { timeout: 30_000 }, async (t) => {
+  const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p&task=t1' });
+  await act(async () => b.state.content.openTaskEdit());
+  await act(async () => b.state.content.stageTask({ title: 'Unknown outcome' }));
+  b.server.mutate = () => {
+    throw new Error('Lost response at HTTP boundary');
+  };
+  await act(async () => b.state.content.submitTaskForm());
+  assert.equal(b.state.canonical.outcome, 'error');
+  assert.equal(b.state.canonical.retryTarget.expectedVersion, 1);
+  const first = b.posts()[0];
+  await act(async () => b.state.content.stageTask({ title: 'Must not replace recovery' }));
+  assert.equal(b.state.canonical.retryTarget.fields.title, 'Unknown outcome');
+  assert.equal(b.posts().length, 1);
+  b.server.mutate = () => Response.json(task(1));
+  await act(async () => b.state.canonical.retrySave());
+  assert.equal(b.posts().length, 2);
+  assert.equal(b.posts()[1].options.body, first.options.body);
+  assert.equal(
+    b.posts()[1].options.headers['Idempotency-Key'],
+    first.options.headers['Idempotency-Key'],
+  );
+  await b.framesUntilIdle();
+});
 
 test(
   'pending duplicate submit cannot create another HTTP write',
@@ -102,50 +99,45 @@ test(
   },
 );
 
-test(
-  'capture uses current list status, keeps unassigned creation and captures the chosen board column',
-  { timeout: 30_000 },
-  async (t) => {
-    const b = await mountProjectInteractions(t);
-    b.server.rows = 0;
-    await act(async () => b.state.canonical.refresh());
-    assert.equal(b.state.canonical.status, 'ready');
-    await act(async () => b.state.canonical.setTaskFilters({ status: 'todo' }));
-    await act(async () => b.state.content.stageCapture('  List capture  '));
-    assert.equal(b.state.canonical.draft.fields.status, 'todo');
-    assert.equal('assigneePrincipalId' in b.state.canonical.draft.fields, false);
-    await act(async () => b.state.content.discardCurrentDraft());
-    await act(async () => b.state.canonical.setTaskFilters({}));
-    await act(async () => b.state.canonical.setTaskLayout('board'));
-    await act(async () => b.state.content.beginColumnCapture('in_progress'));
-    await act(async () => b.state.content.stageCapture('Board capture'));
-    assert.equal(b.state.canonical.draft.fields.status, 'in_progress');
-    assert.equal(b.state.content.columnCaptureOpen, true);
-    await b.framesUntilIdle();
-  },
-);
+// Original case description: capture uses current list status, keeps unassigned creation and captures the chosen board column
+test('R2 case 22', { timeout: 30_000 }, async (t) => {
+  const b = await mountProjectInteractions(t);
+  b.server.rows = 0;
+  await act(async () => b.state.canonical.refresh());
+  assert.equal(b.state.canonical.status, 'ready');
+  await act(async () => b.state.canonical.setTaskFilters({ status: 'todo' }));
+  await act(async () => b.state.content.stageCapture('  List capture  '));
+  assert.equal(b.state.canonical.draft.fields.status, 'todo');
+  assert.equal('assigneePrincipalId' in b.state.canonical.draft.fields, false);
+  await act(async () => b.state.content.discardCurrentDraft());
+  await act(async () => b.state.canonical.setTaskFilters({}));
+  await act(async () => b.state.canonical.setTaskLayout('board'));
+  await act(async () => b.state.content.beginColumnCapture('in_progress'));
+  await act(async () => b.state.content.stageCapture('Board capture'));
+  assert.equal(b.state.canonical.draft.fields.status, 'in_progress');
+  assert.equal(b.state.content.columnCaptureOpen, true);
+  await b.framesUntilIdle();
+});
 
-test(
-  'real controller task/workspace replacement closes an off-target form; session replacement clears prior private rows',
-  { timeout: 30_000 },
-  async (t) => {
-    const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p&task=t1' });
-    await act(async () => b.state.content.openTaskEdit());
-    await act(async () => b.state.canonical.selectTask('t2'));
-    assert.equal(b.state.content.form, null);
-    assert.equal(b.state.canonical.task.id, 't2');
-    b.server.session = {
-      ...b.server.session,
-      session: { ...b.server.session.session, id: 'replacement-session' },
-    };
-    await act(async () => b.state.canonical.refresh());
-    assert.equal(b.state.canonical.task, null);
-    assert.equal(b.state.content.form, null);
-    assert.equal(b.state.canonical.selection.taskId, null);
-  },
-);
+// Original case description: real controller task/workspace replacement closes an off-target form; session replacement clears prior private rows
+test('R2 case 02', { timeout: 30_000 }, async (t) => {
+  const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p&task=t1' });
+  await act(async () => b.state.content.openTaskEdit());
+  await act(async () => b.state.canonical.selectTask('t2'));
+  assert.equal(b.state.content.form, null);
+  assert.equal(b.state.canonical.task.id, 't2');
+  b.server.session = {
+    ...b.server.session,
+    session: { ...b.server.session.session, id: 'replacement-session' },
+  };
+  await act(async () => b.state.canonical.refresh());
+  assert.equal(b.state.canonical.task, null);
+  assert.equal(b.state.content.form, null);
+  assert.equal(b.state.canonical.selection.taskId, null);
+});
 
-test('terminal lifecycle denial erases old intent and a newly opened form captures current authority', async (t) => {
+// Original case description: terminal lifecycle denial erases old intent and a newly opened form captures current authority
+test('R2 case 23', async (t) => {
   const b = await mountProjectInteractions(t);
   b.server.mutate = () => Response.json({ code: 'FORBIDDEN' }, { status: 403 });
   await act(async () => b.state.content.requestProjectArchive(false));
@@ -247,10 +239,14 @@ for (const kind of ['project', 'task'])
     );
     assert.deepEqual(b.state.canonical.draft, captured);
     assert.equal(b.posts().length, 0);
-    await act(async () => held.resolve(Response.json(isTask ? task(1) : project())));
+    const fresh = isTask ? task(1, 'a', 'p', 2) : project('p', 'a', 2);
+    b.server.responses.set(path, fresh);
+    await act(async () => held.resolve(Response.json(fresh)));
     await act(async () => b.state.canonical.refresh());
     assert.equal(b.state.content.formAuthorized, true);
     assert.equal(b.state.content.formAwaitingAuthority, false);
+    assert.equal((isTask ? b.state.canonical.task : b.state.canonical.project).version, 2);
+    assert.notEqual(fresh.version, captured.expectedVersion);
     assert.equal(
       isTask ? b.state.content.taskValue.title : b.state.content.projectValue.name,
       'Typed while authority pending',
@@ -260,12 +256,19 @@ for (const kind of ['project', 'task'])
       isTask ? b.state.content.submitTaskForm() : b.state.content.submitProjectForm(),
     );
     assert.equal(b.posts().length, 1);
+    assert.equal(
+      b.stagedCommands.at(-1).expectedVersion,
+      captured.expectedVersion,
+      'the form itself supplies the captured version before controller normalization',
+    );
+    assert.equal(b.stagedCommands.length, 2, 'no stage call occurs while authority is pending');
     const payload = JSON.parse(b.posts()[0].options.body);
     assert.equal(payload.expectedVersion, captured.expectedVersion);
     assert.equal(isTask ? payload.title : payload.name, 'Typed while authority pending');
   });
 
-test('column capture cancellation discards only its local command and explicit submission uses the chosen column', async (t) => {
+// Original case description: column capture cancellation discards only its local command and explicit submission uses the chosen column
+test('R2 case 09', async (t) => {
   const b = await mountProjectInteractions(t);
   b.server.rows = 0;
   await act(async () => b.state.canonical.refresh());
@@ -287,7 +290,8 @@ test('column capture cancellation discards only its local command and explicit s
   assert.equal(JSON.parse(b.posts()[0].options.body).status, 'todo');
 });
 
-test('same-session capture return restores its current scope before editable memory and replacement clears private refs', async (t) => {
+// Original case description: same-session capture return restores its current scope before editable memory and replacement clears private refs
+test('R2 case 03', async (t) => {
   const b = await mountProjectInteractions(t);
   await act(async () => b.state.content.stageCapture('Return to this capture'));
   await act(async () => b.state.canonical.selectTask('t1'));

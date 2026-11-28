@@ -1,5 +1,41 @@
 # T38.4a project/task Query ownership
 
+## 2026-11-28 PR75 second-review corrections — final local validation complete
+
+The coordinator independently audited all five second-review corrections and adopted only `scripts/unit/baselines/web.json`: **51,180 bytes / SHA `32a267ffbacc8e730266a105e063badc4f86cd10a9c1ad934c4865d8313c94b1`**. The previous web baseline `af2fa178afe339f820cee2b9ecef6a551505b913765313bdab74567d160ef91a` and sealed correction packet remain preserved. Seven other baselines, original floors, provenance, selection, exclusions and N/A are unchanged. This is numerical adoption and local validation; PR75 and full T38 acceptance remain open.
+
+A genuine unchanged-source failure reproduced the project modal disappearing during a held native authority GET while the shell stayed inert and body-locked. The five authorized project seams now retain captured edit/access/archive/restore/create forms during authority suspension, disable existing policy write controls and confirmations, guard stage/review/submit handlers and keep focus inside the reachable modal. Access-page suspension participates in form authority; read recovery and cancellation remain available. Existing fresh capability-loss, terminal 401/403, replacement and original-expiry boundaries remain authoritative. Controllers, Query owners, transports, backend/contracts/generated sources, dependency/configuration graphs and sprint/expiry policy stay frozen. No layout, style, copy or test selector changed.
+
+All four test suggestions use public ports: dismiss earlier retry feedback before six failed authority probes; isolate assignee/access fixtures; observe the form command before controller normalization; and consume a genuinely newer task version/title during rendered Load again without an incumbent command masking the captured version. Project/task 503 probes require request ID `retry-authority`; workspace 503 and offline failures retain the accepted null correlation contract. `WorkspaceFailure` exposes status/code only, as the coordinator explicitly qualified. Fixture responses do not prove backend version enforcement. The affected 127-case pass, three strengthened authority-title checks, eight focus consumers and 74 unchanged sprint integration cases retain their source bindings and distinct earlier failures.
+
+The single post-adoption normal `pnpm unit:coverage -- --built` replay passes **1,331 tests / 202 inputs**, matching the accepted measure:
+
+| Scope | Tests | Inputs |
+| --- | ---: | ---: |
+| API | 384 | 62 |
+| Web | 849 | 95 |
+| Contracts | 79 | 29 |
+| Prototype | 19 | 16 |
+
+Digest: `984604ca2c746b9722f340ba9069a9d819961b122d50867291612e809f78c67d`. All sixteen native reports plus complete status match measure, normal replay and artifact staging **byte for byte**. All 824 protected contexts pass both ratios and absolute uncovered counts, with all 16 original floors retained. Compared with the previous adopted reference, exactly five authorized existing source maps changed and 197 stayed identical; twelve nonweb reports stayed byte-exact. No input, exclusion, threshold or provenance was weakened.
+
+The subsequent official `pnpm test:unit-infrastructure` passes **20/20**, using frozen SDK mocks and bounded fixtures. One official local `pnpm unit:artifacts` run produces **17 complete files / 3,331,020 bytes**, all byte-exact to replay and measure. The largest file is 1,827,865 bytes; each is within 2 MiB and the set within 10 MiB. Official schema/path/size validation and explicit payload inspection pass: no embedded `sourcesContent`, `sourceMappingURL` or absolute private paths, and no raw NYC/compiler source maps/test logs. No upload occurred. Logs and warnings remain unfiltered; successful scratch cleanup supplies no raw TAP-size or future headroom claim.
+
+Web L/S/F/B is 4800/5868, 5313/6661, 1189/1618 and 5889/7783, with uncovered counts 1068/1348/429/1894. Frozen controller remains 756/772, 845/885, 134/134 and 1010/1081, uncovered 16/40/0/71. Helper debt L3/S4/F0/B4, project owner B1, pages at 100% and hook L1/S1/F0/B2 remain instrumented. The 36 approved existing display-name changes retain complete adjacent descriptions and exact TypeScript 6 AST equivalence. Their 3,149 static bytes saved per display pass do not guarantee future TAP margin; reporter, warnings and the 204,800-byte process-log guard are unchanged.
+
+The frozen replacement build `PxISB2R3PTeo9GgK5nv4M`, frontend types, formatting/lint, native Next HTTP 1/1 and smoke evidence remain valid for unchanged production/tests. Absolute artifact costs retain the recorded sorted/deduplicated route-chunk/root-manifest and gzip9 methodology, with polyfills separate:
+
+| Artifact | Files | Raw bytes | Gzip9 bytes |
+| --- | ---: | ---: | ---: |
+| Browser JavaScript | 32 | 1,731,748 | 496,466 |
+| Projects/shared JavaScript | 12 | 1,058,016 | 293,691 |
+| Workspaces JavaScript | 12 | 731,468 | 213,895 |
+| Standalone regular files | 2,163 | 48,620,179 | N/A |
+
+No base rebuild, installation, additional measure, unchanged full standard/backend/OpenAPI/PG/Docker run or benchmark occurred. These are artifact costs, not speed/RSS/wire/request/deployed-image improvements. The correction packet remains sealed; the final packet binds all 14 maintained paths, all eight baselines, five finding/thread dispositions and exact measure/replay/artifact equivalence. Earlier committed failures, errata and accepted snapshots remain intact.
+
+The second native review of published head `a3845bf559a66bc34db448ef1c27447a5de4c2a3` had check SUCCESS, **0 critical, 1 warning and 4 suggestions**, COMMENTED and “Address before merge”. Its earlier 26/26 CI was a source-bound synthetic merge, not this corrected source or an exact merge. Root retains publication/references, complete Draft batch/freeze/Ready, current-head CI/native review, thread disposition, exact-head merge/exact-merge CI, acceptance and cleanup. No worker commit/push/review/merge/settlement. OPEN debts remain: T38.4b terminal 403 memory-copy mismatch; T38.6 optional epoch clarity, explicit root/unit CI strict-age/verify-error proof and TAP growth; packaging 1,621,219 bytes / four groups / S01; scalar/refinement/provenance/current-authority/G06/dense/T04; lower advisories/action warnings; lost native BEFORE qualification; omitted UNVERIFIED Cancel/Leave with possible draft loss; filters T08/T10/US05; provider/staging/device/a11y/real-product validation. Full T38.4a/T38 remains OPEN.
+
 ## 2026-11-28 PR75 correction baseline adopted — final local validation complete
 
 The coordinator independently verified the mapped counters,824 exact ratio/uncovered comparisons,16floors,202 source inventory and17 native outputs, then adopted **only** `scripts/unit/baselines/web.json`: **51,180bytes / SHA`af2fa178afe339f820cee2b9ecef6a551505b913765313bdab74567d160ef91a`**. Prior web`32dd19ccf84796ade705811c27f864faee87d2c9c78fa4881d1e5fde8255c2b9` remains archived; seven other baseline bytes and original floors7544/7349/6550/6887 are unchanged. This accepts comparable numerical baseline migration only, not PR75 or full T38.

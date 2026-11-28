@@ -35,6 +35,7 @@ export async function mountProjectInteractions(
     frames.delete(id),
   );
   let latest;
+  const stagedCommands = [];
   function Harness() {
     const canonical = useProjectTasks();
     const [rowEpoch, setRowEpoch] = useState(0);
@@ -60,6 +61,11 @@ export async function mountProjectInteractions(
     const archived = project?.archivedAt != null;
     const content = useProjectContentForms({
       ...canonical,
+      // Observe the public command port before the real controller preserves an incumbent.
+      stage(command) {
+        stagedCommands.push(globalThis.structuredClone(command));
+        canonical.stage(command);
+      },
       blocked,
       canCreateProject: canonical.projects?.capabilities.canCreate === true,
       canEditProject: projectReady && project?.capabilities.canEdit === true && !archived,
@@ -149,6 +155,7 @@ export async function mountProjectInteractions(
       return latest;
     },
     frames,
+    stagedCommands,
     remountTaskRows() {
       latest.remountTaskRows();
     },

@@ -200,43 +200,43 @@
     },
     "apps/web/src/app/projects/project-access.tsx": {
       "branches": {
-        "covered": 100,
-        "total": 159
+        "covered": 111,
+        "total": 167
       },
       "functions": {
-        "covered": 12,
+        "covered": 16,
         "total": 29
       },
       "lines": {
-        "covered": 54,
-        "total": 98
+        "covered": 59,
+        "total": 99
       },
       "statements": {
-        "covered": 62,
-        "total": 127
+        "covered": 68,
+        "total": 128
       }
     },
     "apps/web/src/app/projects/project-content-dialog.tsx": {
       "branches": {
-        "covered": 97,
-        "total": 104
+        "covered": 99,
+        "total": 103
       },
       "functions": {
-        "covered": 7,
+        "covered": 8,
         "total": 12
       },
       "lines": {
-        "covered": 8,
+        "covered": 9,
         "total": 15
       },
       "statements": {
-        "covered": 8,
+        "covered": 9,
         "total": 15
       }
     },
     "apps/web/src/app/projects/project-content-model.ts": {
       "branches": {
-        "covered": 26,
+        "covered": 30,
         "total": 32
       },
       "functions": {
@@ -244,11 +244,11 @@
         "total": 8
       },
       "lines": {
-        "covered": 36,
+        "covered": 40,
         "total": 42
       },
       "statements": {
-        "covered": 40,
+        "covered": 44,
         "total": 46
       }
     },
@@ -290,7 +290,7 @@
     },
     "apps/web/src/app/projects/project-recovery.tsx": {
       "branches": {
-        "covered": 215,
+        "covered": 220,
         "total": 399
       },
       "functions": {
@@ -298,11 +298,11 @@
         "total": 41
       },
       "lines": {
-        "covered": 109,
+        "covered": 110,
         "total": 183
       },
       "statements": {
-        "covered": 116,
+        "covered": 117,
         "total": 197
       }
     },
@@ -348,34 +348,34 @@
         "total": 182
       },
       "functions": {
-        "covered": 13,
+        "covered": 14,
         "total": 38
       },
       "lines": {
-        "covered": 17,
+        "covered": 19,
         "total": 48
       },
       "statements": {
-        "covered": 18,
+        "covered": 20,
         "total": 59
       }
     },
     "apps/web/src/app/projects/projects-view.tsx": {
       "branches": {
-        "covered": 190,
+        "covered": 198,
         "total": 251
       },
       "functions": {
-        "covered": 29,
+        "covered": 30,
         "total": 42
       },
       "lines": {
-        "covered": 139,
-        "total": 188
+        "covered": 146,
+        "total": 189
       },
       "statements": {
-        "covered": 143,
-        "total": 205
+        "covered": 150,
+        "total": 206
       }
     },
     "apps/web/src/app/projects/sprints/sprint-close-review.tsx": {
@@ -560,7 +560,7 @@
     },
     "apps/web/src/app/projects/strings.ts": {
       "branches": {
-        "covered": 24,
+        "covered": 25,
         "total": 83
       },
       "functions": {
@@ -596,7 +596,7 @@
     },
     "apps/web/src/app/projects/task-checklist.tsx": {
       "branches": {
-        "covered": 84,
+        "covered": 85,
         "total": 138
       },
       "functions": {
@@ -668,7 +668,7 @@
     },
     "apps/web/src/app/projects/task-comments.tsx": {
       "branches": {
-        "covered": 47,
+        "covered": 48,
         "total": 96
       },
       "functions": {
@@ -758,7 +758,7 @@
     },
     "apps/web/src/app/projects/task-history.tsx": {
       "branches": {
-        "covered": 10,
+        "covered": 11,
         "total": 47
       },
       "functions": {
@@ -848,8 +848,8 @@
     },
     "apps/web/src/app/projects/use-project-content-forms.ts": {
       "branches": {
-        "covered": 255,
-        "total": 321
+        "covered": 257,
+        "total": 323
       },
       "functions": {
         "covered": 37,
@@ -866,8 +866,8 @@
     },
     "apps/web/src/app/projects/use-project-interaction-effects.ts": {
       "branches": {
-        "covered": 149,
-        "total": 177
+        "covered": 150,
+        "total": 178
       },
       "functions": {
         "covered": 38,
@@ -1747,8 +1747,8 @@
       "apps/web/src/app/page.tsx": "b9e2b3950fcc33dd910ad2faeb207aa1c3e21be3c0c2928e9af64eeea6461e05",
       "apps/web/src/app/projects/feedback.tsx": "6b7d62e9dfbe1aa1431e6f08d5f6e273a3e0f791c05746b18ff222609d72332a",
       "apps/web/src/app/projects/page.tsx": "91a38ea3d2bda72bbdfdd0fd4dc2965764b854eb7d08c985dbf938472ae8bcea",
-      "apps/web/src/app/projects/project-access.tsx": "19615611600e046d98b47588fbbbc221be78fa792642764513727c1a87d3ed26",
-      "apps/web/src/app/projects/project-content-dialog.tsx": "b69b6a78189a84116c6a11aad898d213d9578e61f83686115a8d2c5f2d8343f2",
+      "apps/web/src/app/projects/project-access.tsx": "3638586ce6df117b4fbaa2b68dc3c494be8a12f1a85f8dafaa2f220c0290a729",
+      "apps/web/src/app/projects/project-content-dialog.tsx": "7464076c5399cf8b53e2b2853763e12ed9c2edf76ad892ace77c40b4bb3f0ea3",
       "apps/web/src/app/projects/project-content-model.ts": "379eda84be7ed778646e6ef0480cc3a2627e72e1ffe1c9979b876e52662fa1e2",
       "apps/web/src/app/projects/project-dom-hooks.ts": "3361f2beeddf059a1136501ccf2339587890a86833b9400ee6d8c074386c74eb",
       "apps/web/src/app/projects/project-forms.tsx": "e867646dbe574980eeebed7cb1e3722b47666590e29df7e674616c5236533389",
@@ -1756,7 +1756,7 @@
       "apps/web/src/app/projects/project-shell.tsx": "a75cada81b468a3b9d0161b28486a0877d785ababe4487b36f03a204ecf6d1bb",
       "apps/web/src/app/projects/project-ui.tsx": "86e79a16fd17d6491c41cfda2fef20d2d52d7685acf7af96c40a724adf86e3dd",
       "apps/web/src/app/projects/project-work-area.tsx": "b48181d161d64006f062a3f13fcdc9653653015b3eb9d04ce6fa5b7d7e8b29be",
-      "apps/web/src/app/projects/projects-view.tsx": "035acc98b643414b679d2b123c55f6114e2ce8b449d7885b7a4b5afcf3b33674",
+      "apps/web/src/app/projects/projects-view.tsx": "3fb7830b89beb4f33e2990a48e420755e1232db87854ef156961e38541bdaf5f",
       "apps/web/src/app/projects/sprints/sprint-close-review.tsx": "c09a5f2211bd20065f70262f7966f3bef50ffebd2afae33c2f40b1145de43fa4",
       "apps/web/src/app/projects/sprints/sprint-conflict-review.tsx": "9f5050ca971b7351191da9ada8e9ce8b0c99eb12f7eed112a0cde69a642fab25",
       "apps/web/src/app/projects/sprints/sprint-copy.ts": "6d30fa76ba54c138f79310588c12a7d160aad98aa286a07b3f660fb790d9c5e9",
@@ -1783,8 +1783,8 @@
       "apps/web/src/app/projects/task-move.tsx": "ba8e09c0938dcc2973dbde2cef2a07c09200ec2ce506cc7738774bb1a183a6ea",
       "apps/web/src/app/projects/task-relations.tsx": "787dcbf765af4d803014038223fb056d313bbf2d990a1985dab3ddde45196de5",
       "apps/web/src/app/projects/task-view-bar.tsx": "7ba364c06c39ce46808f11352458924af998c38753461290c6d2d97ec7d03048",
-      "apps/web/src/app/projects/use-project-content-forms.ts": "bdb3164d46094b164017bd2965797f6c6fdb4a45aa367d00f0bea0e0f82a13ad",
-      "apps/web/src/app/projects/use-project-interaction-effects.ts": "2568bb7a451ed810f7fb19acfbfff0289dccc4723a202b66f4161d41e7fb1852",
+      "apps/web/src/app/projects/use-project-content-forms.ts": "387d36718be45806e4f08cda204db2a4e0368a10412beea60489ae40839c9626",
+      "apps/web/src/app/projects/use-project-interaction-effects.ts": "10128ced5216e5e8e7a13c309880cc0786472d907da2bf31787d24a2ca2c93ce",
       "apps/web/src/app/projects/use-project-navigation-focus.ts": "c64adc2b9649feb07408d343f38bdedbe109970498107d3952701e382b762fa2",
       "apps/web/src/app/projects/use-task-result-focus.ts": "69e9b94356674fba3f6e0ca19e4d5829730dc8a37e78ca24340dc956e60014e7",
       "apps/web/src/app/workspaces/page.tsx": "b17f0cef9233707a457278663b06e9fc94b54f048826cc3471da2c50812dd9b7",
@@ -1847,14 +1847,14 @@
       "apps/web/test/unit/identity-hook.test.mjs": "c9b0ae7bd603ab0e6cb375bb65106ff466bbfa46ebafa3803fdec0db6266ff2a",
       "apps/web/test/unit/identity-view.test.mjs": "5906ae34ba9b93abc070879303bebc326bc51853c6fb31366d4a03d8417d620a",
       "apps/web/test/unit/mutation-witness.mjs": "ad5ea2e60af38550c56dab4bd4cdcf33d4a8cd74319c02a311aacaa9501fc268",
-      "apps/web/test/unit/project-content-forms.test.mjs": "228102d26dca32e631e43cf9f4f4d6505451c4b6f77ee3029f10cc4f287a82b8",
+      "apps/web/test/unit/project-content-forms.test.mjs": "e1fcf95b6d6a00794239b4e24d575b8d5b215efeb09808b2209e3af05f89f0fd",
       "apps/web/test/unit/project-content-model.test.mjs": "ded751e8601f571d4536bdbeeb017752d5175e1723fbf7ee5bc7547423c2bd01",
       "apps/web/test/unit/project-dom-hooks.test.mjs": "fed7602ba90530cc2463794b6cf1beabfbada2704224cb30230f508faf756ed0",
       "apps/web/test/unit/project-hook-harness.mjs": "35a109eeb7959de6bd15b1d9fa7bf009851ecf3bf231aa44ac5ad23ae27638af",
-      "apps/web/test/unit/project-hook.test.mjs": "9153c78f6a69a1cf90715e2eccd2295a387cb86eedeb02f417cc09497fcd92de",
-      "apps/web/test/unit/project-interaction-harness.mjs": "ccddaa93610551c7ebad0615305ef09e9ce0f6387bf338dc3a172dced6f8a54a",
+      "apps/web/test/unit/project-hook.test.mjs": "a5755f3b3941777a40d77c9a97d550dffa51d9b9e1e70e22ee4727cd849575c1",
+      "apps/web/test/unit/project-interaction-harness.mjs": "29839e4cf4e30c3b70665c58f57a2172021f501600e7b1fa3a89eb8f1b5429c7",
       "apps/web/test/unit/project-navigation-focus.test.mjs": "735d3a714873f43c3df6f3515a42c7bd9f4580c193842da078cac2b96ce4192f",
-      "apps/web/test/unit/project-recovery.test.mjs": "31660224991c7755426e1fc99da5bca8576e46dc0537220d53df761416b5c9a9",
+      "apps/web/test/unit/project-recovery.test.mjs": "faabe68f221270ffa22c89b2bbfbc266df58b2a45de199441b7089ce7960184e",
       "apps/web/test/unit/project-sprint-location.test.mjs": "d1fbc0d52afdc4f2d9327697d0bbdae9404c47ef74fe0b0e4a64ddbe8e989ea9",
       "apps/web/test/unit/project-task-fixtures.mjs": "27ffdbd9a87ff8077fd3962fefd10914ff36c63166d07b4bd36884add83a5b3b",
       "apps/web/test/unit/project-task-query-owner.test.mjs": "bb366cdb6c6298a1eeafe0d0c8ed1c9fbe20848949b5345695f899f487c8f3cb",
@@ -1889,20 +1889,20 @@
   "scope": "web",
   "total": {
     "branches": {
-      "covered": 5852,
-      "total": 7773
+      "covered": 5889,
+      "total": 7783
     },
     "functions": {
-      "covered": 1182,
+      "covered": 1189,
       "total": 1618
     },
     "lines": {
-      "covered": 4780,
-      "total": 5866
+      "covered": 4800,
+      "total": 5868
     },
     "statements": {
-      "covered": 5292,
-      "total": 6659
+      "covered": 5313,
+      "total": 6661
     }
   }
 }

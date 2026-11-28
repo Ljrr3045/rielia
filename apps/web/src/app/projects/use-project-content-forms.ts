@@ -216,9 +216,11 @@ export function useProjectContentForms({
   const formResource =
     form?.kind === 'project-create'
       ? resources?.projects
-      : form && 'taskId' in form
-        ? resources?.task
-        : resources?.project;
+      : form?.kind === 'project-access'
+        ? resources?.projectAccess
+        : form && 'taskId' in form
+          ? resources?.task
+          : resources?.project;
   // A canonical probe suspends action authority, not the captured form lifetime.
   // Fresh capability loss still closes the form; stale records never permit submission.
   const formAwaitingAuthority =
