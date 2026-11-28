@@ -4,7 +4,7 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
-- Give project create/edit forms one React Hook Form owner for raw values,
+- Give project create/edit forms one React Hook Form owner in [Draft PR76](https://github.com/Ljrr3045/rielia/pull/76) for raw values,
   defaults, dirty/touched state and validation. Keep submitted commands immutable,
   preserve drafts through Cancel/Return, and reject stale callbacks before they
   can change a newer editor or its feedback. Adopt the comparable web coverage

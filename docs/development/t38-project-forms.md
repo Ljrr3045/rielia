@@ -1,5 +1,7 @@
 # T38.4b project form ownership trial
 
+Delivery: [Draft PR76](https://github.com/Ljrr3045/rielia/pull/76) targets `dev`; implementation head `7205be693536fb3fd28b8627c3f402da16bb0267`. Current-head CI, Kilo and coordinator acceptance remain pending.
+
 Status: **exact web-only numerical adoption and final local gates complete;
 coordinator publication/review/CI/acceptance pending**. Source/tests/build remain
 frozen. Root adopted the exact52,250byte web candidate; normal replay1,373/204,
