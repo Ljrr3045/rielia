@@ -37,6 +37,7 @@ export interface ProjectContentDialogPorts {
   feedbackNode: ReactNode;
   form: FormState | null;
   formAuthorized: boolean;
+  formAwaitingAuthority: boolean;
   lang: Lang;
   loadMore: (
     collection: 'workspaces' | 'members' | 'projects' | 'tasks' | 'projectAccess' | 'assignees',
@@ -52,6 +53,7 @@ export interface ProjectContentDialogPorts {
   pageErrorBlock: ReactNode;
   pending: ProjectTaskCommand['type'] | null;
   policyBlocked: boolean;
+  policyAuthoritySuspended: boolean;
   policyDraft: ProjectPolicyCommand | null;
   policyFeedbackNode: ReactNode;
   policyMember: ProjectAccessMember | null;
@@ -89,6 +91,7 @@ export function renderProjectDialogs({
   feedbackNode,
   form,
   formAuthorized,
+  formAwaitingAuthority,
   lang,
   loadMore,
   mutationPending,
@@ -98,6 +101,7 @@ export function renderProjectDialogs({
   pageErrorBlock,
   pending,
   policyBlocked,
+  policyAuthoritySuspended,
   policyDraft,
   policyFeedbackNode,
   policyMember,
@@ -126,7 +130,7 @@ export function renderProjectDialogs({
     <>
       {form !== null &&
         (readUnverified ||
-          (formAuthorized &&
+          ((formAuthorized || formAwaitingAuthority) &&
             (status === 'ready' || (status === 'empty' && form.kind === 'project-create')))) &&
         workspaceNavigation === null && (
           <ModalFrame
@@ -193,6 +197,7 @@ export function renderProjectDialogs({
                 {pageError?.collection === 'members' && pageErrorBlock}
                 {form.kind === 'project-access' && project !== null && outcome !== 'forbidden' && (
                   <ProjectAccessPanel
+                    authoritySuspended={policyAuthoritySuspended}
                     access={projectAccess}
                     accessError={policyPageErrors.projectAccess ?? null}
                     feedback={policyFeedbackNode}
@@ -231,7 +236,7 @@ export function renderProjectDialogs({
                         onCancel={closeForm}
                         onSubmit={submitProjectForm}
                         pending={pending !== null}
-                        disabled={retryTarget !== null || policyBlocked}
+                        disabled={retryTarget !== null || policyBlocked || formAwaitingAuthority}
                         value={projectValue}
                       />
                     </>
@@ -252,7 +257,7 @@ export function renderProjectDialogs({
                     }}
                     onSubmit={submitTaskForm}
                     pending={pending !== null}
-                    disabled={retryTarget !== null || policyBlocked}
+                    disabled={retryTarget !== null || policyBlocked || formAwaitingAuthority}
                     projectKey={project.key}
                     projectName={project.name}
                     value={taskValue}
@@ -262,7 +267,7 @@ export function renderProjectDialogs({
                   (form.kind === 'project-archive' || form.kind === 'project-restore') && (
                     <ConfirmBox
                       busy={pending !== null}
-                      disabled={retryTarget !== null || policyBlocked}
+                      disabled={retryTarget !== null || policyBlocked || formAwaitingAuthority}
                       consequence={
                         form.kind === 'project-archive'
                           ? copy.project.archiveConsequence
@@ -291,7 +296,7 @@ export function renderProjectDialogs({
                   (form.kind === 'task-archive' || form.kind === 'task-restore') && (
                     <ConfirmBox
                       busy={pending !== null}
-                      disabled={retryTarget !== null}
+                      disabled={retryTarget !== null || formAwaitingAuthority}
                       consequence={
                         form.kind === 'task-archive'
                           ? copy.task.archiveConsequence

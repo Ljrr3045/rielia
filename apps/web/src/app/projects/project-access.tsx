@@ -62,6 +62,7 @@ function join(parts: string[]): string {
 
 export function ProjectAccessPanel({
   project,
+  authoritySuspended,
   access,
   accessError,
   feedback,
@@ -78,6 +79,7 @@ export function ProjectAccessPanel({
   onRefresh,
 }: {
   project: Project;
+  authoritySuspended: boolean;
   access: ProjectAccessPage | null;
   accessError: PolicyPageFailure | null;
   feedback: React.ReactNode;
@@ -106,6 +108,7 @@ export function ProjectAccessPanel({
   const pending = policyPending !== null;
   const unknown = policyRetryTarget !== null && !pending;
   const controlsDisabled = pending || unknown;
+  const writesDisabled = controlsDisabled || authoritySuspended;
   const draftVisibility = policyDraft?.type === 'change-visibility' ? policyDraft : null;
   const draftAccess = policyDraft?.type === 'change-access' ? policyDraft : null;
   const reachedConfirm = policyDraft !== null;
@@ -233,7 +236,7 @@ export function ProjectAccessPanel({
           <div data-access-confirm>
             <ConfirmBox
               busy={pending}
-              disabled={unknown}
+              disabled={unknown || authoritySuspended}
               consequence={
                 draftVisibility.visibility === 'private'
                   ? copy.access.toPrivateConsequence
@@ -267,7 +270,7 @@ export function ProjectAccessPanel({
               <label className={styles.choice} htmlFor={visibilityGroupId + '-workspace'}>
                 <input
                   checked={visibilityChoice === 'workspace'}
-                  disabled={controlsDisabled || draftAccess !== null}
+                  disabled={writesDisabled || draftAccess !== null}
                   id={visibilityGroupId + '-workspace'}
                   name="project-visibility-change"
                   onChange={() => setVisibilityChoice('workspace')}
@@ -286,7 +289,7 @@ export function ProjectAccessPanel({
               <label className={styles.choice} htmlFor={visibilityGroupId + '-private'}>
                 <input
                   checked={visibilityChoice === 'private'}
-                  disabled={controlsDisabled || draftAccess !== null}
+                  disabled={writesDisabled || draftAccess !== null}
                   id={visibilityGroupId + '-private'}
                   name="project-visibility-change"
                   onChange={() => setVisibilityChoice('private')}
@@ -305,9 +308,7 @@ export function ProjectAccessPanel({
               <button
                 className={styles.secondary}
                 disabled={
-                  controlsDisabled ||
-                  draftAccess !== null ||
-                  visibilityChoice === project.visibility
+                  writesDisabled || draftAccess !== null || visibilityChoice === project.visibility
                 }
                 onClick={() => onStageVisibility(visibilityChoice)}
                 type="button"
@@ -411,7 +412,7 @@ export function ProjectAccessPanel({
                           }
                           className={styles.secondary}
                           data-access-action={member.principalId}
-                          disabled={controlsDisabled || reachedConfirm}
+                          disabled={writesDisabled || reachedConfirm}
                           onClick={() => onReviewAccess(member, 'active')}
                           ref={(button) => {
                             if (button === null) rowButtons.current.delete(member.principalId);
@@ -429,7 +430,7 @@ export function ProjectAccessPanel({
                           aria-label={copy.access.revokeActionLabel[lang](member.name)}
                           className={styles.secondary}
                           data-access-action={member.principalId}
-                          disabled={controlsDisabled || reachedConfirm}
+                          disabled={writesDisabled || reachedConfirm}
                           onClick={() => onReviewAccess(member, 'revoked')}
                           ref={(button) => {
                             if (button === null) rowButtons.current.delete(member.principalId);
@@ -446,7 +447,7 @@ export function ProjectAccessPanel({
                     <div className={styles.accessConfirm} data-access-confirm>
                       <ConfirmBox
                         busy={pending}
-                        disabled={unknown}
+                        disabled={unknown || authoritySuspended}
                         consequence={
                           rowConfirmState === 'active'
                             ? grantConsequence(member)
@@ -543,7 +544,7 @@ export function ProjectAccessPanel({
           >
             <ConfirmBox
               busy={pending}
-              disabled={unknown}
+              disabled={unknown || authoritySuspended}
               consequence={
                 draftAccess.state === 'active' ? targetGrantConsequence : targetRevokeConsequence
               }
