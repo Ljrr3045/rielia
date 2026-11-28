@@ -1,0 +1,84 @@
+apps/web/test/unit/project-recovery.test.mjs
+  s_bd2d56c945eca8::t_edf0f765e5fe2a 40-50,53-55,60-70,72-74,79-85,90-94,104-105,114-115,125-131,136-139,142-144,149-153,158,164-165,172-173,175-176,186-187,189-192,195-197,202-204,218-222,227,229-230,322-324
+  s_bd2d56c945eca8::t_97856d7471b4ea 56-59,75-78,86-89,95-103,109-113,120-124,132-135,145-148,154-157,159-163,167-171,177-185,198-201,205-217,223-226,247-249,258-272,280-300,305-313,317-319
+  s_bd2d56c945eca8::t_b89b99274dc34e 51-52,140-141,193-194,234-235,255-256,328-329,383-384,467-468
+  s_bd2d56c945eca8::t_7b77444d738bbf 116,188,228,231-233,236-246,250-254,257,273-279,301,303-304,314-316,320-321
+  s_bd2d56c945eca8::t_e5480e45e1dfdb 71,302
+  s_bd2d56c945eca8::t_840327e821af5e 106-108,117-119,166,174
+docs/development/t38-boundary-inventory.md
+  s_bd2d56c945eca8::t_aa9763703f0547 35-44
+  s_bd2d56c945eca8::t_823354f67e87d9 3-13
+  s_bd2d56c945eca8::t_5474a71dd6908c 24-34
+  s_bd2d56c945eca8::t_947810498925cd 14-23
+apps/web/src/app/projects/project-recovery.tsx
+  s_bd2d56c945eca8::t_218f151e2e67c3 223-230,239,1283-1290
+  s_bd2d56c945eca8::t_1a86d4267927b5 1291
+apps/web/src/app/projects/projects-view.tsx
+  s_bd2d56c945eca8::t_218f151e2e67c3 414
+docs/development/progress.md
+  s_bd2d56c945eca8::t_5474a71dd6908c 39-56
+  s_bd2d56c945eca8::t_947810498925cd 21-38
+  s_bd2d56c945eca8::t_823354f67e87d9 3-20
+  s_bd2d56c945eca8::t_aa9763703f0547 57-72
+apps/web/test/unit/project-content-forms.test.mjs
+  s_bd2d56c945eca8::t_b73035ffd40e94 148-151,155
+  s_bd2d56c945eca8::t_e5480e45e1dfdb 40
+  s_bd2d56c945eca8::t_2e528e7e1bf08d 940,944
+  s_bd2d56c945eca8::t_a58904eaf26d22 1117-1119,1121
+  s_bd2d56c945eca8::t_9b882010e64a28 7-9,12-19,21-25,47-48,53-56,58-59
+  s_bd2d56c945eca8::t_b89b99274dc34e 10,67-68,195-196,256-257,308-309,382-383,438-439,469-470,519-520,556-557,573-574,601-602,633-634,684-685,738-739,769-770,819-820,855-856,915-916,962-963,996-997,1034-1035,1077-1078,1107-1108
+  s_bd2d56c945eca8::t_7b77444d738bbf 11,20,29-31,35-39,41-46,57,60-65
+  s_bd2d56c945eca8::t_97856d7471b4ea 26-28,32-34,49-52,160-168,345-353,410-418,880-888
+apps/web/src/lib/project-task-controller.ts
+  s_bd2d56c945eca8::t_97856d7471b4ea 1714-1715
+  s_bd2d56c945eca8::t_218f151e2e67c3 74-76,422-428,430-431,666,669,672-674,676-678,683,685,806,1076,1170,2073,2078,2111,2145,2457,2459,2473,2475
+apps/web/src/lib/use-project-tasks.ts
+  s_bd2d56c945eca8::t_218f151e2e67c3 207
+CHANGELOG.md
+  s_bd2d56c945eca8::t_5474a71dd6908c 8
+  s_bd2d56c945eca8::t_823354f67e87d9 9-16
+  s_bd2d56c945eca8::t_aa9763703f0547 7
+docs/development/unit-coverage.md
+  s_bd2d56c945eca8::t_823354f67e87d9 3-26
+docs/development/t38-project-forms.md
+  s_bd2d56c945eca8::t_aa9763703f0547 3-6,191-249
+  s_bd2d56c945eca8::t_5474a71dd6908c 123-166,172-190
+  s_bd2d56c945eca8::t_040c292a44f63c 98-102
+  s_bd2d56c945eca8::t_912e3d97565c65 167-171
+  s_bd2d56c945eca8::t_947810498925cd 65-97,103-122
+  s_bd2d56c945eca8::t_823354f67e87d9 8-14,20-64
+scripts/unit/baselines/web.json
+  s_3eaafd3639f963::t_2014427ce2c131 293-294,297-298,301-302,305-306,779,787,791,851-852,860,864,1283-1284,1287-1288,1291-1292,1295-1296,1791,1795,1822,1846,1865,1888,1895,1931-1932,1935-1936,1939-1940,1943-1944
+docs/development/t38-tooling-plan.md
+  s_bd2d56c945eca8::t_823354f67e87d9 3-13
+  s_bd2d56c945eca8::t_aa9763703f0547 35-44
+  s_bd2d56c945eca8::t_5474a71dd6908c 24-34
+  s_bd2d56c945eca8::t_947810498925cd 14-23
+apps/web/src/app/projects/use-project-content-forms.ts
+  s_bd2d56c945eca8::t_97856d7471b4ea 17-21,397-401
+  s_bd2d56c945eca8::t_218f151e2e67c3 32,34,37,51,93,142-143,257,773
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fc88bc481fb28305a4c061b3baa64a3c419c7c4f",
+  "prompts": {},
+  "sessions": {
+    "s_3eaafd3639f963": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b404-75a6-7420-b1c8-5faf969954de",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    },
+    "s_bd2d56c945eca8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2235c-0746-7e70-9fa9-a0403ecb3d7e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
