@@ -1,0 +1,53 @@
+apps/web/test/unit/project-recovery.test.mjs
+  s_bd5bece26f84ff::t_d4c8dd8f3d6ef9 13-16,108-114,1497-1501,1523-1525,1593-1596,1734-1743,1787-1791,1804-1812,1839-1841,1843-1847,1863-1865,1867-1871
+  s_bd5bece26f84ff::t_40bcc063e2f93e 18-20
+  s_bd5bece26f84ff::t_e3411eb3fc7e92 35,37,115,147,182,1502,1533-1535,1575-1577,1592,1597
+  s_bd5bece26f84ff::t_c70f79673f0dd9 1770-1786,1792-1794,1798,1801-1803,1813-1814,1831-1838,1842,1848,1861,1866
+apps/web/test/unit/project-content-forms.test.mjs
+  s_bd5bece26f84ff::t_0b23b8fc56ad52 256,272-273
+  s_bd5bece26f84ff::t_e3411eb3fc7e92 244-247,251-252,254,257-258,271
+  s_bd5bece26f84ff::t_d4c8dd8f3d6ef9 248-250,253,255,265-270
+docs/development/progress.md
+  s_bd5bece26f84ff::t_099f4e879b7640 3,5
+  s_bd5bece26f84ff::t_0a9e166fc341a3 4,6
+docs/development/unit-coverage.md
+  s_bd5bece26f84ff::t_0a9e166fc341a3 4,6
+  s_bd5bece26f84ff::t_099f4e879b7640 3,5
+apps/web/test/unit/project-view-observer.mjs
+  s_bd5bece26f84ff::t_e3411eb3fc7e92 1-91
+  s_bd5bece26f84ff::t_8fd82e79c0b2af 92-94
+CHANGELOG.md
+  s_bd5bece26f84ff::t_0a9e166fc341a3 14
+  s_bd5bece26f84ff::t_099f4e879b7640 7-13
+apps/web/test/unit/project-hook.test.mjs
+  s_bd5bece26f84ff::t_e3411eb3fc7e92 121-128
+docs/development/t38-project-query.md
+  s_bd5bece26f84ff::t_099f4e879b7640 3,5,7,9,11,13,15,17
+  s_bd5bece26f84ff::t_0a9e166fc341a3 4,6,8,10,12,14,16,18
+scripts/unit/baselines/web.json
+  s_3eaafd3639f963::t_ccb8dab0a33785 365,373,377,1850,1854,1857,1862,1893,1901,1905
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e24c1a404b129034809e4c24b51512e38b1a9647",
+  "prompts": {},
+  "sessions": {
+    "s_3eaafd3639f963": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b404-75a6-7420-b1c8-5faf969954de",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    },
+    "s_bd5bece26f84ff": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22145-6187-7f51-b4ff-c0de27d5e516",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
