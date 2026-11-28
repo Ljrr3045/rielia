@@ -1,0 +1,72 @@
+docs/development/unit-coverage.md
+  s_bd5bece26f84ff::t_0348ae2cb26bb8 3,5
+  s_bd5bece26f84ff::t_09d1954f80b15e 4,6
+scripts/unit/baselines/web.json
+  s_3eaafd3639f963::t_8bd7136a5b2e84 203-204,207,211-212,215-216,221-222,225,229,233,239,247,251,293,301,305,351,355,359,365,369,373-374,377-378,563,599,671,761,851-852,869-870,1750-1751,1759,1786-1787,1850,1854-1855,1857,1892-1893,1896,1900-1901,1904-1905
+docs/development/progress.md
+  s_bd5bece26f84ff::t_09d1954f80b15e 4,6
+  s_bd5bece26f84ff::t_0348ae2cb26bb8 3,5
+docs/development/t38-project-query.md
+  s_bd5bece26f84ff::t_0348ae2cb26bb8 3,5,7,9,11,13-18,20,22,24-37
+  s_bd5bece26f84ff::t_09d1954f80b15e 4,6,8,10,12,19,21,23,38
+apps/web/src/app/projects/use-project-interaction-effects.ts
+  s_bd5bece26f84ff::t_c03562c3209f96 312,320
+apps/web/test/unit/project-interaction-harness.mjs
+  s_bd5bece26f84ff::t_ff70e63d1736df 38,64-65,67-68,158
+  s_bd5bece26f84ff::t_d5ae087cd87239 66
+apps/web/src/app/projects/projects-view.tsx
+  s_bd5bece26f84ff::t_776f5b2ba2fe0f 449
+  s_bd5bece26f84ff::t_19268a39323eb7 448,594,616,637
+  s_bd5bece26f84ff::t_ff70e63d1736df 1083
+apps/web/test/unit/project-content-forms.test.mjs
+  s_bd5bece26f84ff::t_ff70e63d1736df 76,79,242-244,248-249,259-264,271
+  s_bd5bece26f84ff::t_99d20a32a81fce 55-75,77-78,102-120,122-137,139-140,270,293-294
+apps/web/test/unit/project-hook.test.mjs
+  s_bd5bece26f84ff::t_56fb6d013d2e34 121-125,389,393-394,398
+  s_bd5bece26f84ff::t_ff70e63d1736df 80-83,1233,1248-1252,1289-1291
+  s_bd5bece26f84ff::t_776f5b2ba2fe0f 116-120
+  s_bd5bece26f84ff::t_20b6f86d622ba7 138-171,173-207,209-228,230-248,283-333,390-392,395-397,399-403,405-433,452-480,518-537,1061-1062,1126-1127
+apps/web/src/app/projects/project-access.tsx
+  s_bd5bece26f84ff::t_776f5b2ba2fe0f 311
+  s_bd5bece26f84ff::t_c03562c3209f96 111,273,292,415,433
+  s_bd5bece26f84ff::t_19268a39323eb7 65,82,239,450,547
+apps/web/src/app/projects/project-content-dialog.tsx
+  s_bd5bece26f84ff::t_19268a39323eb7 56,104,133,200
+apps/web/src/app/projects/use-project-content-forms.ts
+  s_bd5bece26f84ff::t_c03562c3209f96 219-223
+CHANGELOG.md
+  s_bd5bece26f84ff::t_0348ae2cb26bb8 7-13
+  s_bd5bece26f84ff::t_09d1954f80b15e 14
+apps/web/test/unit/project-recovery.test.mjs
+  s_bd5bece26f84ff::t_c03562c3209f96 41
+  s_bd5bece26f84ff::t_776f5b2ba2fe0f 43-51,54-57,59-62,846,996,1041,1299,1600-1608,1630-1635,1652-1660,1668-1677,1692-1704,1713-1721,1724-1729,1744-1752
+  s_bd5bece26f84ff::t_9a384a69d5ad78 1544-1545,1554
+  s_bd5bece26f84ff::t_ff70e63d1736df 1511-1515,1546-1547,1549-1550
+  s_bd5bece26f84ff::t_56fb6d013d2e34 64-68,70-75,259,353,847,956,1300,1555-1560,1575-1599,1609-1629,1636-1651,1661-1667,1678-1691,1705-1712,1722-1723,1730-1743,1753-1777
+  s_bd5bece26f84ff::t_62bbe28c58aba9 33-40,42,52-53,58,63,69,76-77,354,394
+  s_bd5bece26f84ff::t_7af13e3d4ddca9 258,395,529-530,652-653,798-799,817-818,881-882,921-922,957,997,1040,1103-1104,1145-1146,1221-1222,1260-1261,1287-1288
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "353af64b916bde6c34a31cb8b86e8e0abd91ef6a",
+  "prompts": {},
+  "sessions": {
+    "s_3eaafd3639f963": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b404-75a6-7420-b1c8-5faf969954de",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    },
+    "s_bd5bece26f84ff": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22145-6187-7f51-b4ff-c0de27d5e516",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
