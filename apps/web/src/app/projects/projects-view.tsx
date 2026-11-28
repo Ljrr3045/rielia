@@ -411,6 +411,7 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
     projectEditor: projectTasks.projectEditor,
     registerProjectEditor: projectTasks.registerProjectEditor,
     projectEditorCurrent: projectTasks.projectEditorCurrent,
+    getProjectCommandReceipt: projectTasks.getProjectCommandReceipt,
     projectCommandCurrent: projectTasks.projectCommandCurrent,
     projectEditorChanged: projectTasks.projectEditorChanged,
     resources: projectTasks.resources,

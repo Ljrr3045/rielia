@@ -1,5 +1,47 @@
 # T38 tool decisions and compatibility pilot
 
+## 2026-11-28 F04 corrective baseline adopted — local validation complete
+
+The [F04 receipt](t38-project-forms.md#corrective-adoption-and-complete-local-validation)
+records root-only exact web adoption `09283a79…`, normal1,395/204 and all832
+contexts/16floors/cohort/effects retained. Fifteen reports match measure bytes;
+two web reports differ only in qualified positive hits with exact maps/zero masks/
+summaries/manifests/normalized LCOV. Fresh infrastructure20/20 addresses changed
+baseline/report inputs;17-file local packaging passes, without upload. No source/
+test/build/measure change or gate weakening. Publication/current-head review/CI/
+exact-merge acceptance and full T38 remain OPEN with all retained debts.
+
+## 2026-11-28 F04 opener parity — exact proposal pending adoption
+
+The [F04 receipt](t38-project-forms.md#implicit-opener-parity-and-passing-proposal)
+records the strengthened existing public focus-return case and single1,395/204
+measure: all832 current ratio/uncovered comparisons,16floors,current five-owner
+cohort and independent effects pass. Production/build and eight tracked baselines
+stay exact. The52,250-byte candidate `09283a79…` is UNAPPROVED; root owns adoption
+and replay release. Earlier failed/829 evidence and all native/copy/TAP-capacity/
+T38.5/6/product debts remain preserved; no full T38 acceptance.
+
+## 2026-11-28 F04 canonical measure complete — proposal not adoptable
+
+The [F04 receipt](t38-project-forms.md#preserved-mirror-diagnosis-and-final-canonical-measure)
+records the passing913-test private diagnosis, syntax-equivalent PR76 title-only
+batch and ONE final canonical1,395/204 measure. All16 floors and current five-owner
+cohort/effects pass, but three protected content-form ratios fail:829/832 pass.
+The complete52,250-byte candidate `03d3e776…` is NOT ADOPTABLE. All eight baselines,
+inputs, providers, reporters and guards remain unchanged. Root owns the next
+correction gate; no replay/artifact/publication/review or acceptance is implied.
+Historical failures and all named T38.5/6/product/native/copy debts remain intact.
+
+## 2026-11-28 F04 round 1 corrections — canonical validation incomplete
+
+The [F04 receipt](t38-project-forms.md#pr76-round-1-corrective-batch--canonical-validation-incomplete)
+binds both valid review corrections, 149 passing focused cases and the corrected
+build/costs. The sole canonical measure failed at the unchanged web log bound;
+580 of the current 832 protected contexts and twelve floors remain UNVERIFIED.
+All baselines, inputs, reporters and gates are unchanged. No complete candidate,
+repeat measure, adoption or acceptance; coordinator diagnosis is the next gate.
+All prior source-qualified evidence and named debts remain preserved.
+
 ## 2026-11-28 F04 form ownership local trial
 
 The [project form receipt](t38-project-forms.md) records root-only exact web numerical adoption:52,250bytes/SHA `ab92781f473973e955e400fc42097f28571fffac6219a695b8982fb0d7b18f99`, previous51,302byte851ddd baseline preserved, seven others/floors7544/7349/6550/6887 exact. ONE normal built replay passes1,373/204, digest `5e57340ef190d62c1bf5a58d750b712e8f02d77652d1ef3d78ad4989505d404f`; all17 reports equal the accepted measure byte-for-byte. Official infrastructure20/20 was executed; local packaging17files/3,399,488bytes passes exact allowlist/sanitization/2MiB-file10MiB-total limits and matches measure/replay, without upload. Build `EfxEQtbYkqfnCraHRQnlW`,205 production and16 source/test rows remain frozen, all824 original ratio+absolute-uncovered comparisons/16floors/fixed cohort/outside-effects pass. Final23-path scope adds only root-adopted web baseline and one unit-guide entry to the prior21. No source/test/build/measure repeat, install, full/backend/infrastructure prefix beyond the explicitly released20-case suite, publication or acceptance. Earlier failed/insufficient/source-qualified packets and first builds are preserved. Root publication/current-head review/CI/acceptance remains pending; Astra403, other17 forms, Settings-disabled/native/mobile/touch/persistence/device/AT/paired BEFORE/user-omitted and T38.5/6/prior debts remain explicit. Full T38/F04 is not accepted.

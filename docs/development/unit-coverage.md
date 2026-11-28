@@ -1,5 +1,29 @@
 # T36 first unit and coverage delivery
 
+## 2026-11-28 PR76 corrective adoption and normal local validation
+
+Root adopted ONLY the exact **52,250-byte** web baseline, SHA
+`09283a7923bdc459c1944f6d2564444da597ffabae0f121c016a7230bdd5ff7d`.
+Previous same-sized `ab92781…` bytes are preserved; seven other baselines and
+original web L/S/F/B floors7544/7349/6550/6887 are unchanged. Both added F04 owners
+remain current protected inputs; all **832** exact ratio/absolute-uncovered
+comparisons and16floors, current five-owner cohort and independent effects pass.
+The [F04 receipt](t38-project-forms.md#corrective-adoption-and-complete-local-validation)
+binds ONE normal replay **1,395 tests /204 inputs**, digest
+`82fe4610a8718e5da9780cbc7104b3ed604491b693736bf624fcebe154474053`.
+Fifteen reports equal measure bytes; web JSON/LCOV vary in41 strictly positive hit
+slots across five sources. Source maps/positions/hashes, zero masks, summaries,
+manifests and normalized LCOV are exact; cause remains UNVERIFIED and no repeat
+ran. Do not claim all17 raw-byte equality or a fully resolved determinism issue.
+Fresh official infrastructure **20/20** fills the required changed baseline/report
+binding; prior20/20 stays historical. ONE local packaging **17 files /3,402,913
+bytes**, largest1,888,927 <2MiB and total <10MiB, passes existing allowlist/path/
+sanitization controls and exactly matches normal reports, **without upload**.
+Production/tests/WYS build and policies remain frozen. Numerical adoption/local
+checks do not accept source/PR/F04/full T38. Coordinator publication/current-head
+CI/Kilo/exact-merge/acceptance, raw-hit/TAP capacity and all named copy/native/
+other-form/user-omitted/provider/T38.5/6 debts remain separate OPEN gates.
+
 ## 2026-11-28 F04 comparable web adoption — final local gates complete
 
 Root adopted ONLY the exact **52,250byte** web baseline, SHA

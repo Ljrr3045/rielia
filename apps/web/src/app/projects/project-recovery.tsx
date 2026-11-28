@@ -220,6 +220,14 @@ export function createProjectRecoveryView({
   tasks,
   views,
 }: ProjectRecoveryPorts) {
+  function projectLabel(projectId: string): string {
+    const name =
+      project?.id === projectId
+        ? project.name
+        : (projects?.items.find((item) => item.id === projectId)?.name ?? projectId);
+    return `${copy.feedback.targetProject[lang]}: ${name}`;
+  }
+
   function commandLabel(command: ProjectTaskCommand): string {
     if (command.type === 'create-project')
       return `${copy.feedback.targetProject[lang]}: ${command.name}`;
@@ -228,12 +236,7 @@ export function createProjectRecoveryView({
       command.type === 'archive-project' ||
       command.type === 'restore-project'
     ) {
-      const name =
-        project?.id === command.projectId
-          ? project.name
-          : (projects?.items.find((item) => item.id === command.projectId)?.name ??
-            command.projectId);
-      return `${copy.feedback.targetProject[lang]}: ${name}`;
+      return projectLabel(command.projectId);
     }
     if (command.type === 'create-task')
       return `${copy.feedback.targetTask[lang]}: ${command.fields.title}`;
@@ -1277,7 +1280,15 @@ export function createProjectRecoveryView({
               ? copy.feedback.draftBody
               : copy.feedback.draftContextBody
         }
-        target={(draftMatches && !canResumeDraft) || draft === null ? null : commandLabel(draft)}
+        target={
+          draftMatches && !canResumeDraft
+            ? null
+            : draft !== null
+              ? commandLabel(draft)
+              : !draftMatches && projectEditor?.kind === 'project-edit'
+                ? projectLabel(projectEditor.projectId)
+                : null
+        }
         title={draftMatches ? copy.feedback.draftTitle : copy.feedback.draftContextTitle}
         tone={draftMatches ? 'info' : 'warning'}
       />

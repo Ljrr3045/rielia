@@ -204,6 +204,7 @@ export function useProjectTasks() {
     setSprintLocation: controller.setSprintLocation,
     registerProjectEditor: controller.registerProjectEditor,
     projectEditorCurrent: controller.projectEditorCurrent,
+    getProjectCommandReceipt: controller.getProjectCommandReceipt,
     projectCommandCurrent: controller.projectCommandCurrent,
     projectEditorChanged: controller.projectEditorChanged,
     registerNavigationBlocker: controller.registerNavigationBlocker,

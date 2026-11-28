@@ -14,7 +14,11 @@ import {
   type ProjectMoveCommand,
   type TaskCollaborationCommand,
 } from '@rielia/contracts';
-import type { MoveEligibility, ProjectTaskState } from '../../lib/project-task-controller';
+import type {
+  MoveEligibility,
+  ProjectCommandReceipt,
+  ProjectTaskState,
+} from '../../lib/project-task-controller';
 import {
   emptyProject,
   emptyTask,
@@ -25,10 +29,12 @@ import {
 } from './project-content-model';
 export interface ProjectContentFormsPorts extends ProjectFormOwnerPorts {
   projectEditor: ProjectTaskState['projectEditor'];
+  getProjectCommandReceipt: () => ProjectCommandReceipt;
   projectCommandCurrent: (
-    command: ProjectTaskCommand | null,
+    receipt: ProjectCommandReceipt,
     editor: ProjectEditorIntent | null,
     selection?: ProjectTaskState['selection'],
+    command?: ProjectTaskCommand,
   ) => boolean;
   privateLifetime: ProjectTaskState['privateLifetime'];
   resources: ProjectTaskState['resources'];
@@ -42,7 +48,7 @@ export interface ProjectContentFormsPorts extends ProjectFormOwnerPorts {
   canRestoreProject: boolean;
   captureRef: RefObject<HTMLInputElement | null>;
   collaborationDraft: TaskCollaborationCommand | null;
-  discardDraft: () => void;
+  discardDraft: () => boolean;
   dismissOutcome: () => void;
   draft: ProjectTaskCommand | null;
   focusViewBar: () => void;
@@ -84,6 +90,7 @@ export function useProjectContentForms({
   projectEditorCurrent,
   projectEditorChanged,
   projectCommandCurrent,
+  getProjectCommandReceipt,
   resources,
   blocked,
   mutationPending,
@@ -131,6 +138,8 @@ export function useProjectContentForms({
     projectEditorCurrent,
     projectEditorChanged,
   });
+
+  const commandReceipt = getProjectCommandReceipt();
 
   const [taskValue, setTaskValue] = useState<TaskFields>(emptyTask);
 
@@ -245,7 +254,7 @@ export function useProjectContentForms({
     const editor = projectFields.getEditor();
     // Command identity and live ownership come from the synchronous controller,
     // never the draft/intent projection captured by a previous render.
-    if (!editor || !projectCommandCurrent(command, editor)) return null;
+    if (!editor || !projectCommandCurrent(commandReceipt, editor, undefined, command)) return null;
     return command.workspaceId === editor.workspaceId &&
       (editor.kind === 'project-create'
         ? command.type === 'create-project'
@@ -383,11 +392,13 @@ export function useProjectContentForms({
 
   function projectCallbackCurrent(atSelection = false) {
     const editor = projectFields.getEditor();
-    const command =
-      draft?.type === 'create-project' || draft?.type === 'edit-project' ? draft : null;
     return (
       projectFields.callbackCurrent() &&
-      projectCommandCurrent(command, editor, atSelection || editor === null ? selection : undefined)
+      projectCommandCurrent(
+        commandReceipt,
+        editor,
+        atSelection || editor === null ? selection : undefined,
+      )
     );
   }
 
@@ -759,11 +770,10 @@ export function useProjectContentForms({
   }
 
   function discardCurrentDraft() {
-    if (!projectCallbackCurrent()) return;
+    if (!projectCallbackCurrent() || !discardDraft()) return;
     const hadForm = form !== null;
     if (hadForm) dismissFocusPendingRef.current = true;
     else focusDismissedSurface(false);
-    discardDraft();
     setForm(null);
     setCaptureTitle('');
     setColumnCaptureOpen(false);

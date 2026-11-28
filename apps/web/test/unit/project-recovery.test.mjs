@@ -37,10 +37,296 @@ const { ProjectsView } = await import('../../src/app/projects/projects-view.tsx'
 observationModules.deregister();
 css.deregister();
 
+// Kilo W1: actual rejected Save, then masked authority, must retain memory while
+// current dismissal remains reachable. Each close affordance runs for both read paths.
+for (const mode of ['create', 'edit'])
+  for (const [verification, failed, close] of [
+    ['manual', false, 'Cancel'],
+    ['manual', true, 'Close'],
+    ['manual', false, 'Escape'],
+    ['focus', true, 'Cancel'],
+    ['focus', false, 'Close'],
+    ['focus', true, 'Escape'],
+  ])
+    // Original scenario: F04 W1 masked dismissal ${mode} ${verification} ${failed ? '500' : 'held'} ${close}
+    test(`${mode} ${verification} ${failed ? '500' : 'held'} ${close}`, async (t) => {
+      const b = await mount(t, undefined, 'en', undefined, true);
+      await b.click(mode === 'create' ? 'Create project' : 'Project settings');
+      let dialog = getByRole(b.container, 'dialog');
+      await b.input(
+        getByRole(dialog, 'textbox', { name: /^Project name/ }),
+        '  Retained private raw  ',
+      );
+      await b.input(getByRole(dialog, 'textbox', { name: /^Description/ }), '  Lines\nkept  ');
+      if (mode === 'create') await b.input(getByRole(dialog, 'textbox', { name: /^Key/ }), 'raw');
+      b.server.mutate = () => Response.json({ code: 'INVALID_INPUT' }, { status: 400 });
+      const save = mode === 'create' ? 'Create project' : 'Save changes';
+      await b.click(save, dialog);
+      const command = b.observation.hook.draft;
+      const original = b.posts()[0];
+      assert.ok(command);
+      await b.input(getByRole(dialog, 'textbox', { name: /^Project name/ }), ' ');
+      await b.click(save, dialog);
+      const raw = { ...b.observation.content.projectValue };
+      const fields = globalThis.structuredClone(b.observation.content.projectFormState);
+      assert.equal(fields.errorField, 'name');
+      const held = b.server.holdNext('/api/v1/identity/session');
+      let refresh;
+      if (verification === 'manual')
+        await act(async () => {
+          refresh = b.observation.hook.refresh();
+        });
+      else await b.event('focus');
+      await b.flush();
+      assert.ok(held.request, 'the real verification request is held');
+      assert.equal(b.observation.hook.draft, null);
+      assert.equal(b.observation.hook.projectEditor, null);
+      assert.doesNotMatch(b.container.textContent, /Retained private raw|Lines\s*kept/);
+      if (failed) {
+        await act(async () => {
+          held.resolve(Response.json({ code: 'unavailable' }, { status: 500 }));
+          await refresh;
+        });
+        await b.flush();
+        assert.equal(b.observation.hook.status, 'error');
+      }
+      dialog = getByRole(b.container, 'dialog');
+      if (close === 'Escape') {
+        await act(async () =>
+          b.document.dispatchEvent(
+            new b.window.KeyboardEvent('keydown', {
+              key: 'Escape',
+              bubbles: true,
+              cancelable: true,
+            }),
+          ),
+        );
+        await b.flush();
+      } else await b.click(close, dialog);
+      const closed = queryByRole(b.container, 'dialog') === null;
+      const unlocked = b.document.body.style.overflow === '';
+      const reachable = !b.container.querySelector('main').hasAttribute('inert');
+      if (!failed)
+        await act(async () => {
+          held.resolve(Response.json(b.server.session));
+          await refresh;
+        });
+      else await act(async () => b.observation.hook.refresh());
+      await b.flush();
+      if (verification === 'focus' && !failed) await act(async () => b.observation.hook.refresh());
+      assert.equal(closed, true, 'current masked dismissal closes the modal');
+      assert.equal(unlocked, true);
+      assert.equal(reachable, true);
+      assert.equal(
+        b.observation.hook.draft,
+        command,
+        'verification never replaces the immutable command',
+      );
+      await act(async () => b.observation.content.resumeCurrentDraft());
+      await b.flush();
+      assert.ok(queryByRole(b.container, 'dialog'));
+      assert.deepEqual(b.observation.content.projectValue, raw);
+      assert.deepEqual(b.observation.content.projectFormState, fields);
+      assert.equal(b.posts().length, 1);
+      assert.equal(b.posts()[0].options.body, original.options.body);
+      assert.equal(
+        b.posts()[0].options.headers['Idempotency-Key'],
+        original.options.headers['Idempotency-Key'],
+      );
+    });
+
+for (const verification of ['manual', 'focus'])
+  for (const failed of [false, true])
+    // Original scenario: F04 W1 masked explicit discard ${verification} ${failed ? '500' : 'held'}
+    test(`Discard ${verification} ${failed ? '500' : 'held'}`, async (t) => {
+      const b = await mount(t, undefined, 'en', undefined, true);
+      await b.click('Project settings');
+      const dialog = getByRole(b.container, 'dialog');
+      await b.input(
+        getByRole(dialog, 'textbox', { name: /^Project name/ }),
+        'Private discarded raw',
+      );
+      b.server.mutate = () => Response.json({ code: 'INVALID_INPUT' }, { status: 400 });
+      await b.click('Save changes', dialog);
+      const old = b.observation.content;
+      const held = b.server.holdNext('/api/v1/identity/session');
+      let refresh;
+      if (verification === 'manual')
+        await act(async () => {
+          refresh = b.observation.hook.refresh();
+        });
+      else await b.event('focus');
+      if (failed)
+        await act(async () => {
+          held.resolve(Response.json({ code: 'unavailable' }, { status: 500 }));
+          await refresh;
+        });
+      await act(async () => b.observation.content.discardCurrentDraft());
+      await b.flush();
+      const closed = queryByRole(b.container, 'dialog') === null;
+      if (!failed)
+        await act(async () => {
+          held.resolve(Response.json(b.server.session));
+          await refresh;
+        });
+      else await act(async () => b.observation.hook.refresh());
+      await b.flush();
+      assert.equal(closed, true);
+      assert.equal(b.observation.hook.draft, null);
+      assert.equal(b.observation.hook.projectEditor, null);
+      await act(async () => {
+        old.resumeCurrentDraft();
+        old.openProjectSettings();
+      });
+      assert.equal(
+        b.observation.content.form,
+        null,
+        'retired callbacks cannot recreate the editor',
+      );
+      await b.click('Project settings');
+      assert.notEqual(b.observation.content.projectValue.name, 'Private discarded raw');
+      assert.equal(b.observation.content.projectFormState.dirty, false);
+      assert.equal(b.posts().length, 1);
+    });
+
+for (const listed of [true, false])
+  // Original scenario: F04 S1 metadata origin label ${listed ? 'canonical name' : 'ID fallback'}
+  test(`From ${listed ? 'canonical name' : 'ID fallback'}`, async (t) => {
+    const b = await mount(t, undefined, 'en', undefined, true);
+    await b.click('Project settings');
+    const dialog = getByRole(b.container, 'dialog');
+    await b.input(
+      getByRole(dialog, 'textbox', { name: /^Project name/ }),
+      'Unsaved private origin',
+    );
+    const raw = { ...b.observation.content.projectValue };
+    await b.click('Cancel', dialog);
+    b.server.responses.set('/api/v1/workspaces/a/projects/q', project('q', 'a'));
+    b.server.responses.set('/api/v1/workspaces/a/projects/q/tasks', {
+      ...b.server.taskPage(),
+      items: [],
+      total: 0,
+      columnCounts: { backlog: 0, todo: 0, in_progress: 0, done: 0, canceled: 0 },
+    });
+    if (!listed)
+      b.server.responses.set('/api/v1/workspaces/a/projects', {
+        items: [project('q', 'a')],
+        total: 1,
+        nextCursor: null,
+        capabilities: { canCreate: true },
+      });
+    b.window.history.pushState({}, '', '/projects?workspace=a&project=q');
+    await b.event('popstate');
+    await b.flush();
+    assert.equal(b.observation.hook.draft, null, 'this is a metadata-only edit');
+    const label = listed ? project('p', 'a').name : 'p';
+    assert.ok(
+      [...b.container.querySelectorAll('p')].some((el) => el.textContent === `Project: ${label}`),
+      'off-context banner identifies its canonical origin',
+    );
+    assert.doesNotMatch(b.container.textContent, /Unsaved private origin/);
+    await b.click('Return to draft');
+    await b.flush();
+    assert.deepEqual(b.observation.content.projectValue, raw);
+    assert.equal(b.posts().length, 0);
+  });
+
+// Original scenario: F04 S1 matched denied metadata has no origin label
+test('Denied target', async (t) => {
+  const b = await mount(t, undefined, 'en', undefined, true);
+  await b.click('Project settings');
+  const dialog = getByRole(b.container, 'dialog');
+  await b.input(getByRole(dialog, 'textbox', { name: /^Project name/ }), 'Unsaved denied raw');
+  await b.click('Cancel', dialog);
+  const denied = project('p', 'a');
+  denied.capabilities.canEdit = false;
+  b.server.responses.set('/api/v1/workspaces/a/projects/p', denied);
+  await act(async () => b.observation.hook.refresh());
+  assert.ok(b.observation.hook.projectEditor, 'nonterminal denied capability retains memory');
+  assert.equal(b.observation.content.canResumeDraft, false);
+  assert.ok(
+    ![...b.container.querySelectorAll('p')].some((el) => el.textContent.startsWith('Project: ')),
+  );
+  assert.doesNotMatch(b.container.textContent, /Unsaved denied raw/);
+  assert.equal(b.posts().length, 0);
+});
+
+for (const retirement of ['403', 'replacement'])
+  // Original scenario: F04 S1 origin label masked and retired on ${retirement}
+  test(`Erase ${retirement}`, async (t) => {
+    const origin = { ...project('p', 'a'), name: 'Authorized canonical origin' };
+    const b = await mount(
+      t,
+      undefined,
+      'en',
+      (browser) => {
+        browser.server.responses.set('/api/v1/workspaces/a/projects/p', origin);
+        browser.server.responses.set('/api/v1/workspaces/a/projects', {
+          items: [origin],
+          total: 1,
+          nextCursor: null,
+          capabilities: { canCreate: true },
+        });
+      },
+      true,
+    );
+    await b.click('Project settings');
+    const dialog = getByRole(b.container, 'dialog');
+    await b.input(getByRole(dialog, 'textbox', { name: /^Project name/ }), 'Unsaved erased origin');
+    await b.click('Cancel', dialog);
+    const old = b.observation.content;
+    const held = b.server.holdNext('/api/v1/identity/session');
+    let refresh;
+    await act(async () => {
+      refresh = b.observation.hook.refresh();
+    });
+    assert.doesNotMatch(
+      b.container.textContent,
+      /Authorized canonical origin|Unsaved erased origin/,
+    );
+    await act(async () => {
+      held.resolve(Response.json({ code: 'unavailable' }, { status: 500 }));
+      await refresh;
+    });
+    assert.doesNotMatch(
+      b.container.textContent,
+      /Authorized canonical origin|Unsaved erased origin/,
+    );
+    const final = b.server.holdNext(
+      retirement === '403' ? '/api/v1/workspaces/a/projects/p' : '/api/v1/identity/session',
+    );
+    await act(async () => {
+      refresh = b.observation.hook.refresh();
+    });
+    if (retirement === 'replacement') {
+      const replacement = globalThis.structuredClone(b.server.session);
+      replacement.session.id = 'replacement-session';
+      b.server.session = replacement;
+      await act(async () => {
+        final.resolve(Response.json(replacement));
+        await refresh;
+      });
+    } else
+      await act(async () => {
+        final.resolve(Response.json({ code: 'FORBIDDEN' }, { status: 403 }));
+        await refresh;
+      });
+    assert.equal(b.observation.hook.projectEditor, null);
+    assert.equal(b.observation.hook.draft, null);
+    assert.doesNotMatch(b.container.textContent, /Unsaved erased origin/);
+    assert.ok(
+      ![...b.container.querySelectorAll('p')].some((el) => el.textContent.startsWith('Project: ')),
+    );
+    await act(async () => old.resumeCurrentDraft());
+    assert.equal(b.observation.content.form, null);
+    assert.equal(b.posts().length, 0);
+  });
+
 // Preserve the measured BEFORE contract: manual local validation does not move
 // focus away from the Save button, and a canceled raw editor returns unchanged.
 for (const mode of ['create', 'edit'])
-  test(`F04 DOM validation ${mode}`, async (t) => {
+  // Original scenario: F04 DOM validation ${mode}
+  test(`Validate ${mode}`, async (t) => {
     const b = await mount(t);
     await b.click(mode === 'create' ? 'Create project' : 'Project settings');
     const dialog = getByRole(b.container, 'dialog');
@@ -94,7 +380,8 @@ for (const mode of ['create', 'edit'])
 // Actual textarea/radio DOM events reach RHF through the mounted screen. The
 // observer reads the public content ports and never substitutes an owner.
 for (const mode of ['create', 'edit'])
-  test(`F04 DOM description visibility ${mode}`, async (t) => {
+  // Original scenario: F04 DOM description visibility ${mode}
+  test(`Fields ${mode}`, async (t) => {
     const b = await mount(
       t,
       undefined,
@@ -177,7 +464,8 @@ for (const mode of ['create', 'edit'])
   });
 
 for (const mode of ['create', 'edit'])
-  test(`F04 completion DOM current opener ${mode}`, async (t) => {
+  // Original scenario: F04 completion DOM current opener ${mode}
+  test(`Open ${mode}`, async (t) => {
     const b = await mount(t, undefined, 'en', undefined, true);
     const action = mode === 'create' ? 'Create project' : 'Project settings';
     await b.click(action);

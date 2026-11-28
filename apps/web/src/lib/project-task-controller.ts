@@ -71,6 +71,9 @@ export interface ProjectNavigationBlocker {
   discard: () => boolean;
 }
 
+/** Opaque callback identity; contains no fields, command body or canonical DTO. */
+export type ProjectCommandReceipt = Readonly<Record<string, never>>;
+
 export interface ProjectTaskSelection {
   workspaceId: string | null;
   projectId: string | null;
@@ -416,7 +419,16 @@ export function createProjectTaskController(options: {
       requestId: resource.failure?.requestId ?? null,
     };
   }
+  let projectCommandReceipt: ProjectCommandReceipt = Object.freeze({});
+  const projectCommand = (command: ProjectCommand | null) =>
+    command?.type === 'create-project' || command?.type === 'edit-project' ? command : null;
+  function retireProjectEditor() {
+    projectCommandReceipt = Object.freeze({});
+    editor.retire();
+  }
   const publish = (nextControl: Control) => {
+    if (projectCommand(nextControl.draft) !== projectCommand(control.draft))
+      projectCommandReceipt = Object.freeze({});
     control = controlOf(nextControl);
     const resources = query.resources();
     const privateVisible = verified && !scopeVerifying && originalExpiry > Date.now();
@@ -651,26 +663,26 @@ export function createProjectTaskController(options: {
     );
   }
   function projectCommandCurrent(
-    command: ProjectCommand | null,
+    receipt: ProjectCommandReceipt,
     value: ProjectEditorIntent | null,
     selection?: ProjectTaskSelection,
+    command?: ProjectCommand,
   ) {
     const intent = editor.get();
-    const projectCommand =
-      control.draft?.type === 'create-project' || control.draft?.type === 'edit-project'
-        ? control.draft
-        : null;
-    // Project command/selection authority is synchronous, including before a
-    // replacement render. Other action families keep their existing semantics.
+    const currentCommand = projectCommand(control.draft);
+    // Identity survives display masking, but command replacement and retirement
+    // synchronously invalidate old callbacks, including before another render.
     return (
-      projectCommand === command &&
+      !disposed &&
+      receipt === projectCommandReceipt &&
+      (command === undefined || currentCommand === command) &&
       (!selection ||
         (selection.workspaceId === control.selection.workspaceId &&
           selection.projectId === control.selection.projectId)) &&
       (value === null
-        ? command === null && intent === null
+        ? currentCommand === null && intent === null
         : projectEditorCurrent(value) &&
-          (command === null || (intent !== null && projectEditorCurrent(intent))))
+          (currentCommand === null || (intent !== null && projectEditorCurrent(intent))))
     );
   }
   function navigationProtected() {
@@ -791,7 +803,7 @@ export function createProjectTaskController(options: {
   }
   function erase(status: 'signed-out' | 'disabled' | 'forbidden') {
     stagedEditorCommand = null;
-    editor.retire();
+    retireProjectEditor();
     verified = false;
     scopeVerifying = false;
     epoch = null;
@@ -1061,7 +1073,7 @@ export function createProjectTaskController(options: {
         (!epoch && owner !== null) ||
         (memoryExpiry !== 0 && memoryExpiry <= Date.now())
       ) {
-        editor.retire();
+        retireProjectEditor();
         retry = null;
         reviewLease = null;
         resultLease = null;
@@ -1155,7 +1167,7 @@ export function createProjectTaskController(options: {
         taskView: { ...(metadata.taskView ?? state.taskView), filters: {} },
       };
 
-      editor.retire();
+      retireProjectEditor();
       retry = null;
       publish({
         ...control,
@@ -1699,7 +1711,8 @@ export function createProjectTaskController(options: {
         });
       if (!current(request) || epoch !== commandEpoch || !fresh()) return;
       resultLease = receiptLease(command, request);
-      if (command.type === 'create-project' || command.type === 'edit-project') editor.retire();
+      if (command.type === 'create-project' || command.type === 'edit-project')
+        retireProjectEditor();
       publish({
         ...control,
         pending: null,
@@ -2057,10 +2070,12 @@ export function createProjectTaskController(options: {
     },
     registerProjectEditor(owner: ProjectEditorRegistration) {
       return editor.register(owner, () => {
+        projectCommandReceipt = Object.freeze({});
         if (!disposed) publish(control);
       });
     },
     projectEditorCurrent,
+    getProjectCommandReceipt: () => projectCommandReceipt,
     projectCommandCurrent,
     projectEditorChanged(value: ProjectEditorIntent) {
       if (
@@ -2093,7 +2108,7 @@ export function createProjectTaskController(options: {
       if (!deferredNavigation || state.pending || navigationBlocker?.getGuard() === 'pending')
         return;
       if (navigationBlocker && !navigationBlocker.discard()) return;
-      editor.retire();
+      retireProjectEditor();
       retry = null;
       publish({
         ...control,
@@ -2127,7 +2142,7 @@ export function createProjectTaskController(options: {
       if (choice !== 'discard' || state.pending || !workspaceNavigation) return;
       const navigate = workspaceNavigation;
       workspaceNavigation = null;
-      editor.retire();
+      retireProjectEditor();
       retry = null;
       publish({
         ...control,
@@ -2439,9 +2454,9 @@ export function createProjectTaskController(options: {
       });
     },
     discardDraft() {
-      if (!state.pending) {
+      if (!control.pending) {
         stagedEditorCommand = null;
-        editor.retire();
+        retireProjectEditor();
         retry = null;
         memoryExpiry = 0;
         publish({
@@ -2455,7 +2470,9 @@ export function createProjectTaskController(options: {
           accessConflict: null,
           outcome: null,
         });
+        return true;
       }
+      return false;
     },
     cancelPending() {
       begin();

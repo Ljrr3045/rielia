@@ -4,13 +4,16 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
-- Give project create/edit forms one React Hook Form owner in [Draft PR76](https://github.com/Ljrr3045/rielia/pull/76) for raw values,
-  defaults, dirty/touched state and validation. Keep submitted commands immutable,
-  preserve drafts through Cancel/Return, and reject stale callbacks before they
-  can change a newer editor or its feedback. Adopt the comparable web coverage
-  baseline without lowering any gate; 1,373 unit tests and 20 infrastructure tests
-  pass. See the [F04 receipt](docs/development/t38-project-forms.md) for evidence,
-  native/copy limitations and remaining T38 work. PR review and acceptance are pending.
+- Give project create/edit forms one React Hook Form owner in [Draft PR76](https://github.com/Ljrr3045/rielia/pull/76).
+  Preserve raw drafts and immutable recovery through masked dismissal/discard,
+  reject stale callbacks, identify off-context edits by canonical origin, and
+  retain pending-write exclusion and remembered-opener focus return.
+  Root adopts the exact corrective web baseline without weakening gates. Normal
+  replay passes1,395 tests/204 inputs and all832 comparisons/16floors;
+  infrastructure20/20 and17-file local packaging pass, without upload.
+  The [F04 receipt](docs/development/t38-project-forms.md) retains the qualified
+  positive-hit byte difference, prior failures and native/copy/TAP/T38 debts.
+  Publication/current-head review/CI/exact-merge acceptance remain pending.
 
 - Complete final local validation of the PR75 test-only correction. Root adopts
   the exact web baseline (51,302 bytes); one normal replay passes 1,331 tests / 202

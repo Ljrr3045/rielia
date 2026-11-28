@@ -4,8 +4,68 @@ import { act, deferred } from './dom-harness.mjs';
 import { task, project } from './project-hook-harness.mjs';
 import { mountProjectInteractions } from './project-interaction-harness.mjs';
 
+// Original scenario: F04 W1 current discard excludes an actual pending Save.
+// An implicit live opener receives focus only after the current allowed discard;
+// the pending attempt retains the actual command, fields, form and active surface.
+test('Busy discard', async (t) => {
+  const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
+  const opener = b.document.createElement('button');
+  opener.type = 'button';
+  opener.textContent = 'Project settings opener';
+  b.container.append(opener);
+  await act(async () => opener.focus());
+  assert.equal(opener.isConnected, true);
+  assert.equal(opener.disabled, false);
+  assert.equal(b.document.activeElement, opener);
+  await act(async () => b.state.content.openProjectSettings());
+  await b.framesUntilIdle();
+  const surface = b.container.querySelector('#projects-main');
+  await act(async () => surface.focus());
+  assert.equal(b.document.activeElement, surface);
+  assert.notEqual(b.document.activeElement, opener);
+  await act(async () =>
+    b.state.content.stageProject({ name: 'Pending raw', description: ' raw lines ' }),
+  );
+  const held = deferred();
+  b.server.mutate = () => held.promise;
+  let save;
+  await act(async () => {
+    save = b.state.content.submitProjectForm();
+  });
+  assert.equal(b.state.canonical.pending, 'edit-project');
+  const before = {
+    command: b.state.canonical.draft,
+    form: b.state.content.form,
+    raw: { ...b.state.content.projectValue },
+    fields: globalThis.structuredClone(b.state.content.projectFormState),
+  };
+  await act(async () => b.state.content.discardCurrentDraft());
+  assert.equal(b.state.canonical.draft, before.command);
+  assert.deepEqual(b.state.content.form, before.form);
+  assert.deepEqual(b.state.content.projectValue, before.raw);
+  assert.deepEqual(b.state.content.projectFormState, before.fields);
+  await b.framesUntilIdle();
+  assert.equal(b.document.activeElement, surface);
+  await act(async () => {
+    held.resolve(Response.json({ code: 'INVALID_INPUT' }, { status: 400 }));
+    await save;
+  });
+  assert.equal(b.state.canonical.outcome, 'invalid');
+  await act(async () => surface.focus());
+  assert.equal(b.document.activeElement, surface);
+  assert.notEqual(b.document.activeElement, opener);
+  await act(async () => b.state.content.discardCurrentDraft());
+  await b.framesUntilIdle();
+  assert.equal(b.document.activeElement, opener);
+  assert.equal(b.state.content.form, null);
+  assert.equal(b.state.canonical.draft, null);
+  assert.equal(b.state.content.projectValue.name, '');
+  assert.equal(b.posts().length, 1);
+});
+
 for (const mode of ['create', 'edit'])
-  test(`F04 current command two rejected Saves ${mode}`, async (t) => {
+  // Original scenario: F04 current command two rejected Saves ${mode}
+  test(`Saves ${mode}`, async (t) => {
     const stages = [];
     const b = await mountProjectInteractions(t, {
       search: '?workspace=a&project=p',
@@ -85,16 +145,27 @@ for (const mode of ['create', 'edit'])
     const retained = b.state.content;
     const owner2 = stages[1].editor;
     const isCurrent = projected.projectCommandCurrent;
-    assert.equal(isCurrent(command2, owner2), true);
+    const receipt = projected.getProjectCommandReceipt();
+    assert.equal(Object.isFrozen(receipt), true);
+    assert.deepEqual(Object.keys(receipt), [], 'receipt holds no raw fields, body or DTO');
+    assert.equal(isCurrent(receipt, owner2, undefined, command2), true);
     await act(async () => {
       assert.equal(projected.stage(stages[1].command, owner2), true);
       assert.equal(projected.draft, command2);
-      assert.equal(isCurrent(command2, owner2), false);
+      assert.equal(isCurrent(receipt, owner2, undefined, command2), false);
       retained.resumeDraft(command2);
       assert.equal(b.state.content.modalOpenerRef.current, opener2);
     });
     assert.notEqual(b.state.canonical.draft, command2);
-    assert.equal(isCurrent(b.state.canonical.draft, owner2), true);
+    assert.equal(
+      isCurrent(
+        b.state.canonical.getProjectCommandReceipt(),
+        owner2,
+        undefined,
+        b.state.canonical.draft,
+      ),
+      true,
+    );
     assert.equal(b.posts().length, 2);
     // Current Return remains valid, preserving raw/default and error ownership.
     await act(async () => b.state.content.closeForm());
@@ -121,7 +192,8 @@ for (const mode of ['create', 'edit'])
   });
 
 for (const mode of ['create', 'edit'])
-  test(`F04 current command populated opener changed selection ${mode}`, async (t) => {
+  // Original scenario: F04 current command populated opener changed selection ${mode}
+  test(`Old open ${mode}`, async (t) => {
     const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
     const opener = b.document.createElement('button');
     b.container.append(opener);
@@ -181,7 +253,8 @@ for (const mode of ['create', 'edit'])
 // A submitted wire snapshot must never become a replacement editable owner.
 // These commands/descriptors come from real explicit Save calls, not fabricated metadata.
 for (const mode of ['create', 'edit'])
-  test(`F04 completion erased wire cannot hydrate ${mode}`, async (t) => {
+  // Original scenario: F04 completion erased wire cannot hydrate ${mode}
+  test(`Erased ${mode}`, async (t) => {
     const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
     await act(async () =>
       mode === 'create'
@@ -232,7 +305,8 @@ for (const mode of ['create', 'edit'])
   });
 
 for (const mode of ['create', 'edit'])
-  test(`F04 completion obsolete stage after reopen ${mode}`, async (t) => {
+  // Original scenario: F04 completion obsolete stage after reopen ${mode}
+  test(`Stage ${mode}`, async (t) => {
     const snapshots = [];
     const b = await mountProjectInteractions(t, {
       search: '?workspace=a&project=p',
@@ -268,7 +342,15 @@ for (const mode of ['create', 'edit'])
     await act(async () => {
       assert.equal(b.state.canonical.stage(obsolete.command, obsolete.editor), false);
       assert.equal(b.state.canonical.stage(snapshots[1].command), false);
-      assert.equal(b.state.canonical.projectCommandCurrent(incumbent, obsolete.editor), false);
+      assert.equal(
+        b.state.canonical.projectCommandCurrent(
+          b.state.canonical.getProjectCommandReceipt(),
+          obsolete.editor,
+          undefined,
+          incumbent,
+        ),
+        false,
+      );
     });
     assert.equal(b.state.canonical.draft, incumbent);
     assert.equal(b.state.lastCommandRef.current, commandRef);
@@ -297,7 +379,8 @@ for (const mode of ['create', 'edit'])
     assert.equal(JSON.parse(b.posts()[2].options.body).name, value.name);
   });
 
-test('F04 completion obsolete stage after untouched reviewed rebase', async (t) => {
+// Original scenario: F04 completion obsolete stage after untouched reviewed rebase
+test('Clean rebase', async (t) => {
   let snapshot;
   const b = await mountProjectInteractions(t, {
     search: '?workspace=a&project=p',
@@ -324,7 +407,15 @@ test('F04 completion obsolete stage after untouched reviewed rebase', async (t) 
   await act(async () => {
     assert.equal(b.state.canonical.stage(snapshot.command, snapshot.editor), false);
     assert.equal(b.state.canonical.stage(incumbent), false);
-    assert.equal(b.state.canonical.projectCommandCurrent(incumbent, snapshot.editor), false);
+    assert.equal(
+      b.state.canonical.projectCommandCurrent(
+        b.state.canonical.getProjectCommandReceipt(),
+        snapshot.editor,
+        undefined,
+        incumbent,
+      ),
+      false,
+    );
   });
   assert.equal(b.state.canonical.draft, incumbent);
   assert.equal(b.state.lastCommandRef.current, ref);
@@ -344,7 +435,8 @@ test('F04 completion obsolete stage after untouched reviewed rebase', async (t) 
   assert.notEqual(b.posts()[1].options.headers['Idempotency-Key'], key);
 });
 
-test('F04 completion actual create command successful Return', async (t) => {
+// Original scenario: F04 completion actual create command successful Return
+test('New Return', async (t) => {
   const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
   await act(async () => b.state.content.openProjectCreate());
   await act(async () =>
@@ -374,7 +466,8 @@ test('F04 completion actual create command successful Return', async (t) => {
 });
 
 for (const mode of ['create', 'edit'])
-  test(`F04 completion protected current opener exclusions ${mode}`, async (t) => {
+  // Original scenario: F04 completion protected current opener exclusions ${mode}
+  test(`Other open ${mode}`, async (t) => {
     const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
     const opener = b.document.createElement('button');
     b.container.append(opener);
@@ -423,7 +516,8 @@ for (const mode of ['create', 'edit'])
     assert.equal(b.posts().length, 0);
   });
 
-test('F04 completion cold create and captured task lifecycle submits', async (t) => {
+// Original scenario: F04 completion cold create and captured task lifecycle submits
+test('Cold saves', async (t) => {
   const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p&task=t1' });
   const cold = b.state.content;
   await act(async () => b.state.content.openTaskEdit());
@@ -459,7 +553,8 @@ test('F04 completion cold create and captured task lifecycle submits', async (t)
 
 // Cold-render and retired-editor callbacks are real previously returned ports.
 // They must have no effect on a successor, including opener/outcome/navigation.
-test('F04 correction cold discard and Return', async (t) => {
+// Original scenario: F04 correction cold discard and Return
+test('Cold discard', async (t) => {
   const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
   const cold = b.state.content;
   await act(async () => b.state.content.openProjectSettings());
@@ -475,7 +570,8 @@ test('F04 correction cold discard and Return', async (t) => {
 });
 
 for (const replacement of [false, true])
-  test(`F04 correction cold opener replacement ${replacement}`, async (t) => {
+  // Original scenario: F04 correction cold opener replacement ${replacement}
+  test(`Owner swap ${replacement}`, async (t) => {
     const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
     const cold = b.state.content;
     await act(async () => b.state.content.openProjectSettings());
@@ -502,7 +598,8 @@ for (const replacement of [false, true])
     assert.equal(b.posts().length, 0);
   });
 
-test('F04 correction pristine Save conflict review', async (t) => {
+// Original scenario: F04 correction pristine Save conflict review
+test('Clean409', async (t) => {
   const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
   await act(async () => b.state.content.openProjectSettings());
   const initial = { ...b.state.content.projectValue };
@@ -533,7 +630,8 @@ test('F04 correction pristine Save conflict review', async (t) => {
 });
 
 for (const retirement of [401, 403, 'expiry', 'replacement'])
-  test(`F04 correction queued Return ${retirement}`, async (t) => {
+  // Original scenario: F04 correction queued Return ${retirement}
+  test(`Return ${retirement}`, async (t) => {
     const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
     await act(async () => b.state.content.openProjectCreate());
     await act(async () =>
@@ -583,7 +681,8 @@ for (const retirement of [401, 403, 'expiry', 'replacement'])
     assert.equal(b.posts().length, 1);
   });
 
-test('F04 correction stale resume and other action exclusions', async (t) => {
+// Original scenario: F04 correction stale resume and other action exclusions
+test('Old resume', async (t) => {
   const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p&task=t1' });
   const cold = b.state.content;
   const opener = b.document.createElement('button');
@@ -636,7 +735,8 @@ test('F04 correction stale resume and other action exclusions', async (t) => {
   assert.equal(b.state.canonical.outcome, null);
 });
 
-test('F04 correction cold target change and Return read failure', async (t) => {
+// Original scenario: F04 correction cold target change and Return read failure
+test('Read error', async (t) => {
   const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
   const cold = b.state.content;
   await act(async () => b.state.canonical.selectProject('q'));
@@ -666,7 +766,8 @@ test('F04 correction cold target change and Return read failure', async (t) => {
 // Real RHF fields and current controller ports: editable text never becomes a
 // command before Save, while the former staged-intent navigation contract stays.
 for (const strict of [false, true])
-  test(`F04 raw ownership ${strict}`, async (t) => {
+  // Original scenario: F04 raw ownership ${strict}
+  test(`Raw owner ${strict}`, async (t) => {
     const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p', strict });
     await act(async () => b.state.content.openProjectSettings());
     const initial = b.state.content.projectValue.name;
@@ -715,7 +816,8 @@ for (const strict of [false, true])
 // A public stage-boundary race activates the actual sprint-style blocker after
 // validation, so the real controller rejects the snapshot instead of posting its
 // previously invalid command. No fake stage return or controller is installed.
-test('F04 rejected snapshot', async (t) => {
+// Original scenario: F04 rejected snapshot
+test('Rejected stage', async (t) => {
   let block = false;
   let release;
   const b = await mountProjectInteractions(t, {
@@ -750,7 +852,8 @@ test('F04 rejected snapshot', async (t) => {
 
 // Actual lost HTTP response, closed/reopened modal and retained old callbacks:
 // retry uses the original immutable wire command/key, never the RHF draft again.
-test('F04 unknown command', async (t) => {
+// Original scenario: F04 unknown command
+test('Lost retry', async (t) => {
   let snapshot;
   const b = await mountProjectInteractions(t, {
     search: '?workspace=a&project=p',
@@ -774,7 +877,15 @@ test('F04 unknown command', async (t) => {
   const commandRef = b.state.lastCommandRef.current;
   const fields = globalThis.structuredClone(b.state.content.projectFormState);
   const raw = { ...b.state.content.projectValue };
-  assert.equal(b.state.canonical.projectCommandCurrent(incumbent, snapshot.editor), true);
+  assert.equal(
+    b.state.canonical.projectCommandCurrent(
+      b.state.canonical.getProjectCommandReceipt(),
+      snapshot.editor,
+      undefined,
+      incumbent,
+    ),
+    true,
+  );
   await act(async () => {
     assert.equal(b.state.canonical.stage(snapshot.command, snapshot.editor), false);
     assert.equal(b.state.canonical.stage(snapshot.command), false);
@@ -801,7 +912,8 @@ test('F04 unknown command', async (t) => {
 
 // A held real review becomes obsolete after another raw edit; a later explicit
 // review/rebase advances metadata only. Old Save callbacks cannot use that receipt.
-test('F04 reviewed rebase', async (t) => {
+// Original scenario: F04 reviewed rebase
+test('Rebase', async (t) => {
   const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
   await act(async () => b.state.content.openProjectSettings());
   await act(async () => b.state.content.stageProject({ name: '  Reviewed raw  ' }));
@@ -825,9 +937,11 @@ test('F04 reviewed rebase', async (t) => {
   b.server.version = 2;
   await act(async () => b.state.canonical.reloadConflict());
   const oldSubmit = b.state.content.submitProjectForm;
+  const receipt = b.state.canonical.getProjectCommandReceipt();
   const before = b.state.content.projectFormState;
   await act(async () => b.state.content.keepDraftAfterConflict());
   assert.equal(b.state.content.form.version, 2);
+  assert.notEqual(b.state.canonical.getProjectCommandReceipt(), receipt);
   assert.equal(b.state.content.projectValue.name, '  New raw after review began  ');
   assert.deepEqual(b.state.content.projectFormState, before);
   assert.equal(b.posts().length, 1);
@@ -845,7 +959,8 @@ test('F04 reviewed rebase', async (t) => {
 // The actual controller erases the owner on terminal status, replacement and
 // original expiry. Old public edit/blur/Save/Return callbacks cannot revive it.
 for (const retirement of [401, 403, 'replacement', 'expiry'])
-  test(`F04 retirement ${retirement}`, async (t) => {
+  // Original scenario: F04 retirement ${retirement}
+  test(`Retire ${retirement}`, async (t) => {
     const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
     await act(async () => b.state.content.openProjectSettings());
     await act(async () => b.state.content.stageProject({ name: 'Private erased text' }));
@@ -878,7 +993,8 @@ for (const retirement of [401, 403, 'replacement', 'expiry'])
 
 // Same-workspace task browsing retains a fieldless project intent. Workspace
 // Stay guards reads, and a separate sprint blocker still owns its own decision.
-test('F04 navigation guards', async (t) => {
+// Original scenario: F04 navigation guards
+test('Nav guards', async (t) => {
   const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
   await act(async () => b.state.content.openProjectSettings());
   await act(async () => b.state.content.stageProject({ name: 'Retained across task browsing' }));
@@ -915,7 +1031,8 @@ test('F04 navigation guards', async (t) => {
 
 // Public metadata registration has one identity-checked owner; a queued old
 // cleanup cannot clear the successor, and foreign targets/versions are refused.
-test('F04 registration identity', async (t) => {
+// Original scenario: F04 registration identity
+test('Owner ID', async (t) => {
   const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
   const lifetime = b.state.canonical.privateLifetime;
   const descriptor = {
@@ -957,7 +1074,8 @@ test('F04 registration identity', async (t) => {
 
 // A real held POST cannot be duplicated or edited through callbacks captured
 // before pending state rendered; confirmation explicitly retires the RHF owner.
-test('F04 pending snapshot', async (t) => {
+// Original scenario: F04 pending snapshot
+test('Pending raw', async (t) => {
   const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
   await act(async () => b.state.content.openProjectSettings());
   await act(async () => b.state.content.stageProject({ name: 'Pending original' }));
@@ -986,7 +1104,8 @@ test('F04 pending snapshot', async (t) => {
 
 // Full owner cleanup must also release the presentation's immutable recovery
 // reference; retained public callbacks cannot reopen or write after unmount.
-test('F04 cleanup ports', async (t) => {
+// Original scenario: F04 cleanup ports
+test('Unmount', async (t) => {
   const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p' });
   await act(async () => b.state.content.openProjectSettings());
   await act(async () => b.state.content.stageProject({ name: 'Private cleanup command' }));
@@ -995,7 +1114,11 @@ test('F04 cleanup ports', async (t) => {
   const old = b.state.content;
   const commandRef = b.state.lastCommandRef;
   assert.equal(commandRef.current.name, 'Private cleanup command');
+  const canonical = b.state.canonical;
+  const receipt = canonical.getProjectCommandReceipt();
+  const editor = canonical.projectEditor;
   await b.unmount();
+  assert.equal(canonical.projectCommandCurrent(receipt, editor), false);
   assert.equal(commandRef.current, null);
   await act(async () => {
     old.stageProject({ name: 'Obsolete' });
