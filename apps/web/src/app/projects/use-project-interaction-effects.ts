@@ -10,9 +10,12 @@ import {
 } from '@rielia/contracts';
 import type { MoveEligibility, ProjectTaskState } from '../../lib/project-task-controller';
 import { useFocusTrap, useBodyScrollLock } from './project-dom-hooks';
+import { projectEditorMatches } from '../../lib/project-editor-intent';
 import { commandMatches, isTaskResult, type FormState } from './project-content-model';
 export interface ProjectInteractionEffectsPorts {
   privateLifetime: ProjectTaskState['privateLifetime'];
+  projectEditor: ProjectTaskState['projectEditor'];
+  resumeCurrentDraft: () => void;
   lastPolicyCommandRef?: RefObject<ProjectPolicyCommand | null>;
   lastPolicyMemberRef?: RefObject<ProjectAccessMember | null>;
   captureFocusProjectId: string | null;
@@ -67,7 +70,7 @@ export interface ProjectInteractionEffectsPorts {
     } | null>
   >;
   setResumeAccessOnReady: Dispatch<SetStateAction<boolean>>;
-  setResumeDraftOnReady: Dispatch<SetStateAction<boolean>>;
+  setResumeDraftOnReady: (ready: boolean) => void;
   shouldRestoreMoveFocus: (taskId: string) => boolean;
   sidebarDrawer: boolean;
   sidebarRef: RefObject<HTMLElement | null>;
@@ -85,6 +88,8 @@ export interface ProjectInteractionEffectsPorts {
 // Preserve the original screen effect registration order across responsibility moves.
 export function useProjectInteractionEffects({
   privateLifetime,
+  projectEditor,
+  resumeCurrentDraft,
   lastPolicyCommandRef,
   lastPolicyMemberRef,
   captureFocusProjectId,
@@ -441,7 +446,7 @@ export function useProjectInteractionEffects({
   }, [createFocusId, taskColumns, tasks, taskView.layout]);
 
   useEffect(() => {
-    if (!resumeDraftOnReady || !draft) return;
+    if (!resumeDraftOnReady || (!draft && !projectEditor)) return;
     if (
       status === 'forbidden' ||
       status === 'error' ||
@@ -452,15 +457,31 @@ export function useProjectInteractionEffects({
       return;
     }
     if (
-      draft.type === 'create-project'
+      draft?.type === 'create-project' || projectEditor?.kind === 'project-create'
         ? status !== 'ready' && status !== 'empty'
         : status !== 'ready'
     )
       return;
-    if (!commandMatches(draft, selection)) return;
+    if (
+      draft
+        ? !commandMatches(draft, selection)
+        : !projectEditor || !projectEditorMatches(projectEditor, selection)
+    )
+      return;
     setResumeDraftOnReady(false);
-    resumeDraft(draft);
-  }, [resumeDraftOnReady, draft, status, selection, project, task, tasks, views.tasks]);
+    if (draft) resumeDraft(draft);
+    else resumeCurrentDraft();
+  }, [
+    resumeDraftOnReady,
+    draft,
+    projectEditor,
+    status,
+    selection,
+    project,
+    task,
+    tasks,
+    views.tasks,
+  ]);
 
   useEffect(() => {
     const command = policyDraft ?? policyRetryTarget;

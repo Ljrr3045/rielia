@@ -667,12 +667,12 @@ presentation remains unchanged unless separately coordinated.
 | F01 `workspaces/workspace-entry.tsx` | 1 | Workspace name; `workspace-controller`/`use-workspace-screen-actions` |
 | F02 `workspaces/workspace-invitations.tsx` | 1 | Recipient/role; same workspace owner |
 | F03 `workspaces/workspace-agents.tsx` | 1 | Agent name/role/custodian; same workspace owner |
-| F04 `projects/project-forms.tsx` | 1 | Create/edit project fields; `use-project-content-forms.ts` |
+| F04 `projects/project-forms.tsx` | 1 | Local trial: sole RHF `use-project-form-owner.ts`; content hook retains modal/target orchestration, controller retains fieldless intent/immutable commands; current authority [receipt](t38-project-forms.md) has root exact web numerical adoption, normal1,373/204, infrastructure20/20 and17 exact bounded local artifacts; source/F04 acceptance and publication pending |
 | F05 `projects/task-forms.tsx` | 2 | Task edit and quick capture; same content-form owner |
 | F06 `projects/task-board.tsx` | 1 | Status-column capture; same content-form/controller owner |
 | F07 `projects/task-checklist.tsx` | 2 | Add/edit checklist item; collaboration draft/controller |
 | F08 `projects/task-comments.tsx` | 2 | Add/edit own comment; collaboration draft/controller |
-| F09 `projects/task-relations.tsx` | 1 | Parent relationship; collaboration draft/controller |
+| F09 `projects/task-relations.tsx` | 1 | Child-task capture; collaboration draft/controller. Parent picker uses separate non-form controls/local selected ID |
 | F10 `projects/task-discovery.tsx` | 2 | Search and create-task project chooser; project controller/location. Filter controls are non-form |
 | F11 `projects/sprints/sprint-forms.tsx` | 2 | Settings and create/edit sprint; `lib/sprint-form-state.ts` + integration hook |
 | F12 `projects/sprints/sprint-task-planning.tsx` | 2 | Estimate and participation; same sprint form/integration owner |

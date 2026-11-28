@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import type { FormEvent } from 'react';
 import { Badge, FieldError, useLocale } from './project-ui';
 import { copy, visibilityName } from './strings';
@@ -17,6 +17,7 @@ export function ProjectForm({
   errorField = null,
   errorMessage = null,
   onChange,
+  onBlur,
   onSubmit,
   onCancel,
 }: {
@@ -28,6 +29,7 @@ export function ProjectForm({
   errorField?: string | null;
   errorMessage?: string | null;
   onChange: (fields: Partial<ProjectFormValue>) => void;
+  onBlur: (field: keyof ProjectFormValue) => void;
   onSubmit: () => void;
   onCancel: () => void;
 }) {
@@ -38,24 +40,14 @@ export function ProjectForm({
   const visibilityId = useId();
   const nameErrorId = useId();
   const keyErrorId = useId();
-  const [localError, setLocalError] = useState<'name' | 'key' | null>(null);
 
-  const nameError = errorField === 'name' || localError === 'name';
-  const keyError = errorField === 'key' || localError === 'key';
+  const nameError = errorField === 'name';
+  const keyError = errorField === 'key';
   const message = errorMessage ?? copy.project.nameRequired[lang];
   const blocked = pending || disabled;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (value.name.trim().length === 0) {
-      setLocalError('name');
-      return;
-    }
-    if (mode === 'create' && value.key.trim().length === 0) {
-      setLocalError('key');
-      return;
-    }
-    setLocalError(null);
     onSubmit();
   }
 
@@ -75,8 +67,8 @@ export function ProjectForm({
             disabled={blocked}
             id={nameId}
             maxLength={200}
+            onBlur={() => onBlur('name')}
             onChange={(event) => {
-              if (localError === 'name') setLocalError(null);
               onChange({ name: event.currentTarget.value });
             }}
             required
@@ -103,8 +95,8 @@ export function ProjectForm({
               disabled={blocked}
               id={keyId}
               maxLength={10}
+              onBlur={() => onBlur('key')}
               onChange={(event) => {
-                if (localError === 'key') setLocalError(null);
                 onChange({ key: event.currentTarget.value.toUpperCase() });
               }}
               required
@@ -143,6 +135,7 @@ export function ProjectForm({
             disabled={blocked}
             id={descriptionId}
             maxLength={20000}
+            onBlur={() => onBlur('description')}
             onChange={(event) => onChange({ description: event.currentTarget.value })}
             rows={4}
             value={value.description}
@@ -169,6 +162,7 @@ export function ProjectForm({
                       disabled={blocked}
                       id={visibilityId + '-workspace'}
                       name="project-visibility"
+                      onBlur={() => onBlur('visibility')}
                       onChange={() => onChange({ visibility: 'workspace' })}
                       type="radio"
                       value="workspace"
@@ -188,6 +182,7 @@ export function ProjectForm({
                       disabled={blocked}
                       id={visibilityId + '-private'}
                       name="project-visibility"
+                      onBlur={() => onBlur('visibility')}
                       onChange={() => onChange({ visibility: 'private' })}
                       type="radio"
                       value="private"

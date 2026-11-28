@@ -4,6 +4,14 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Give project create/edit forms one React Hook Form owner for raw values,
+  defaults, dirty/touched state and validation. Keep submitted commands immutable,
+  preserve drafts through Cancel/Return, and reject stale callbacks before they
+  can change a newer editor or its feedback. Adopt the comparable web coverage
+  baseline without lowering any gate; 1,373 unit tests and 20 infrastructure tests
+  pass. See the [F04 receipt](docs/development/t38-project-forms.md) for evidence,
+  native/copy limitations and remaining T38 work. PR review and acceptance are pending.
+
 - Complete final local validation of the PR75 test-only correction. Root adopts
   the exact web baseline (51,302 bytes); one normal replay passes 1,331 tests / 202
   inputs and reproduces all 17 accepted outputs byte for byte through sanitized
