@@ -1,5 +1,29 @@
 # Delivery progress and decisions
 
+## 2026-11-29 PR78 round 1 — corrective local batch complete
+
+[Draft PR78](https://github.com/Ljrr3045/rielia/pull/78) addresses W1 raw/decoded byte
+accounting, S1 bounded text construction/redaction and S2 fixed-field diagnostic
+inspection. The [unit receipt](unit-coverage.md#2026-11-29-pr78-round-1--corrective-local-gates)
+records strict metadata units, the intentional opaque dictionary limit and all
+three regression designs. Focused checks, affected formatter/lint and the one
+official infrastructure run pass, **28/28**, preserving every original case.
+
+The first normal attempt fails on three web loopback EPERM cases after API
+completion; it is preserved as partial failure. One coordinator-authorized,
+same-source loopback rerun passes **1,395/204**, all **832 comparisons/16 floors**
+with eight unchanged baselines. Fifteen reports match prior bytes; two web reports
+have 34 strictly positive hit changes only, with maps/cardinalities/zero masks,
+summaries/manifests/normalized LCOV exact and cause UNVERIFIED. Local packaging
+passes **17 files / 3,402,907 bytes**, each matching its new normal report, no upload.
+All raw/display caps, deadlines/concurrency, application sources/tests, providers
+and package graphs remain unchanged. No installation or full standard-check repeat.
+
+The `67c63c5` CI and completed first Kilo round precede these corrections. Root
+owns new-head publication/CI/Kilo, thread dispositions and acceptance; PR78/full
+T38 remain unaccepted. Historical timing, prior evidence qualifications and all
+other tooling/forms/native/device/persistence/provider/user-omitted debts remain.
+
 ## 2026-11-28 T38 runner diagnostics — local gates complete
 
 Delivery: [Draft PR78](https://github.com/Ljrr3045/rielia/pull/78);

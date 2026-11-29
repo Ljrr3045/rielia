@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { constants } from 'node:os';
 import { Buffer } from 'node:buffer';
-import { utf8Prefix } from './process.mjs';
+import { types } from 'node:util';
+import { utf8Prefix, utf16Window } from './process.mjs';
 
 const reasons = [
   'complete',
@@ -11,6 +12,7 @@ const reasons = [
   'signal',
   'timeout',
   'cap',
+  'display-cap',
   'spawn',
   'cleanup',
   'evidence',
@@ -22,6 +24,8 @@ const numbers = [
   'maxBytes',
   'stdoutBytes',
   'stderrBytes',
+  'capturedRawBytes',
+  'decodedBytes',
   'retainedBytes',
 ];
 const processKeys = ['exit', 'signal', 'reason', ...numbers, 'truncated'];
@@ -49,9 +53,19 @@ function validProcess(item) {
     item.maxBytes <= 204800 &&
     item.deadlineMs <= 120000 &&
     item.retainedBytes <= item.maxBytes &&
-    item.retainedBytes <= item.stdoutBytes + item.stderrBytes &&
+    Number.isSafeInteger(item.stdoutBytes + item.stderrBytes) &&
+    item.capturedRawBytes <= item.stdoutBytes + item.stderrBytes &&
+    item.capturedRawBytes <= item.maxBytes &&
+    item.decodedBytes >= item.capturedRawBytes &&
+    item.decodedBytes <= 3 * item.capturedRawBytes &&
+    item.retainedBytes <= item.decodedBytes &&
     typeof item.truncated === 'boolean' &&
-    item.truncated === item.retainedBytes < item.stdoutBytes + item.stderrBytes
+    item.truncated ===
+      (item.capturedRawBytes < item.stdoutBytes + item.stderrBytes ||
+        item.retainedBytes < item.decodedBytes) &&
+    (item.reason !== 'complete' || (item.exit === 0 && item.signal === null && !item.truncated)) &&
+    (item.reason !== 'cap' || item.stdoutBytes + item.stderrBytes > item.maxBytes) &&
+    (item.reason !== 'display-cap' || item.retainedBytes < item.decodedBytes)
   );
 }
 
@@ -110,24 +124,56 @@ export function validateFailure(failure) {
   return failure;
 }
 
-export function redact(text) {
+function redactWindow(text, cut) {
   return text
-    .replace(/\b(authorization|cookie|set-cookie)["']?\s*[:=][^\r\n]*/gi, '$1: [redacted]')
-    .replace(
-      /\b([\w-]*(?:token|secret|password)[\w-]*)["']?\s*[:=]\s*["']?[^\s,"'}]+/gi,
-      '$1=[redacted]',
+    .replace(/https?:\/\/[^\s"'<>)]*/gi, (url, offset) => {
+      const start = url.indexOf('://') + 3;
+      const tail = url.slice(start);
+      const end = tail.search(/[/?#]/);
+      const authority = end < 0 ? tail : tail.slice(0, end);
+      const at = authority.lastIndexOf('@');
+      if (at >= 0) return url.slice(0, start) + '[redacted]@' + tail.slice(at + 1);
+      // A cut authority might be user:password before its @. Do not expose it.
+      if (
+        (cut && offset + url.length === text.length && end < 0) ||
+        (authority.includes(':') &&
+          !/^\[[0-9a-f:]+\](?::[0-9]+)?$/i.test(authority) &&
+          !/^[^:]+:[0-9]+$/.test(authority))
+      )
+        return url.slice(0, start) + '[redacted]' + (end < 0 ? '' : tail.slice(end));
+      return url;
+    })
+    .replace(/\b(authorization|cookie|set-cookie)["']?[ \t]*[:=][^\r\n]*/gi, '$1: [redacted]')
+    .replace(/\b([a-z_][a-z0-9_-]{0,63})["']?[ \t]*[:=][ \t]*["']?[^\s,"'}]*/gi, (match, key) =>
+      /token|secret|password/i.test(key) ? `${key}=[redacted]` : match,
     )
-    .replace(/(https?:\/\/)[^\s/@]+:[^\s/@]+@/gi, '$1[redacted]@')
     .replace(/\/(?:Users|private|home|tmp|var)\/[^\s\n"')]+/g, '[private-path]');
 }
 
-export function boundedText(text, bytes = 16384) {
-  const safe = redact(text);
-  const prefix = utf8Prefix(safe, bytes);
-  if (prefix.length === Buffer.byteLength(safe)) return safe;
+export function boundedText(text, bytes = 16384, sourceCut = false) {
+  if (typeof text !== 'string') return '[non-string omitted]';
+  const window = utf16Window(text, 4096);
+  const cut = sourceCut || window.length < text.length;
+  const safe = redactWindow(window, cut);
+  const limit = Math.max(0, Math.min(bytes, 16384));
+  const prefix = utf8Prefix(safe, limit);
+  if (!cut && prefix.length === Buffer.byteLength(safe)) return safe;
   const marker = '\n[diagnostic truncated]\n';
-  return utf8Prefix(safe, bytes - Buffer.byteLength(marker)).toString('utf8') + marker;
+  if (limit < Buffer.byteLength(marker)) return utf8Prefix(marker, limit).toString('utf8');
+  return utf8Prefix(safe, limit - Buffer.byteLength(marker)).toString('utf8') + marker;
 }
+
+export const redact = (text) => boundedText(text);
+export function diagnosticField(value, key) {
+  if (!value || typeof value !== 'object' || types.isProxy(value)) return undefined;
+  const descriptor = Object.getOwnPropertyDescriptor(value, key);
+  return descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
+}
+
+const typedLength = Object.getOwnPropertyDescriptor(
+  Object.getPrototypeOf(Uint8Array.prototype),
+  'length',
+).get;
 
 // One budget spans the entire graph, before copying strings or serializing it.
 // Six bytes per UTF-16 unit conservatively cover JSON escapes and our redaction
@@ -146,8 +192,18 @@ export function errorDetails(value) {
     'expected',
     'cause',
     'stack',
+    'error',
+    'errors',
+    'details',
+    'type',
+    'duration_ms',
+    'signal',
+    'exitCode',
+    'errno',
+    'syscall',
+    'generatedMessage',
+    'diff',
   ];
-  const marker = '[diagnostic truncated]';
   function visit(value, depth) {
     budget.nodes--;
     budget.bytes -= 64;
@@ -163,55 +219,60 @@ export function errorDetails(value) {
       )
         units--;
       budget.bytes -= units * 6;
-      return boundedText(value.slice(0, units), 4096 - 64) + (units < value.length ? marker : '');
+      return boundedText(value.slice(0, units), 4096 - 64, units < value.length);
     }
     if (value === null || ['number', 'boolean', 'undefined'].includes(typeof value)) return value;
     if (typeof value !== 'object') return `[${typeof value} omitted]`;
+    if (types.isProxy(value)) return '[proxy omitted]';
     if (seen.has(value)) return '[circular]';
     if (depth >= 6) return '[diagnostic truncated: depth]';
     seen.add(value);
     const result = Object.create(null);
-    let added = 0;
-    function add(key) {
+    function store(key, child) {
       const cost = key.length * 6 + 34;
-      if (
-        budget.inspections === 0 ||
-        budget.nodes === 0 ||
-        key.length > 64 ||
-        budget.bytes < cost + 64
-      ) {
+      if (budget.nodes === 0 || budget.bytes < cost + 64) {
+        result.truncated = true;
+        return false;
+      }
+      budget.bytes -= cost;
+      result[key] = visit(child, depth + 1);
+      return true;
+    }
+    function add(key) {
+      if (budget.inspections === 0) {
         result.truncated = true;
         return false;
       }
       budget.inspections--;
-      const descriptor = Object.getOwnPropertyDescriptor(value, key);
-      if (!descriptor) return true;
-      budget.bytes -= cost;
-      added++;
-      // Descriptor values only: never execute getters or custom inspectors.
-      result[key] = visit(
-        Object.hasOwn(descriptor, 'value') ? descriptor.value : '[getter omitted]',
-        depth + 1,
+      let descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor && key === 'name' && types.isNativeError(value)) {
+        let prototype = Object.getPrototypeOf(value);
+        for (let level = 0; prototype && level < 6 && budget.inspections > 0; level++) {
+          if (types.isProxy(prototype)) break;
+          budget.inspections--;
+          descriptor = Object.getOwnPropertyDescriptor(prototype, key);
+          if (descriptor) break;
+          prototype = Object.getPrototypeOf(prototype);
+        }
+      }
+      return (
+        !descriptor ||
+        store(key, Object.hasOwn(descriptor, 'value') ? descriptor.value : '[getter omitted]')
       );
-      return true;
     }
-    // Preserve useful nonenumerable error fields before arbitrary payload data.
-    for (const key of fields) if (!add(key)) return result;
-    if (Array.isArray(value)) {
-      if (!add('length')) return result;
-      const count = Math.min(result.length, 32 - added);
+    const array = Array.isArray(value);
+    const typed = types.isTypedArray(value);
+    if (array || typed) {
+      if (!store('kind', array ? 'array sample' : 'typed-array sample')) return result;
+      if (array ? !add('length') : !store('length', Reflect.apply(typedLength, value, [])))
+        return result;
+      const count = Math.min(result.length, 32);
       for (let index = 0; index < count; index++) if (!add(String(index))) return result;
       if (result.length > count) result.truncated = true;
     } else {
-      // Do not allocate an array containing every own key or copy long keys.
-      for (const key in value) {
-        if (fields.includes(key)) continue;
-        if (added === 32) {
-          result.truncated = true;
-          break;
-        }
-        if (!add(key)) break;
-      }
+      // Never enumerate arbitrary payloads, even to count their properties.
+      if (!store('omitted', '[additional dictionary fields not inspected]')) return result;
+      for (const key of fields) if (!add(key)) break;
     }
     return result;
   }

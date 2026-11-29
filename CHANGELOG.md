@@ -4,6 +4,17 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Correct all three PR78 round-1 diagnostics findings: truthful raw/decoded/display
+  accounting, bounded Unicode/redaction construction and fixed-field diagnostic
+  inspection with explicit opaque extras. Preserve all caps/deadlines/concurrency,
+  original tests, selected inputs and eight baselines. Infrastructure passes 28/28;
+  the authorized normal loopback rerun passes 1,395/204 and 832 comparisons/16 floors.
+  Preserve the first EPERM partial failure and the qualified 34 positive-hit
+  differences in two web reports; do not claim all seventeen prior bytes match.
+  Local 17-file packaging equals the new reports without upload. The
+  [receipt](docs/development/unit-coverage.md#2026-11-29-pr78-round-1--corrective-local-gates)
+  retains units, evidence limits and pending new-head review/CI/acceptance.
+
 - Add bounded T38.5 runner diagnostics/T38.6 capacity: compact validated summaries,
   visible failing details, private UTF-8-safe failure prefixes, stage/timing metadata
   surviving outer termination and strict scalar failure artifacts. Preserve all

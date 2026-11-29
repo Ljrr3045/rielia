@@ -3,12 +3,40 @@ import { Buffer } from 'node:buffer';
 import { StringDecoder } from 'node:string_decoder';
 import { performance } from 'node:perf_hooks';
 
+export function utf16Window(text, maxUnits = 4096) {
+  if (typeof text !== 'string') return '';
+  let end = Math.min(text.length, maxUnits);
+  if (
+    end > 0 &&
+    end < text.length &&
+    text.charCodeAt(end - 1) >= 0xd800 &&
+    text.charCodeAt(end - 1) <= 0xdbff &&
+    text.charCodeAt(end) >= 0xdc00 &&
+    text.charCodeAt(end) <= 0xdfff
+  )
+    end--;
+  return text.slice(0, end);
+}
+
 export function utf8Prefix(text, maxBytes) {
-  const bytes = Buffer.from(text);
-  if (bytes.length <= maxBytes) return bytes;
-  let end = maxBytes;
-  while (end > 0 && (bytes[end] & 0xc0) === 0x80) end--;
-  return bytes.subarray(0, end);
+  if (typeof text !== 'string') return Buffer.alloc(0);
+  const limit = Math.max(0, Math.min(maxBytes, 204800));
+  let end = 0;
+  let bytes = 0;
+  // Inspect only the prefix that can fit; never encode the whole input first.
+  while (end < text.length && bytes < limit) {
+    const code = text.charCodeAt(end);
+    const pair =
+      code >= 0xd800 &&
+      code <= 0xdbff &&
+      text.charCodeAt(end + 1) >= 0xdc00 &&
+      text.charCodeAt(end + 1) <= 0xdfff;
+    const size = code < 0x80 ? 1 : code < 0x800 ? 2 : pair ? 4 : 3;
+    if (bytes + size > limit) break;
+    bytes += size;
+    end += pair ? 2 : 1;
+  }
+  return Buffer.from(text.slice(0, end));
 }
 
 // The outer detached POSIX group owns descendants. Inner commands stay in it.
@@ -39,7 +67,9 @@ export function runProcess(
     const observed = { stdout: 0, stderr: 0 };
     const decoders = { stdout: new StringDecoder('utf8'), stderr: new StringDecoder('utf8') };
     let accepted = 0;
+    let decoded = 0;
     let retained = 0;
+    const ended = { stdout: false, stderr: false };
     let failure;
     let cause;
     const hasPid = () => Number.isSafeInteger(child.pid) && child.pid > 0;
@@ -61,13 +91,10 @@ export function runProcess(
       kill();
     }
     const timer = setTimeout(() => stop('timeout'), deadline);
-    function collect(stream, chunk) {
-      observed[stream] += chunk.length;
-      const part = chunk.subarray(0, Math.max(0, maxBytes - accepted));
-      accepted += part.length;
-      // Hold incomplete UTF-8 sequences separately for each pipe. A cap or kill
-      // must not replace a cut code point with a misleading replacement glyph.
-      const prefix = utf8Prefix(decoders[stream].write(part), maxBytes - retained);
+    function display(stream, text) {
+      const size = Buffer.byteLength(text);
+      decoded += size;
+      const prefix = utf8Prefix(text, maxBytes - retained);
       retained += prefix.length;
       if (prefix.length) chunks.push(prefix);
       try {
@@ -75,10 +102,25 @@ export function runProcess(
       } catch (error) {
         stop('evidence', error);
       }
+      if (prefix.length < size) stop('display-cap');
+    }
+    function collect(stream, chunk) {
+      observed[stream] += chunk.length;
       if (observed.stdout + observed.stderr > maxBytes) stop('cap');
+      const part = chunk.subarray(0, Math.max(0, maxBytes - accepted));
+      accepted += part.length;
+      display(stream, decoders[stream].write(part));
+    }
+    function end(stream) {
+      if (ended[stream]) return;
+      ended[stream] = true;
+      // Terminal incomplete sequences are represented, not silently dropped.
+      display(stream, decoders[stream].end());
     }
     child.stdout.on('data', (chunk) => collect('stdout', chunk));
     child.stderr.on('data', (chunk) => collect('stderr', chunk));
+    child.stdout.once('end', () => end('stdout'));
+    child.stderr.once('end', () => end('stderr'));
     if (onMessage)
       child.on('message', (message) => {
         try {
@@ -95,6 +137,8 @@ export function runProcess(
     child.once('close', (code, signal) => {
       clearTimeout(timer);
       if (group) kill();
+      end('stdout');
+      end('stderr');
       const result = {
         code,
         signal,
@@ -105,13 +149,16 @@ export function runProcess(
         maxBytes,
         stdoutBytes: observed.stdout,
         stderrBytes: observed.stderr,
+        capturedRawBytes: accepted,
+        decodedBytes: decoded,
         retainedBytes: retained,
-        truncated: observed.stdout + observed.stderr > retained,
+        truncated: accepted < observed.stdout + observed.stderr || retained < decoded,
       };
       if (!failure) return resolve(result);
       const messages = {
         timeout: 'Process-tree deadline exceeded',
         cap: 'Bounded process log exceeded',
+        'display-cap': 'Bounded decoded process log exceeded',
         spawn: 'Unit process spawn failed',
         cleanup: 'Unit process cleanup failed',
         evidence: 'Unit private evidence failed',

@@ -1,5 +1,21 @@
 # T38 tool decisions and compatibility pilot
 
+## 2026-11-29 PR78 round 1 — correction candidate
+
+The [unit receipt](unit-coverage.md#2026-11-29-pr78-round-1--corrective-local-gates)
+records W1 raw/decoded accounting and strict scalar metadata, S1 construction
+windows/cut-prefix redaction, and S2 fixed-field/opaque dictionary diagnostics.
+All three are locally corrected, with 28/28 infrastructure and the authorized
+normal loopback rerun passing 1,395/204 and 832 comparisons/16 floors. The first
+normal EPERM failure remains genuine partial evidence. Eight baselines and all
+production/test/provider inputs stay exact. Fifteen prior reports are byte-exact;
+two web reports have 34 strictly positive hit differences with maps/zero masks/
+summaries/manifests/normalized LCOV exact and cause UNVERIFIED. Local 17-file
+packaging matches the new normal reports, without upload. No installs, limit
+increases, additional tools or standard-check repetitions occurred. Prior `67c63c5`
+CI/Kilo is historical; new-head CI/review/thread resolution/acceptance, full T38.5/6
+and all named wider debts remain open.
+
 ## 2026-11-28 bounded runner diagnostics — local delivery
 
 Delivery: [Draft PR78](https://github.com/Ljrr3045/rielia/pull/78);

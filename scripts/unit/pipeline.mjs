@@ -530,7 +530,7 @@ try {
   write(output, 'failure.json', json(validateFailure({ status: 'failed', phase, diagnostics })));
   console.error(boundedText(error.message));
   if (error.result) {
-    process.stderr.write(boundedText(error.result.output));
+    process.stderr.write(boundedText(error.result.output, 16384, error.result.truncated));
     if (error.result.truncated) console.error('[process prefix truncated]');
   }
   process.exitCode = 1;

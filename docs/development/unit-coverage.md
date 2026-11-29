@@ -1,5 +1,61 @@
 # T36 first unit and coverage delivery
 
+## 2026-11-29 PR78 round 1 — corrective local gates
+
+[Draft PR78](https://github.com/Ljrr3045/rielia/pull/78) addresses all three assigned
+native findings; the prior `67c63c5` CI/review does not verify these corrections.
+
+- [W1](https://github.com/Ljrr3045/rielia/pull/78#discussion_r4730090377): observed
+  `stdoutBytes`/`stderrBytes` remain raw bytes. New `capturedRawBytes` counts the
+  raw prefix admitted to the per-pipe decoders; new `decodedBytes` counts its
+  complete UTF-8 display encoding, including replacement characters and terminal
+  incomplete sequences. `retainedBytes` counts stored UTF-8 display bytes.
+  `truncated` means raw prefix omission or decoded display omission; replacement
+  expansion alone is not truncation. Raw overflow remains `cap`; exhausted display
+  capacity fails as `display-cap`, preserving the first failure. Both limits stay
+  204,800 bytes. Current scalar stage/failure records require both new counters
+  with strict relationships; the basic legacy phase/exit record remains supported.
+- [S1](https://github.com/Ljrr3045/rielia/pull/78#discussion_r4730090388): a 4,096
+  UTF-16-unit window precedes redaction, allocation and event formatting; locations
+  are windowed before path operations, and numeric/name/message fields avoid user
+  coercion. UTF-8 prefix encoding allocates only the fitting prefix. Bounded token
+  patterns and conservative treatment of cut URL authorities prevent partial
+  credential exposure in supported patterns. Earlier truncation context propagates
+  into redaction. This remains pattern-limited redaction, not universal scanning.
+- [S2](https://github.com/Ljrr3045/rielia/pull/78#discussion_r4730090399): details use
+  fixed error/wrapper fields and bounded indexed array/typed-array/Buffer samples.
+  Arbitrary extra dictionary fields are explicitly opaque; they are never enumerated
+  or counted. Proxies, including revoked proxies, are omitted before traps. Native
+  length inspection avoids user length/constructor/toString getters. Useful error
+  clues, no-getter/custom-inspector behavior, depth 6 and the shared 8 KiB/128-node/
+  256-inspection bounds remain. The earlier loop-body rationale below is historical
+  and insufficient to constrain key preparation; the [V8 reference](https://v8.dev/blog/fast-for-in#the-mechanics-of-for-in)
+  explains that distinction, without claiming a current-engine profile.
+
+Focused selections pass 12/12, then affected cut-context 3/3 and byte/schema 2/2.
+The one official infrastructure run passes **28/28**, retaining all twenty original
+cases and all titles/order. Tests cover invalid/split/terminal UTF-8 on both pipes,
+raw/display cap boundaries and failure precedence, schema rejection, real outer
+failure artifacts, bounded construction and safe fixed-field inspection.
+
+The first normal attempt genuinely fails after 78.037 s: API complete, web
+910/913 with three sandbox loopback EPERM failures, later scopes unverified. Its
+partial reports/private logs are preserved. The coordinator authorizes one
+same-source rerun with loopback permission; it passes **1,395 tests / 204 inputs**
+in 81.106 s, all **832 comparisons / 16 floors**, with all eight baselines unchanged.
+Digest remains `0721f8957b6537089ae0096322f92295e703abaa1538aaa4aa0e007bda7d9ab4`.
+Fifteen reports equal prior bytes; web JSON/LCOV differ in **34 strictly positive hit
+slots across four files**. Maps/cardinalities/zero masks, summaries/manifests and
+normalized LCOV match; the cause remains UNVERIFIED, with no repeat measurement or
+baseline adoption. Web logs remain 1,164 bytes. Local packaging passes **17 files /
+3,402,907 bytes**, largest 1,888,921 bytes; every payload equals the new normal
+report, without upload. Runtime hashes are contemporaneously bound to each run.
+No install, provider/selection/limit change or repeated standard-check prefix ran.
+
+New-head CI/native review, thread dispositions and coordinator acceptance remain
+pending. Prior recorder-collision/reconstructed-normal qualifications and dated
+receipts remain preserved. Historical timeout causes and full T38 remain open.
+
 ## 2026-11-28 T38 runner diagnostics — local gates complete
 
 Delivery: [Draft PR78](https://github.com/Ljrr3045/rielia/pull/78);

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { boundedText, errorDetails } from './diagnostics.mjs';
+import { boundedText, diagnosticField, errorDetails } from './diagnostics.mjs';
+import { utf16Window } from './process.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const countKeys = [
@@ -16,11 +17,17 @@ const countKeys = [
 ];
 function location(file) {
   if (typeof file !== 'string') return 'unknown file';
-  const relative = path.relative(root, file);
-  return relative.startsWith('..')
-    ? path.basename(file)
-    : relative.replace(/^coverage\/\.unit-[^/]+\/(?:api|web|contracts|prototype)\//, '');
+  const window = utf16Window(file, 2048);
+  if (window.length < file.length) return '[location truncated]';
+  const relative = path.relative(root, window);
+  return boundedText(
+    relative.startsWith('..')
+      ? path.basename(file)
+      : relative.replace(/^coverage\/\.unit-[^/]+\/(?:api|web|contracts|prototype)\//, ''),
+    1024,
+  );
 }
+const number = (value) => (Number.isSafeInteger(value) && value >= 0 ? String(value) : '?');
 
 export default async function* reporter(source) {
   let summary;
@@ -29,23 +36,35 @@ export default async function* reporter(source) {
   let failures = 0;
   for await (const { type, data } of source) {
     if (type === 'test:pass' || type === 'test:fail') {
-      if (data.details?.type === 'suite') suites++;
+      const details = diagnosticField(data, 'details');
+      const suite = diagnosticField(details, 'type') === 'suite';
+      if (suite) suites++;
       else tests++;
       if (type === 'test:fail') {
-        if (!data.todo && !data.skip && data.details?.type !== 'suite') failures++;
+        if (!diagnosticField(data, 'todo') && !diagnosticField(data, 'skip') && !suite) failures++;
+        const name = boundedText(diagnosticField(data, 'name'), 1024);
+        const file = location(diagnosticField(data, 'file'));
+        const line = number(diagnosticField(data, 'line'));
+        const column = number(diagnosticField(data, 'column'));
+        const nesting = number(diagnosticField(data, 'nesting'));
         yield boundedText(
-          `${data.todo ? 'TODO' : 'FAIL'} ${data.name}\n${location(data.file)}:${data.line ?? '?'}:${data.column ?? '?'}; nesting ${data.nesting}\n${JSON.stringify(errorDetails(data.details), null, 2)}\n`,
+          `${diagnosticField(data, 'todo') ? 'TODO' : 'FAIL'} ${name}\n${file}:${line}:${column}; nesting ${nesting}\n${JSON.stringify(errorDetails(details), null, 2)}\n`,
         );
       }
     } else if (['test:stdout', 'test:stderr', 'test:diagnostic', 'test:log'].includes(type)) {
       // Node's aggregate diagnostic lines duplicate the structured final summary.
+      const message = diagnosticField(data, 'message');
       if (
         type === 'test:diagnostic' &&
-        /^(?:tests|suites|pass|fail|cancelled|skipped|todo|duration_ms) [\d.]+$/.test(data.message)
+        typeof message === 'string' &&
+        message.length < 128 &&
+        /^(?:tests|suites|pass|fail|cancelled|skipped|todo|duration_ms) [\d.]+$/.test(message)
       )
         continue;
+      const body = boundedText(message ?? '');
+      const payload = diagnosticField(data, 'data');
       yield boundedText(
-        `${type} ${location(data.file)}: ${data.message ?? ''}${data.data === undefined ? '' : ` ${JSON.stringify(errorDetails(data.data))}`}\n`,
+        `${type} ${location(diagnosticField(data, 'file'))}: ${body}${payload === undefined ? '' : ` ${JSON.stringify(errorDetails(payload))}`}\n`,
       );
     } else if (type === 'test:summary' && data.file === undefined) {
       assert.equal(summary, undefined, 'Duplicate cumulative unit summary');

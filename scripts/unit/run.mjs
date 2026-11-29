@@ -109,7 +109,7 @@ export async function runUnits(root, args, { deadline = 120000 } = {}) {
     write(output, 'failure.json', json(failure));
     process.stderr.write(
       boundedText(
-        `${error.message}; phase ${failure.phase}; elapsed ${failure.totalElapsedMs}ms; retained ${result.retainedBytes}/${result.stdoutBytes + result.stderrBytes} bytes${result.truncated ? ' [prefix truncated]' : ''}\n${result.output}`,
+        `${boundedText(error.message, 1024)}; phase ${failure.phase}; elapsed ${failure.totalElapsedMs}ms; display ${result.retainedBytes}/${result.decodedBytes} bytes; raw ${result.capturedRawBytes}/${result.stdoutBytes + result.stderrBytes} bytes${result.truncated ? ' [prefix truncated]' : ''}\n${boundedText(result.output, 16384, result.truncated)}`,
       ),
     );
     console.error(
