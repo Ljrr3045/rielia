@@ -1,0 +1,25 @@
+CHANGELOG.md
+  s_3eaafd3639f963::t_9b4d01269e533a 21
+docs/development/progress.md
+  s_3eaafd3639f963::t_2bc56e7f094fda 5-7
+docs/development/t38-tooling-plan.md
+  s_3eaafd3639f963::t_74b3eae7f1ceb8 5-7
+docs/development/unit-coverage.md
+  s_3eaafd3639f963::t_2d89daa0b52795 5-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "67c63c55a0f6359a44779120f7d90268a4f0f91b",
+  "prompts": {},
+  "sessions": {
+    "s_3eaafd3639f963": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b404-75a6-7420-b1c8-5faf969954de",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
