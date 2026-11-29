@@ -1,0 +1,31 @@
+CHANGELOG.md
+  s_95af8248d61396::t_e017fa1cf10fa4 17-22
+docs/development/unit-coverage.md
+  s_95af8248d61396::t_e017fa1cf10fa4 59-72
+docs/development/progress.md
+  s_95af8248d61396::t_e017fa1cf10fa4 27-35
+scripts/unit/diagnostics.mjs
+  s_95af8248d61396::t_2bc987e2801d9a 127-136,139-147,152-162
+  s_95af8248d61396::t_b7fe4a89eed092 137-138,148-151,164-184
+docs/development/t38-tooling-plan.md
+  s_95af8248d61396::t_e017fa1cf10fa4 19-26
+scripts/unit/infrastructure.test.mjs
+  s_95af8248d61396::t_b7fe4a89eed092 638-639
+  s_95af8248d61396::t_c436c1efd430e7 615-637,640-644
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "db1fdffcdcd1cd882f6bb388ede1481fb0719b36",
+  "prompts": {},
+  "sessions": {
+    "s_95af8248d61396": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22552-527a-76f0-9714-ab94a294fb7d",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
