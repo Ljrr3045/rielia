@@ -14,6 +14,7 @@ import {
   type DomainPerson,
   type ProjectTaskResult,
 } from '@rielia/contracts';
+import { projectEditorMatches } from '../../lib/project-editor-intent';
 import type { MoveEligibility, ProjectTaskState } from '../../lib/project-task-controller';
 import {
   taskFields,
@@ -63,6 +64,7 @@ export interface ProjectRecoveryPorts {
   dismissOutcome: () => void;
   dismissPageError: () => void;
   draft: ProjectTaskCommand | null;
+  projectEditor: ProjectTaskState['projectEditor'];
   draftGuard: ProjectTaskState['draftGuard'];
   findTaskById: (taskId: string) => Task | null;
   focusViewBar: () => void;
@@ -160,6 +162,7 @@ export function createProjectRecoveryView({
   dismissOutcome,
   dismissPageError,
   draft,
+  projectEditor,
   draftGuard,
   findTaskById,
   focusViewBar,
@@ -217,6 +220,14 @@ export function createProjectRecoveryView({
   tasks,
   views,
 }: ProjectRecoveryPorts) {
+  function projectLabel(projectId: string): string {
+    const name =
+      project?.id === projectId
+        ? project.name
+        : (projects?.items.find((item) => item.id === projectId)?.name ?? projectId);
+    return `${copy.feedback.targetProject[lang]}: ${name}`;
+  }
+
   function commandLabel(command: ProjectTaskCommand): string {
     if (command.type === 'create-project')
       return `${copy.feedback.targetProject[lang]}: ${command.name}`;
@@ -225,12 +236,7 @@ export function createProjectRecoveryView({
       command.type === 'archive-project' ||
       command.type === 'restore-project'
     ) {
-      const name =
-        project?.id === command.projectId
-          ? project.name
-          : (projects?.items.find((item) => item.id === command.projectId)?.name ??
-            command.projectId);
-      return `${copy.feedback.targetProject[lang]}: ${name}`;
+      return projectLabel(command.projectId);
     }
     if (command.type === 'create-task')
       return `${copy.feedback.targetTask[lang]}: ${command.fields.title}`;
@@ -367,7 +373,12 @@ export function createProjectRecoveryView({
   const showPolicyBanner =
     policyDraft !== null && form === null && outcome === null && policyRetryTarget === null;
 
-  const draftMatches = draft === null ? true : commandMatches(draft, selection);
+  const draftMatches =
+    draft !== null
+      ? commandMatches(draft, selection)
+      : projectEditor !== null
+        ? projectEditorMatches(projectEditor, selection)
+        : true;
 
   const retryMatches = retryTarget === null ? true : commandMatches(retryTarget, selection);
 
@@ -383,7 +394,7 @@ export function createProjectRecoveryView({
         (taskView.filters.status === undefined || taskView.filters.status === captureStatus)));
 
   const showDraftBanner =
-    draft !== null &&
+    (draft !== null || projectEditor !== null) &&
     form === null &&
     retryTarget === null &&
     !draftVisibleInCapture &&
@@ -1243,7 +1254,7 @@ export function createProjectRecoveryView({
     ) : null;
 
   const draftBanner: ReactNode =
-    showDraftBanner && draft !== null ? (
+    showDraftBanner && (draft !== null || projectEditor !== null) ? (
       <FeedbackPanel
         actions={
           <>
@@ -1269,7 +1280,15 @@ export function createProjectRecoveryView({
               ? copy.feedback.draftBody
               : copy.feedback.draftContextBody
         }
-        target={draftMatches && !canResumeDraft ? null : commandLabel(draft)}
+        target={
+          draftMatches && !canResumeDraft
+            ? null
+            : draft !== null
+              ? commandLabel(draft)
+              : !draftMatches && projectEditor?.kind === 'project-edit'
+                ? projectLabel(projectEditor.projectId)
+                : null
+        }
         title={draftMatches ? copy.feedback.draftTitle : copy.feedback.draftContextTitle}
         tone={draftMatches ? 'info' : 'warning'}
       />

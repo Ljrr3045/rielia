@@ -6,11 +6,21 @@ let active = null;
 /** Observe public ports only; every call and render still reaches the actual owner. */
 export function beginProjectViewObservation() {
   if (active !== null) throw new Error('A project-view observation is already mounted');
-  const observation = { hook: null, panel: null, stages: [], submits: [], closed: false };
+  const observation = {
+    hook: null,
+    content: null,
+    panel: null,
+    stages: [],
+    submits: [],
+    closed: false,
+  };
   active = observation;
   return {
     get hook() {
       return observation.hook;
+    },
+    get content() {
+      return observation.content;
     },
     get panel() {
       return observation.panel;
@@ -21,6 +31,7 @@ export function beginProjectViewObservation() {
       if (active === observation) active = null;
       observation.closed = true;
       observation.hook = null;
+      observation.content = null;
       observation.panel = null;
       observation.stages.length = 0;
       observation.submits.length = 0;
@@ -43,6 +54,11 @@ export function observeProjectTasks(actual) {
       return Reflect.apply(actual.submit, actual, args);
     },
   };
+}
+
+export function observeProjectContent(actual) {
+  if (active !== null) active.content = actual;
+  return actual;
 }
 
 export function observeProjectAccessPanel(Component, props) {
@@ -74,7 +90,10 @@ export function registerProjectViewObservation() {
       if (location.searchParams.has(originalTag)) return next(url, context);
       const hook = /\/src\/lib\/use-project-tasks\.(?:ts|js)$/.test(location.pathname);
       const panel = /\/src\/app\/projects\/project-access\.(?:tsx|js)$/.test(location.pathname);
-      if (!hook && !panel) return next(url, context);
+      const content = /\/src\/app\/projects\/use-project-content-forms\.(?:ts|js)$/.test(
+        location.pathname,
+      );
+      if (!hook && !panel && !content) return next(url, context);
       const original = new URL(url);
       original.searchParams.set(originalTag, '1');
       const real = JSON.stringify(original.href);
@@ -84,7 +103,12 @@ export function registerProjectViewObservation() {
            import { observeProjectTasks } from ${observer};
            export * from ${real};
            export function useProjectTasks(...args) { return observeProjectTasks(real(...args)); }`
-        : `import { ProjectAccessPanel as Real } from ${real};
+        : content
+          ? `import { useProjectContentForms as real } from ${real};
+             import { observeProjectContent } from ${observer};
+             export * from ${real};
+             export function useProjectContentForms(...args) { return observeProjectContent(real(...args)); }`
+          : `import { ProjectAccessPanel as Real } from ${real};
            import { observeProjectAccessPanel } from ${observer};
            export * from ${real};
            export function ProjectAccessPanel(props) { return observeProjectAccessPanel(Real, props); }`;

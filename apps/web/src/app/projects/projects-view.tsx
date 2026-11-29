@@ -197,6 +197,7 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
   const canCreatePrivate = projects?.capabilities.canCreatePrivate === true;
 
   const canCapture =
+    projectTasks.projectEditor === null &&
     taskSummary.canCreate &&
     project !== null &&
     !projectArchived &&
@@ -362,6 +363,8 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
     form,
     setForm,
     projectValue,
+    projectErrorField,
+    projectFieldBlur,
     taskValue,
     captureTitle,
     setCaptureTitle,
@@ -405,6 +408,12 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
     formAwaitingAuthority,
   } = useProjectContentForms({
     privateLifetime: projectTasks.privateLifetime,
+    projectEditor: projectTasks.projectEditor,
+    registerProjectEditor: projectTasks.registerProjectEditor,
+    projectEditorCurrent: projectTasks.projectEditorCurrent,
+    getProjectCommandReceipt: projectTasks.getProjectCommandReceipt,
+    projectCommandCurrent: projectTasks.projectCommandCurrent,
+    projectEditorChanged: projectTasks.projectEditorChanged,
     resources: projectTasks.resources,
     blocked,
     mutationPending,
@@ -698,6 +707,7 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
     dismissOutcome,
     dismissPageError,
     draft,
+    projectEditor: projectTasks.projectEditor,
     draftGuard,
     findTaskById,
     focusViewBar,
@@ -911,6 +921,8 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
     result,
     resumeAccessOnReady,
     resumeDraft,
+    resumeCurrentDraft,
+    projectEditor: projectTasks.projectEditor,
     resumeDraftOnReady,
     returnFocusRef,
     selection,
@@ -1112,6 +1124,8 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
             project,
             projectAccess,
             projectValue,
+            projectErrorField,
+            projectFieldBlur,
             refresh,
             resolveWorkspaceChoice,
             retryTarget,

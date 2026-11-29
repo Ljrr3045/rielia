@@ -63,6 +63,8 @@ export interface ProjectContentDialogPorts {
   project: ProjectTaskState['project'];
   projectAccess: ProjectTaskState['projectAccess'];
   projectValue: ProjectFormValue;
+  projectErrorField: string | null;
+  projectFieldBlur: (field: keyof ProjectFormValue) => void;
   refresh: () => Promise<void>;
   resolveWorkspaceChoice: (choice: 'stay' | 'discard') => void;
   retryTarget: ProjectTaskCommand | null;
@@ -111,6 +113,8 @@ export function renderProjectDialogs({
   project,
   projectAccess,
   projectValue,
+  projectErrorField,
+  projectFieldBlur,
   refresh,
   resolveWorkspaceChoice,
   retryTarget,
@@ -232,6 +236,8 @@ export function renderProjectDialogs({
                       <ProjectForm
                         canCreatePrivate={canCreatePrivate}
                         mode={form.kind === 'project-create' ? 'create' : 'edit'}
+                        errorField={projectErrorField}
+                        onBlur={projectFieldBlur}
                         onChange={stageProject}
                         onCancel={closeForm}
                         onSubmit={submitProjectForm}

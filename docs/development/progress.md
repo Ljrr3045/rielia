@@ -1,5 +1,81 @@
 # Delivery progress and decisions
 
+## 2026-11-28 PR76 corrective local gates complete — publication candidate
+
+Root adopted ONLY the52,250-byte web baseline/SHA
+`09283a7923bdc459c1944f6d2564444da597ffabae0f121c016a7230bdd5ff7d`;
+seven others/floors remain exact. The [F04 receipt](t38-project-forms.md#corrective-adoption-and-complete-local-validation)
+records ONE normal replay **1,395/204**, digest
+`82fe4610a8718e5da9780cbc7104b3ed604491b693736bf624fcebe154474053`,
+all832 contexts/16floors/current cohort/effects/provenance retained. Fifteen of17
+reports are byte-exact to measure; two web reports have41 positive-hit differences
+only, with maps/positions/zero masks/summaries/manifests/normalized LCOV exact;
+cause UNVERIFIED, no repeat. ONE official infrastructure20/20 fills the genuinely
+changed baseline/report-input binding; ONE local packaging17files/3,402,913bytes
+passes all existing controls and equals normal reports, without upload. Production,
+tests,WYS build/costs,eight baselines and protected inputs stay frozen. W1/S1
+are locally corrected; native threads unresolved. Coordinator publication,
+current-head CI/Kilo,exact-merge gates and acceptance remain pending. PR76 stays
+Draft at publishedbcf90ac; all source-qualified history and named debts remain.
+
+## 2026-11-28 PR76 opener parity — comparison passes, adoption pending
+
+The [F04 receipt](t38-project-forms.md#implicit-opener-parity-and-passing-proposal)
+records one meaningful extension of existing Busy discard: implicit live-opener
+capture and lifecycle focus return, while preserving pending exclusion, exact
+command/raw/fields, rejected400 and one POST. Focused1/1 and affected format/lint
+pass; only this intentional test body/comment changes, with all prior statements,
+titles/count/order and production unchanged. WYS build is reused. The ONE new
+canonical measure passes **1,395/204**, web913/97, digest
+`82fe4610a8718e5da9780cbc7104b3ed604491b693736bf624fcebe154474053`.
+All **832/832** current comparisons,16floors,five-owner cohort and separate effects
+pass. The complete52,250-byte proposal/SHA
+`09283a7923bdc459c1944f6d2564444da597ffabae0f121c016a7230bdd5ff7d`
+is **UNAPPROVED**; eight baselines remain exact. All17 reports exist; no adoption,
+replay,infrastructure/artifact run,upload,publication/review or acceptance.
+Historical failure/829 snapshots and title proof remain source-qualified. Root
+owns the next gate; PR76 stays Draft at bcf90ac and all named F04/T38 debts remain.
+
+## 2026-11-28 PR76 final measure complete — numerical correction gate
+
+The [F04 receipt](t38-project-forms.md#preserved-mirror-diagnosis-and-final-canonical-measure)
+records one preserved-mirror diagnostic:913/913 pass;207,792 bytes, ordinary TAP
+alone exceeds the unchanged204,800-byte bound. Only64 PR76-added F04 display
+titles/comments change with full parsed-syntax equivalence; projected headroom
+is316 bytes, retaining T38.5 capacity debt. Production/build stays frozen.
+The ONE final canonical measure passes **1,395/204**, web913/97, digest
+`fcd6151783f176d270d1fa588d5c7da2a1059fbbf814e9063ab46156deac6343`.
+All16 floors/current five-owner cohort/effects hold, but content-form L/S/B exact
+ratios regress with unchanged uncovered counts: **829/832** comparisons pass.
+The52,250-byte proposal/SHA `03d3e776f9c8c075801f5a0bfff54ce5144999822932e94d8829c4b8eb5c4b40`
+is **NOT ADOPTABLE**; eight baselines stay exact. All17 reports exist; no baseline
+write/adoption, replay, infrastructure/artifact run, publication or review.
+Prior failed evidence/history is preserved. PR76 remains Draft at published bcf90ac;
+next numerical correction belongs to root. All named native/copy/other-form/
+user-omitted/T38.5/6/prior debts and full T38 remain OPEN.
+
+## 2026-11-28 PR76 round 1 form corrections — canonical validation blocked
+
+The [F04 receipt](t38-project-forms.md#pr76-round-1-corrective-batch--canonical-validation-incomplete)
+records both valid Kilo findings: masked current dismissal/discard now uses a
+fieldless controller receipt, and metadata-only off-context edits show their
+canonical origin through existing copy. All 149 focused cases, affected lint,
+web types and one corrective web build pass. The single canonical measure is
+FAILED/partial at the unchanged 204,800-byte web process-log bound: API 384/384,
+252 current comparisons and four floors pass; **580 of 832 comparisons and twelve
+floors remain UNVERIFIED**. No complete new candidate/digest, baseline write,
+replay or publication/review/acceptance. The published bcf90ac head and earlier
+successful evidence remain source-qualified; PR76 is Draft. Source/test/build and
+private failure evidence are frozen at the coordinator gate. Other forms, Astra
+403 copy, native/device/AT/persistence/user-omitted and T38.5/6 debts remain open.
+Full T38 remains OPEN.
+
+## 2026-11-28 T38.4b F04 local gates complete — delivery pending
+
+Published in [Draft PR76](https://github.com/Ljrr3045/rielia/pull/76) targeting `dev`, implementation head `7205be693536fb3fd28b8627c3f402da16bb0267`. Final-head CI and the coordinator-controlled Ready/Kilo round remain pending; the PR does not accept full T38.
+
+The [project form receipt](t38-project-forms.md) records root-only exact web numerical adoption:52,250bytes/SHA `ab92781f473973e955e400fc42097f28571fffac6219a695b8982fb0d7b18f99`, previous51,302byte851ddd baseline preserved, seven others/floors7544/7349/6550/6887 exact. ONE normal built replay passes1,373/204, digest `5e57340ef190d62c1bf5a58d750b712e8f02d77652d1ef3d78ad4989505d404f`; all17 reports equal the accepted measure byte-for-byte. Official infrastructure20/20 was executed; local packaging17files/3,399,488bytes passes exact allowlist/sanitization/2MiB-file10MiB-total limits and matches measure/replay, without upload. Build `EfxEQtbYkqfnCraHRQnlW`,205 production and16 source/test rows remain frozen, all824 original ratio+absolute-uncovered comparisons/16floors/fixed cohort/outside-effects pass. Final23-path scope adds only root-adopted web baseline and one unit-guide entry to the prior21. No source/test/build/measure repeat, install, full/backend/infrastructure prefix beyond the explicitly released20-case suite, publication or acceptance. Earlier failed/insufficient/source-qualified packets and first builds are preserved. Root publication/current-head review/CI/acceptance remains pending; Astra403, other17 forms, Settings-disabled/native/mobile/touch/persistence/device/AT/paired BEFORE/user-omitted and T38.5/6/prior debts remain explicit. Full T38/F04 is not accepted.
+
 ## 2026-11-28 PR75 round3 test evidence — final local validation complete
 
 The [project/task receipt](t38-project-query.md) records root adoption of the exact web baseline, **51,302 bytes / SHA `851ddd3935e4dd1b7a21326a510aa2a945c6a741d7f97c4fc601b8e6f74eef34`**, with seven other baselines and original floors unchanged. One normal replay passes **1,331 tests / 202 inputs**, digest `92f5e8119531fba1319107f82c896b7e9c8d3f80209f46cb3358b83c33ac9ade`. All 17 outputs match measure/replay/artifacts byte for byte; local packaging passes with **3,331,140 bytes**, within bounds and sanitized, without upload. Infrastructure **20/20 is reused** from unchanged published code/native CI, not executed on this candidate. All 202 production hashes/maps stay exact; 15 bindings, nine changed paths and eight baseline hashes are sealed. Production/build stay frozen. Publication/new-head review/CI/exact-merge/acceptance and full T38 remain OPEN with all owned debts.

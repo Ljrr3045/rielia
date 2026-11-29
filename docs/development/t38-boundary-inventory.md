@@ -1,5 +1,47 @@
 # T38 maintained-boundary inventory
 
+## 2026-11-28 F04 corrective local gates — coordinator publication gate
+
+The [F04 receipt](t38-project-forms.md#corrective-adoption-and-complete-local-validation)
+records exact root web-only adoption, normal1,395/204 with all832 current contexts
+and16floors retained, official infrastructure20/20 for changed baseline/report
+inputs and17-file local packaging without upload. Preserve the15/17 raw-byte
+qualification: two web reports vary only in positive hits, all structural/mask/
+summary/provenance/normalized-LCOV evidence exact. Every production/test/build/
+protected owner stays frozen; other17 templates and all named debts remain OPEN.
+No source/PR/full T38 acceptance; coordinator publication/review/merge gates remain.
+
+## 2026-11-28 F04 current comparison passes — root adoption gate
+
+The [F04 receipt](t38-project-forms.md#implicit-opener-parity-and-passing-proposal)
+records the real implicit-opener/focus-return witness added to Busy discard,
+without a new case or owner. One1,395/204 measure passes all832 current protected
+contexts and16floors, both added owners/current five-owner cohort and independent
+effects. Eight baselines/gates remain exact; the complete candidate is unapproved.
+No adoption/replay/publication/acceptance. Historical824/migration,829 and failed
+snapshots plus every retained debt remain preserved; full T38 stays OPEN.
+
+## 2026-11-28 F04 final measure — three protected ratios still fail
+
+The [F04 receipt](t38-project-forms.md#preserved-mirror-diagnosis-and-final-canonical-measure)
+records one preserved-mirror diagnosis, equivalent title-only edits and complete
+1,395/204 canonical measure. All current832 comparisons/16 floors, both added
+owners and independent effects are accounted for:829 comparisons and all floors
+pass; content-form L/S/B ratios fail despite unchanged uncovered counts. The
+proposal is NOT ADOPTABLE; every baseline/gate remains exact. No further repeat,
+adoption or publication/review. Historical824/initial ownership mapping, failed
+scratch and all retained debts remain preserved; full T38 remains OPEN.
+
+## 2026-11-28 F04 round 1 corrections — canonical validation incomplete
+
+The [F04 receipt](t38-project-forms.md#pr76-round-1-corrective-batch--canonical-validation-incomplete)
+binds both valid review corrections, 149 passing focused cases and the corrected
+build/costs. The sole canonical measure failed at the unchanged web log bound;
+580 of the current 832 protected contexts and twelve floors remain UNVERIFIED.
+All baselines, inputs, reporters and gates are unchanged. No complete candidate,
+repeat measure, adoption or acceptance; coordinator diagnosis is the next gate.
+All prior source-qualified evidence and named debts remain preserved.
+
 ## 2026-11-28 PR75 baseline adopted — final local gates complete
 
 The [project/task receipt](t38-project-query.md) records coordinator-only exact web adoption:51,180bytes/SHA`af2fa178afe339f820cee2b9ecef6a551505b913765313bdab74567d160ef91a`, seven other baselines/original floors unchanged. One normal built replay passes1,325/202, digest`42e0ccf07a64435e837df2406bdf8050bf998410bc05037cef8fd7b8846c7087`; all17outputs are byte-exact to the accepted measure, preserving824 ratio/uncovered contexts and16floors. Official infrastructure20/20 and local artifacts17files/3,328,658bytes pass, without upload. Production/tests/build evidence is frozen; final24path and six-finding/thread/witness bindings are retained. Earlier failed/rejected snapshots/errata stay intact. Draft publication/current-head CI/native review/coordinator acceptance and full T38.4a/T38 remain open, with every retained copy/TAP/tooling/provenance/product debt.
@@ -667,12 +709,12 @@ presentation remains unchanged unless separately coordinated.
 | F01 `workspaces/workspace-entry.tsx` | 1 | Workspace name; `workspace-controller`/`use-workspace-screen-actions` |
 | F02 `workspaces/workspace-invitations.tsx` | 1 | Recipient/role; same workspace owner |
 | F03 `workspaces/workspace-agents.tsx` | 1 | Agent name/role/custodian; same workspace owner |
-| F04 `projects/project-forms.tsx` | 1 | Create/edit project fields; `use-project-content-forms.ts` |
+| F04 `projects/project-forms.tsx` | 1 | Local trial: sole RHF `use-project-form-owner.ts`; content hook retains modal/target orchestration, controller retains fieldless intent/immutable commands; current authority [receipt](t38-project-forms.md) has root exact web numerical adoption, normal1,373/204, infrastructure20/20 and17 exact bounded local artifacts; source/F04 acceptance and publication pending |
 | F05 `projects/task-forms.tsx` | 2 | Task edit and quick capture; same content-form owner |
 | F06 `projects/task-board.tsx` | 1 | Status-column capture; same content-form/controller owner |
 | F07 `projects/task-checklist.tsx` | 2 | Add/edit checklist item; collaboration draft/controller |
 | F08 `projects/task-comments.tsx` | 2 | Add/edit own comment; collaboration draft/controller |
-| F09 `projects/task-relations.tsx` | 1 | Parent relationship; collaboration draft/controller |
+| F09 `projects/task-relations.tsx` | 1 | Child-task capture; collaboration draft/controller. Parent picker uses separate non-form controls/local selected ID |
 | F10 `projects/task-discovery.tsx` | 2 | Search and create-task project chooser; project controller/location. Filter controls are non-form |
 | F11 `projects/sprints/sprint-forms.tsx` | 2 | Settings and create/edit sprint; `lib/sprint-form-state.ts` + integration hook |
 | F12 `projects/sprints/sprint-task-planning.tsx` | 2 | Estimate and participation; same sprint form/integration owner |

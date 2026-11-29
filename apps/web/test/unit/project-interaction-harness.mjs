@@ -10,7 +10,7 @@ import { projectBrowser } from './project-hook-harness.mjs';
 /** Real feature hooks, lifecycle, controller and HTTP clients; only browser/HTTP boundaries vary. */
 export async function mountProjectInteractions(
   t,
-  { search, strict = false, sidebarDrawer = false } = {},
+  { search, strict = false, sidebarDrawer = false, beforeStage = () => {} } = {},
 ) {
   const browser = projectBrowser(t, search);
   const restoreAttach = browser.replace(
@@ -62,9 +62,10 @@ export async function mountProjectInteractions(
     const content = useProjectContentForms({
       ...canonical,
       // Observe the public command port before the real controller preserves an incumbent.
-      stage(command) {
+      stage(command, editor) {
         stagedCommands.push(globalThis.structuredClone(command));
-        canonical.stage(command);
+        beforeStage(canonical, command, editor);
+        return canonical.stage(command, editor);
       },
       blocked,
       canCreateProject: canonical.projects?.capabilities.canCreate === true,
