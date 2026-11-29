@@ -9,7 +9,7 @@ This records repository changes. No application version has been released.
   and confirmed-save/read-failure messages and existing clearing policy.
   [Validation and limits](docs/development/t38-project-forms.md#2026-11-28-terminal-access-denial-wording)
   include the existing recovery regressions, 1,395 passing tests and unchanged
-  coverage counts and thresholds. Delivery: local validation complete; PR publication pending.
+  coverage counts and thresholds. Delivery: [Draft PR77](https://github.com/Ljrr3045/rielia/pull/77); local validation complete.
 
 - Give project create/edit forms one React Hook Form owner in [Draft PR76](https://github.com/Ljrr3045/rielia/pull/76).
   Preserve raw drafts and immutable recovery through masked dismissal/discard,

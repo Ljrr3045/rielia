@@ -2,7 +2,7 @@
 
 ## 2026-11-28 terminal access-denial wording
 
-Delivery: local validation complete; PR publication pending.
+Delivery: [Draft PR77](https://github.com/Ljrr3045/rielia/pull/77); local validation complete.
 
 The [bounded F04 follow-up](t38-project-forms.md#2026-11-28-terminal-access-denial-wording)
 corrects ES/EN feedback after terminal access denial without changing draft

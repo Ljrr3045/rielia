@@ -2,7 +2,7 @@
 
 ## 2026-11-28 terminal access-denial wording
 
-Delivery: local validation complete; PR publication pending.
+Delivery: [Draft PR77](https://github.com/Ljrr3045/rielia/pull/77); local validation complete.
 
 This bounded follow-up starts from accepted [PR76](https://github.com/Ljrr3045/rielia/pull/76)
 at `9de6ce4d1d7dc005a75605f0fab3e738a155413a`. Earlier PR76 sections below
@@ -56,8 +56,8 @@ Other 17 templates are pilot exclusions, not final T38.4b exclusions.
 Native/mobile/touch/keyboard/device/AT/wrapping/announcements/persistence,
 provider/staging and user-omitted cross-document Cancel/Leave draft-loss debt
 remain open. Simulated DOM tests do not establish native or persistence evidence.
-Full T38/T38.5/T38.6 is not accepted; publication, current-head CI, Kilo and
-coordinator merge/acceptance remain pending. No dependency, guard or runtime
+Full T38/T38.5/T38.6 is not accepted; current-head CI, Kilo and coordinator
+merge/acceptance remain pending. No dependency, guard or runtime
 policy change is included.
 
 Delivery: [PR76](https://github.com/Ljrr3045/rielia/pull/76) is back in Draft at published
