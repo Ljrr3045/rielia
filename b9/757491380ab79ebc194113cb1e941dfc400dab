@@ -1,0 +1,45 @@
+apps/web/src/app/projects/project-recovery.tsx
+  s_c30746d78dd169::t_791a1203b22d5d 558,1384-1386
+apps/web/test/unit/project-recovery.test.mjs
+  s_c30746d78dd169::t_791a1203b22d5d 766-773,779-786,948-949,951
+  s_c30746d78dd169::t_ac2994f94a4592 247-251,705-708,734-736,738,742-745,747-757,760,777,788,950,952
+apps/web/src/app/projects/strings.ts
+  s_c30746d78dd169::t_791a1203b22d5d 1305-1308
+docs/development/unit-coverage.md
+  s_c30746d78dd169::t_8814f3851208a3 3-19
+docs/development/progress.md
+  s_c30746d78dd169::t_15c9ff7d3e810d 21-23
+  s_c30746d78dd169::t_8814f3851208a3 3-20
+CHANGELOG.md
+  s_c30746d78dd169::t_8814f3851208a3 7-13
+docs/development/t38-project-forms.md
+  s_c30746d78dd169::t_8814f3851208a3 3-38
+  s_c30746d78dd169::t_15c9ff7d3e810d 39-57
+  s_c30746d78dd169::t_aa404bd8b0d597 58-62
+scripts/unit/baselines/web.json
+  s_3eaafd3639f963::t_44c0119fae3dde 1791,1806,1895
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b9757491380ab79ebc194113cb1e941dfc400dab",
+  "prompts": {},
+  "sessions": {
+    "s_3eaafd3639f963": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b404-75a6-7420-b1c8-5faf969954de",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    },
+    "s_c30746d78dd169": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a224cb-2578-7910-b7ba-289e038969b5",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
