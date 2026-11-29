@@ -18,6 +18,7 @@ This records repository changes. No application version has been released.
   the excessive intermediate and passes 1/1 after correction; formatter/lint pass.
   Earlier full receipts predate the formatter refinements; no new full pass,
   numerical adoption or baseline change is claimed.
+  Delivery: [Draft PR78](https://github.com/Ljrr3045/rielia/pull/78); final CI/review remain pending.
 
 - Correct ES/EN terminal access-denial feedback and remove its unavailable discard
   action after draft erasure. Preserve retained-draft actions, confirmed-save

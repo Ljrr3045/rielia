@@ -2,6 +2,9 @@
 
 ## 2026-11-28 T38 runner diagnostics — local gates complete
 
+Delivery: [Draft PR78](https://github.com/Ljrr3045/rielia/pull/78);
+local implementation complete, with final-head CI/review/acceptance pending.
+
 Bounded T38.5/T38.6 now uses a public Node TestsStream reporter with one validated
 cumulative summary. Passing names/timings no longer dominate logs; failing names,
 locations, nesting, assertion causes/details and meaningful stdout/stderr/diagnostics

@@ -2,6 +2,9 @@
 
 ## 2026-11-28 T38 runner diagnostics — local gates complete
 
+Delivery: [Draft PR78](https://github.com/Ljrr3045/rielia/pull/78);
+local implementation complete, with final-head CI/review/acceptance pending.
+
 The [unit receipt](unit-coverage.md#2026-11-28-t38-runner-diagnostics--local-gates-complete)
 records bounded T38.5 diagnostics/T38.6 capacity: validated compact summaries,
 retained failing details and private prefixes, live stage/timing evidence after
