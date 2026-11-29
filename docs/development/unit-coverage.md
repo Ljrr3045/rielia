@@ -1,5 +1,22 @@
 # T36 first unit and coverage delivery
 
+## 2026-11-28 terminal denial wording — exact manifest adoption
+
+The [F04 wording follow-up](t38-project-forms.md#2026-11-28-terminal-access-denial-wording)
+updates the 52,250-byte web baseline from `09283a7…` to SHA-256
+`4915fe7cf95fd7c270e68e7e63a4a709839e6249200fa47c1092a02ef14eb669`.
+Root verified and adopted only the two production hashes and one recovery-test
+hash. All counts/denominators, original web floors L/S/F/B
+7544/7349/6550/6887, and seven other baselines remain unchanged.
+
+The final normal run passes **1,395 tests / 204 inputs**, all **832** protected
+comparisons and **16 floors**, with digest
+`68640d410287244bd3e5dcaa1343fe344a39d8cb41b43288154bad5bb4c2a302`.
+Fresh infrastructure passes 20/20; 17 sanitized payloads totaling 3,402,911 bytes
+match normal reports. The linked receipt preserves the initial manifest failure,
+offline comparison, qualified positive-hit differences and 321-byte TAP margin.
+Current-head CI, review/acceptance and full T38 remain pending.
+
 ## 2026-11-28 PR76 corrective adoption and normal local validation
 
 Root adopted ONLY the exact **52,250-byte** web baseline, SHA

@@ -1,5 +1,65 @@
 # T38.4b project form ownership trial
 
+## 2026-11-28 terminal access-denial wording
+
+Delivery: local validation complete; PR publication pending.
+
+This bounded follow-up starts from accepted [PR76](https://github.com/Ljrr3045/rielia/pull/76)
+at `9de6ce4d1d7dc005a75605f0fab3e738a155413a`. Earlier PR76 sections below
+remain frozen pre-acceptance evidence; their pending labels describe those
+historical checkpoints.
+
+The Astra presentation patch adds `feedback.deniedDraftClearedBody` at the two
+existing terminal-forbidden slots: “Ya no tienes acceso. El borrador local se
+eliminó.” / “You no longer have access. The local draft was cleared.” Terminal
+403 already clears draft, editor, retry and Query memory. That policy, predicates,
+actions, layout, roles and styles remain unchanged.
+
+| Existing outcome | Feedback and regression evidence |
+| --- | --- |
+| Terminal access denial | EN/ES feedback states that the draft was cleared. Existing rendered cases verify retirement, empty raw fields, no restoration, and a fresh authorized version/key. |
+| Nonterminal capability denial | `deniedDraftBody` continues to describe hidden retained memory; the editor remains recoverable only with current authority. |
+| Confirmed save followed by read failure | `savedReadUnavailable` remains selected for read 403/503. Recovery does not repeat the write. |
+
+SOL strengthened six existing rendered cases in one file without adding or
+renaming tests. The standard `pnpm check` passes. The first normal coverage run
+stopped at the exact manifest guard after API 384/web 913 passed; it remains a
+failed, partial run. An offline comparison of its retained reports verified
+unchanged counts, denominators and zero masks across all 392 web comparisons and
+four original floors. Its 48 source-coordinate shifts match only the two edits.
+The 1,289 positive-hit differences against archived PR76 NORMAL do not change
+coverage debt; their individual causes remain unverified.
+
+Root adopted the exact 52,250-byte web baseline, SHA-256
+`4915fe7cf95fd7c270e68e7e63a4a709839e6249200fa47c1092a02ef14eb669`,
+with only two production hashes and one test hash replaced. Counts, original
+floors and seven other baselines remain unchanged.
+
+The subsequent single normal `pnpm unit:coverage -- --built` run passes
+**1,395 tests / 204 inputs**, all **832** protected comparisons and **16 floors**:
+API 384/62, web 913/97, contracts 79/29 and prototype 19/16. Its count digest is
+`68640d410287244bd3e5dcaa1343fe344a39d8cb41b43288154bad5bb4c2a302`.
+Web JSON/LCOV match the reconstructed retained diagnostic bytes; this pair does
+not establish universal raw-counter determinism. Fresh infrastructure checks pass
+**20/20**, and all **17 sanitized payloads / 3,402,911 bytes** match normal reports,
+without upload. Standard/build evidence is reused with unchanged production/test
+hashes. Final prose receives whitespace and immutable-handoff/link checks.
+
+The current combined web TAP log is **204,479 bytes**, leaving **321 bytes** under
+the unchanged 204,800-byte cap. Earlier 341-byte observed and 316-byte projected
+margins retain their dated provenance. Log capacity and historical positive-hit
+variability remain open.
+
+Traceability: T38.4a/4b wording debt; bounded T06/T07/T10/T35,
+P01/P02/P04/P33, US01/US02/US08/US12, UX01/UX03/UX05/UX07/UX09 and UXR01/UXR02.
+Other 17 templates are pilot exclusions, not final T38.4b exclusions.
+Native/mobile/touch/keyboard/device/AT/wrapping/announcements/persistence,
+provider/staging and user-omitted cross-document Cancel/Leave draft-loss debt
+remain open. Simulated DOM tests do not establish native or persistence evidence.
+Full T38/T38.5/T38.6 is not accepted; publication, current-head CI, Kilo and
+coordinator merge/acceptance remain pending. No dependency, guard or runtime
+policy change is included.
+
 Delivery: [PR76](https://github.com/Ljrr3045/rielia/pull/76) is back in Draft at published
 head `bcf90acb60f1d8280089f0d807fa40b320a80a1c`. Kilo round 1 completed with zero
 critical findings, one warning and one suggestion. Both findings are valid and

@@ -1,5 +1,26 @@
 # Delivery progress and decisions
 
+## 2026-11-28 terminal access-denial wording
+
+Delivery: local validation complete; PR publication pending.
+
+The [bounded F04 follow-up](t38-project-forms.md#2026-11-28-terminal-access-denial-wording)
+corrects ES/EN feedback after terminal access denial without changing draft
+clearing, retained-draft recovery or confirmed-save behavior. It follows accepted
+[PR76](https://github.com/Ljrr3045/rielia/pull/76), merged at `9de6ce4`.
+
+The standard check passes. The final normal coverage run passes 1,395 tests across
+204 inputs, all 832 protected comparisons and 16 floors. Infrastructure passes
+20/20; all 17 sanitized payloads match normal reports. Root adopted only the three
+reviewed source/test hash replacements in the web baseline; counts and floors
+remain unchanged. The initial manifest failure and offline comparison retain
+their original provenance in the linked receipt.
+
+Current-head CI, Kilo, merge and acceptance remain pending. Full T38, the other
+17 form templates, native/device/AT/persistence checks and user-omitted
+cross-document Cancel/Leave debt remain open. The measured 321-byte TAP margin
+remains a capacity risk, not a completed fix.
+
 ## 2026-11-28 PR76 corrective local gates complete — publication candidate
 
 Root adopted ONLY the52,250-byte web baseline/SHA
