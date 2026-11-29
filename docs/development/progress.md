@@ -1,5 +1,42 @@
 # Delivery progress and decisions
 
+## 2026-11-28 T38 runner diagnostics — local gates complete
+
+The [unit receipt](unit-coverage.md#2026-11-28-t38-runner-diagnostics--local-gates-complete)
+records bounded T38.5 diagnostics/T38.6 capacity: validated compact summaries,
+retained failing details and private prefixes, live stage/timing evidence after
+outer termination, strict scalar failure artifacts and existing process-tree
+cleanup. Existing 204,800-byte cap, 110/120-second deadlines, test overrides,
+concurrency, application suites/source, coverage gates and all eight baselines
+remain exact. The normal built run passes 1,395 tests/204 inputs and all 832
+comparisons/16 floors; all seventeen reports equal accepted PR77 byte for byte.
+Web output is 1,164 bytes; official infrastructure passes 28/28, and local
+17-file/3,402,907-byte packaging passes without upload. Standard checks complete
+through a preserved successful prefix and resumed failed/later stages after
+sandbox loopback denial; setup/focused failures remain recorded honestly.
+A final quoted-header redaction refinement passes its affected case 1/1 and lint;
+the unit receipt qualifies the earlier normal/full-infrastructure runner binding.
+No new measure, numerical adoption, broad tooling installation or CI retry ran.
+On 2026-11-29, root's detail-construction finding is corrected by a shared graph
+byte/traversal budget before serialization. The existing named-failure case fails
+pre-fix at 1,068,173 pretty-JSON bytes, then passes 1/1 with branching, escaped/long
+keys, arrays, small errors and existing cycle/depth/getter controls. Relevant
+formatter/lint pass; the official total remains 28 with no new full local run.
+The prior full receipts and recorder-collision/reconstructed-normal qualification
+remain source-qualified; five other runner files, application inputs, reports,
+locks and eight baselines are unchanged by this correction.
+
+[PR77's final PR-body decision](https://github.com/Ljrr3045/rielia/pull/77) accepts
+its bounded terminal-denial follow-up: reviewed `4f862ff`, merged `dca1d31`;
+[reviewed-head attempt 2](https://github.com/Ljrr3045/rielia/actions/runs/46216709683/attempts/2)
+and [exact-merge attempt 1](https://github.com/Ljrr3045/rielia/actions/runs/46218559904/attempts/1)
+each passed all 26 steps, with native Kilo round 2 reporting no issues. That final
+decision supersedes the frozen pending labels in dated receipts below. The new
+runner batch still awaits coordinator publication/current-head CI/native review/
+acceptance. Historical timeout and positive-hit causes remain UNVERIFIED; full
+T38 and other tools/forms/native/device/AT/persistence/provider/user-omitted
+Cancel/Leave draft-loss debts remain open.
+
 ## 2026-11-28 terminal access-denial wording
 
 Delivery: [Draft PR77](https://github.com/Ljrr3045/rielia/pull/77); round 1 corrective

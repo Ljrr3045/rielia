@@ -1,5 +1,32 @@
 # T38 tool decisions and compatibility pilot
 
+## 2026-11-28 bounded runner diagnostics — local delivery
+
+The [unit receipt](unit-coverage.md#2026-11-28-t38-runner-diagnostics--local-gates-complete)
+records the released T38.5 diagnostic/T38.6 capacity batch: compact event-based
+summaries, retained failing details/private prefixes, parent-owned stage/timing
+failure evidence and strict scalar artifact metadata. All existing byte/time/
+concurrency/coverage guards, application source/tests, eight baselines, pins and
+package graphs remain unchanged. One normal built run passes 1,395/204 and all
+832 comparisons/16 floors; all seventeen report payloads equal accepted PR77.
+Web output is 1,164 bytes rather than 204,492; infrastructure passes 28/28 and
+17-file local packaging passes without upload. Initial sandbox DNS/loopback
+failures, focused-fixture correction and qualified standard-check resumption are
+preserved. This does not establish the cause or repair of historical CI timeouts.
+A 2026-11-29 corrective formatter budget now bounds the complete detail graph
+before serialization, including keys and escaping. The same named-failure case
+reproduces the earlier excessive intermediate, then passes 1/1 with global byte/
+traversal and useful-error controls; relevant formatter/lint pass. Case count,
+reporter/process/artifact contracts and all numerical inputs remain unchanged.
+The earlier full normal/infrastructure/artifact receipts predate this correction;
+no new full local pass or sealed reconstruction is claimed.
+
+[PR77 is accepted](https://github.com/Ljrr3045/rielia/pull/77), reviewed `4f862ff`,
+merged `dca1d31`, with reviewed-head/exact-merge CI passed. That decision supersedes
+its frozen pending source labels. This new batch awaits coordinator publication,
+current-head CI/native review and acceptance; full T38.5/6/T38, other selected tools,
+remaining forms and all named product/native/provider/user-omitted debts stay open.
+
 ## 2026-11-28 F04 corrective baseline adopted — local validation complete
 
 The [F04 receipt](t38-project-forms.md#corrective-adoption-and-complete-local-validation)

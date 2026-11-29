@@ -12,6 +12,16 @@ import { tree, inventory, write, json, freshOutput } from './files.mjs';
 import { assertGate, baselineFor, normalizeReport, assertComparable } from './report.mjs';
 import { packageArtifacts } from './artifacts.mjs';
 import { runProcess } from './process.mjs';
+import reporter from './reporter.mjs';
+import {
+  boundedText,
+  errorDetails,
+  privateLog,
+  processMetadata,
+  validateFailure,
+  validateStage,
+} from './diagnostics.mjs';
+import { runUnits } from './run.mjs';
 
 const root = fs.realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
 const tools = createRequire(path.join(root, 'scripts/unit/tools/package.json'));
@@ -237,7 +247,7 @@ async function probe(directory, mode, extra = false) {
       'false',
       process.execPath,
       '--test',
-      '--test-reporter=tap',
+      `--test-reporter=${path.join(root, 'scripts/unit/reporter.mjs')}`,
       '--test-timeout=5000',
       path.join(directory, 'case.test.mjs'),
     ],
@@ -440,7 +450,13 @@ test(
     fs.mkdirSync(directory);
     t.after(() => fs.rmSync(path.dirname(directory), { recursive: true }));
     write(directory, 'package.json', '{"type":"module"}\n');
-    for (const file of ['artifacts.mjs', 'files.mjs', 'config.mjs'])
+    for (const file of [
+      'artifacts.mjs',
+      'files.mjs',
+      'config.mjs',
+      'diagnostics.mjs',
+      'process.mjs',
+    ])
       write(
         directory,
         `scripts/unit/${file}`,
@@ -456,6 +472,447 @@ test(
       JSON.parse(fs.readFileSync(path.join(directory, 'coverage/artifacts/status.json'))),
       Object.fromEntries(scopes.map((scope) => [scope, 'missing or partial'])),
     );
+  },
+);
+
+async function reporterFixture(directory, source, extra = []) {
+  write(directory, 'case.test.mjs', source);
+  const env = { ...process.env };
+  // A real nested CLI run must not inherit the enclosing node:test IPC marker.
+  // Keep the actual CI and package-policy environment intact.
+  delete env.NODE_TEST_CONTEXT;
+  return runProcess(
+    process.execPath,
+    [
+      '--test',
+      '--test-concurrency=1',
+      '--test-timeout=100',
+      `--test-reporter=${path.join(root, 'scripts/unit/reporter.mjs')}`,
+      ...extra,
+      path.join(directory, 'case.test.mjs'),
+    ],
+    { cwd: directory, env, deadline: 10000 },
+  );
+}
+
+test(
+  'runner diagnostics: compact passing volume and validated cumulative counts',
+  { timeout: 15000 },
+  async (t) => {
+    const directory = scratch();
+    t.after(() => fs.rmSync(directory, { recursive: true }));
+    const result = await reporterFixture(
+      directory,
+      `import {test,suite} from 'node:test';
+    for(let i=0;i<1500;i++) test('long passing title '+i+'x'.repeat(400),()=>{});
+    test('parent',async t=>{await t.test('nested',()=>{});});
+    test('skip',{skip:true},()=>{});test('todo',{todo:true},()=>{});suite('suite',()=>test('suite child',()=>{}));`,
+    );
+    assert.equal(result.code, 0, result.output);
+    assert.match(result.output, /# tests 1505\n# pass 1503/);
+    assert.match(result.output, /# skipped 1\n# todo 1/);
+    assert.ok(Buffer.byteLength(result.output) < 4096);
+    assert.doesNotMatch(result.output, /long passing title/);
+    const collect = async (events) => {
+      let output = '';
+      for await (const chunk of reporter(
+        (async function* () {
+          yield* events;
+        })(),
+      ))
+        output += chunk;
+      return output;
+    };
+    const final = {
+      type: 'test:summary',
+      data: {
+        counts: {
+          tests: 0,
+          passed: 0,
+          failed: 0,
+          cancelled: 0,
+          skipped: 0,
+          todo: 0,
+          suites: 0,
+          topLevel: 0,
+        },
+        duration_ms: 0,
+        success: true,
+      },
+    };
+    for (const events of [
+      [],
+      [final, final],
+      [{ ...final, data: { ...final.data, success: false } }],
+      [{ ...final, data: { ...final.data, counts: { ...final.data.counts, tests: 1 } } }],
+      [{ ...final, data: { ...final.data, counts: { ...final.data.counts, passed: -1 } } }],
+    ])
+      await assert.rejects(collect(events), /summary|count/);
+  },
+);
+
+test(
+  'runner diagnostics: named failures retain causes, cancellation and child diagnostics',
+  { timeout: 15000 },
+  async (t) => {
+    const directory = scratch();
+    t.after(() => fs.rmSync(directory, { recursive: true }));
+    const assertion = await reporterFixture(
+      directory,
+      `import {test} from 'node:test';import assert from 'node:assert/strict';
+    test('parent',async t=>{await t.test('named nested failure',t=>{console.log('stdout-witness');console.error('stderr-witness');t.diagnostic('diagnostic-witness');assert.equal('actual-witness','expected-witness');});});`,
+    );
+    assert.equal(assertion.code, 1);
+    for (const marker of [
+      'named nested failure',
+      'nesting 1',
+      'actual-witness',
+      'expected-witness',
+      'stdout-witness',
+      'stderr-witness',
+      'diagnostic-witness',
+    ])
+      assert.ok(assertion.output.includes(marker), assertion.output);
+    const timed = await reporterFixture(
+      directory,
+      `import {test} from 'node:test';test('named timeout',{timeout:30},async t=>{const timer=setInterval(()=>{},10);t.after(()=>clearInterval(timer));await new Promise(()=>{});});`,
+    );
+    assert.equal(timed.code, 1);
+    assert.match(timed.output, /named timeout/);
+    assert.match(timed.output, /cancelled|timeout|pending/i);
+    const fatal = await reporterFixture(directory, `import './missing-module.mjs';`);
+    assert.equal(fatal.code, 1);
+    assert.match(fatal.output, /ERR_MODULE_NOT_FOUND|Cannot find module/);
+    const broken = await reporterFixture(directory, '', ['--test-reporter=./missing-reporter.mjs']);
+    assert.equal(broken.code, 1);
+    assert.match(broken.output, /missing-reporter/);
+    let getterCalls = 0;
+    const unsafe = {
+      get hidden() {
+        getterCalls++;
+        return 'bad';
+      },
+      [Symbol.for('nodejs.util.inspect.custom')]() {
+        getterCalls++;
+      },
+    };
+    assert.match(JSON.stringify(errorDetails(unsafe)), /getter omitted/);
+    assert.equal(getterCalls, 0);
+    const safe = boundedText(
+      'authorization: Bearer fixture-secret\nCookie: session=private\n"authorization": "json-auth-private"\n"cookie": "json-cookie-private"\ntoken=private\nhttps://user:password@example.test\n/Users/fixture/private\n' +
+        'é'.repeat(20000),
+    );
+    assert.ok(Buffer.byteLength(safe) <= 16384);
+    assert.match(safe, /truncated/);
+    assert.doesNotMatch(
+      safe,
+      /fixture-secret|session=private|json-auth-private|json-cookie-private|token=private|user:password|\/Users\/fixture/,
+    );
+    const branching = Array.from({ length: 32 }, () =>
+      Object.fromEntries(
+        Array.from({ length: 32 }, (_, index) => [`field${index}`, 'x'.repeat(1024)]),
+      ),
+    );
+    const intermediate = errorDetails(branching);
+    const intermediateBytes = Buffer.byteLength(JSON.stringify(intermediate, null, 2));
+    assert.ok(
+      intermediateBytes <= 8192,
+      `Shared detail budget exceeded: ${intermediateBytes} bytes`,
+    );
+    assert.match(JSON.stringify(intermediate), /truncated/);
+    assert.deepEqual(errorDetails(branching), intermediate, 'The total budget is deterministic');
+    const wide = Object.fromEntries(
+      Array.from({ length: 32 }, (_, row) => [
+        `row${row}`,
+        Object.fromEntries(Array.from({ length: 32 }, (_, field) => [`f${field}`, 0])),
+      ]),
+    );
+    const nodes = (value) =>
+      value && typeof value === 'object'
+        ? 1 + Object.values(value).reduce((total, child) => total + nodes(child), 0)
+        : 1;
+    assert.ok(nodes(errorDetails(wide)) <= 160, 'Small values must share the traversal budget too');
+    const escaped = Object.fromEntries(
+      Array.from({ length: 32 }, (_, row) => [
+        `row${row}`,
+        Object.fromEntries(
+          Array.from({ length: 32 }, (_, field) => [
+            `${field}${'\0'.repeat(40)}`,
+            '\0'.repeat(100),
+          ]),
+        ),
+      ]),
+    );
+    assert.ok(Buffer.byteLength(JSON.stringify(errorDetails(escaped), null, 2)) <= 8192);
+    const longKeys = { ['k'.repeat(10000)]: 'must not copy this key' };
+    assert.ok(Buffer.byteLength(JSON.stringify(errorDetails(longKeys), null, 2)) <= 8192);
+    assert.match(JSON.stringify(errorDetails(longKeys)), /truncated/);
+    const array = Array(10000).fill(7);
+    Object.defineProperty(array, '9999', {
+      get() {
+        getterCalls++;
+        return 'bad';
+      },
+    });
+    const arrayDetails = errorDetails(array);
+    assert.equal(arrayDetails[0], 7);
+    assert.equal(arrayDetails.length, 10000);
+    assert.equal(arrayDetails.truncated, true);
+    assert.equal(getterCalls, 0);
+    const smallError = {
+      name: 'AssertionError',
+      message: 'small failure',
+      stack: 'stack-witness',
+      cause: { name: 'Error', message: 'cause-witness', stack: 'cause-stack' },
+      actual: { state: 'actual-witness' },
+      expected: { state: 'expected-witness' },
+    };
+    assert.deepEqual(JSON.parse(JSON.stringify(errorDetails(smallError))), smallError);
+    const cycle = {};
+    cycle.self = cycle;
+    assert.equal(errorDetails(cycle).self, '[circular]');
+    let deep = 'end';
+    for (let index = 0; index < 8; index++) deep = { child: deep };
+    assert.match(JSON.stringify(errorDetails(deep)), /truncated: depth/);
+  },
+);
+
+test(
+  'runner diagnostics: deadline retains private prefix and separate pipe bytes',
+  { timeout: 5000 },
+  async (t) => {
+    const directory = scratch();
+    t.after(() => fs.rmSync(directory, { recursive: true }));
+    const log = privateLog(directory, '1.log');
+    let failure;
+    try {
+      await runProcess(
+        process.execPath,
+        [
+          '-e',
+          `process.stdout.write('stdout-prefix');process.stderr.write('stderr-prefix');setInterval(()=>{},1000);`,
+        ],
+        { cwd: directory, group: true, deadline: 200, onOutput: log.append },
+      );
+    } catch (error) {
+      failure = error;
+    } finally {
+      log.close();
+    }
+    assert.equal(failure.result.reason, 'timeout');
+    assert.equal(failure.result.signal, 'SIGKILL');
+    assert.ok(failure.result.elapsedMs >= 200);
+    assert.equal(failure.result.stdoutBytes, 13);
+    assert.equal(failure.result.stderrBytes, 13);
+    assert.equal(failure.result.retainedBytes, 26);
+    assert.equal(
+      fs.readFileSync(path.join(directory, 'logs/1.log'), 'utf8'),
+      failure.result.output,
+    );
+    assert.equal(fs.statSync(path.join(directory, 'logs/1.log')).mode & 0o777, 0o600);
+  },
+);
+
+test(
+  'runner diagnostics: exact cap, crossing chunk and split UTF-8 stay bounded',
+  { timeout: 5000 },
+  async () => {
+    const exact = await runProcess(process.execPath, ['-e', `process.stdout.write('exact');`], {
+      maxBytes: 5,
+    });
+    assert.equal(exact.code, 0);
+    assert.equal(exact.output, 'exact');
+    assert.equal(exact.truncated, false);
+    await assert.rejects(
+      runProcess(
+        process.execPath,
+        ['-e', `process.stdout.write('€'.repeat(1000));setInterval(()=>{},1000);`],
+        { group: true, maxBytes: 7, deadline: 1000 },
+      ),
+      (error) => {
+        assert.equal(error.result.reason, 'cap');
+        assert.equal(error.result.output, '€€');
+        assert.equal(error.result.stdoutBytes, 3000);
+        assert.equal(error.result.retainedBytes, 6);
+        assert.equal(error.result.truncated, true);
+        assert.ok(error.result.elapsedMs < 1000);
+        return true;
+      },
+    );
+    const split = await runProcess(
+      process.execPath,
+      [
+        '-e',
+        `process.stdout.write(Buffer.from([0xe2]));setTimeout(()=>process.stdout.write(Buffer.from([0x82,0xac,0x58])),20);`,
+      ],
+      { maxBytes: 4 },
+    );
+    assert.equal(split.code, 0);
+    assert.equal(split.output, '€X');
+    assert.equal(split.retainedBytes, 4);
+    assert.equal(split.truncated, false);
+  },
+);
+
+test(
+  'runner diagnostics: exit and signal retain output and retire deadlines',
+  { timeout: 5000 },
+  async (t) => {
+    const calls = [];
+    const kill = process.kill;
+    t.mock.method(process, 'kill', (...args) => {
+      calls.push(args);
+      return kill(...args);
+    });
+    const exited = await runProcess(
+      process.execPath,
+      ['-e', `process.stdout.write('exit-prefix',()=>process.exit(7));`],
+      { group: true, deadline: 200 },
+    );
+    assert.equal(exited.code, 7);
+    assert.equal(exited.signal, null);
+    assert.equal(exited.reason, 'exit');
+    assert.equal(exited.output, 'exit-prefix');
+    const signalled = await runProcess(
+      process.execPath,
+      ['-e', `process.stderr.write('signal-prefix',()=>process.kill(process.pid,'SIGTERM'));`],
+      { group: true, deadline: 200 },
+    );
+    assert.equal(signalled.code, null);
+    assert.equal(signalled.signal, 'SIGTERM');
+    assert.equal(signalled.reason, 'signal');
+    assert.equal(signalled.output, 'signal-prefix');
+    const completedCalls = calls.length;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    assert.equal(
+      calls.length,
+      completedCalls,
+      'Completed commands must retire their deadline timer',
+    );
+  },
+);
+
+test(
+  'runner diagnostics: normal completion cleans descendant work before settlement',
+  { timeout: 5000 },
+  async (t) => {
+    const directory = scratch();
+    t.after(() => fs.rmSync(directory, { recursive: true }));
+    const marker = path.join(directory, 'orphan');
+    const descendant = `require('node:fs').writeFileSync(${JSON.stringify(path.join(directory, 'started'))},'started');setTimeout(()=>require('node:fs').writeFileSync(${JSON.stringify(marker)},'bad'),300);setInterval(()=>{},1000);`;
+    const result = await runProcess(
+      process.execPath,
+      [
+        '-e',
+        `const {spawn}=require('node:child_process');const fs=require('node:fs');const child=spawn(process.execPath,['-e',${JSON.stringify(descendant)}],{stdio:'ignore'});child.unref();const ready=setInterval(()=>{if(fs.existsSync(${JSON.stringify(path.join(directory, 'started'))})){clearInterval(ready);}},5);`,
+      ],
+      { cwd: directory, group: true, deadline: 1000 },
+    );
+    assert.equal(result.code, 0, result.output);
+    assert.equal(fs.existsSync(path.join(directory, 'started')), true);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    assert.equal(fs.existsSync(marker), false);
+  },
+);
+
+test(
+  'runner diagnostics: outer kill preserves live prefix, stage and safe artifacts',
+  { timeout: 10000 },
+  async (t) => {
+    const directory = scratch();
+    t.after(() => fs.rmSync(directory, { recursive: true }));
+    const helper = pathToFileURL(path.join(root, 'scripts/unit/diagnostics.mjs')).href;
+    const processModule = pathToFileURL(path.join(root, 'scripts/unit/process.mjs')).href;
+    write(
+      directory,
+      'scripts/unit/pipeline.mjs',
+      `import fs from 'node:fs';import {privateLog} from ${JSON.stringify(helper)};import {runProcess} from ${JSON.stringify(processModule)};
+    const work=fs.mkdtempSync('coverage/.unit-');fs.chmodSync(work,0o700);process.send({kind:'unit-scratch',name:work.split('/').at(-1)});
+    process.send({kind:'unit-stage',event:'start',phase:'web:tests',ordinal:1,totalElapsedMs:0});
+    const log=privateLog(work,'1.log');await runProcess(process.execPath,['-e',"process.stdout.write('live-private-prefix');setInterval(()=>{},1000);"],{deadline:110000,onOutput:log.append});`,
+    );
+    const result = await runUnits(directory, [], { deadline: 300 });
+    assert.equal(result.code, 1);
+    assert.equal(result.failure.reason, 'timeout');
+    assert.equal(result.failure.phase, 'web:tests');
+    assert.ok(result.failure.stageElapsedMs > 0);
+    const work = fs
+      .readdirSync(path.join(directory, 'coverage'))
+      .find((name) => /^\.unit-[a-zA-Z0-9]+$/.test(name));
+    assert.equal(fs.statSync(path.join(directory, 'coverage', work)).mode & 0o777, 0o700);
+    assert.equal(
+      fs.readFileSync(path.join(directory, 'coverage', work, 'logs/1.log'), 'utf8'),
+      'live-private-prefix',
+    );
+    packageArtifacts(directory);
+    const artifact = JSON.parse(
+      fs.readFileSync(path.join(directory, 'coverage/artifacts/failure.json')),
+    );
+    assert.deepEqual(artifact, result.failure);
+    assert.doesNotMatch(JSON.stringify(artifact), /live-private-prefix|\.unit-|\/Users\/|\/tmp\//);
+    write(directory, 'scripts/unit/pipeline.mjs', 'setInterval(()=>{},1000);');
+    const unknown = await runUnits(directory, [], { deadline: 100 });
+    assert.equal(unknown.failure.phase, 'startup');
+    assert.equal(unknown.failure.ordinal, 0);
+  },
+);
+
+test(
+  'runner diagnostics: failure metadata rejects extra keys, secrets and invalid scalars',
+  { timeout: 5000 },
+  async (t) => {
+    const directory = scratch();
+    t.after(() => fs.rmSync(directory, { recursive: true }));
+    const processInfo = processMetadata({
+      code: null,
+      signal: 'SIGKILL',
+      reason: 'timeout',
+      elapsedMs: 100,
+      deadlineMs: 100,
+      maxBytes: 204800,
+      stdoutBytes: 0,
+      stderrBytes: 0,
+      retainedBytes: 0,
+      truncated: false,
+    });
+    const failure = {
+      status: 'failed',
+      phase: 'web:tests',
+      diagnostics: [],
+      ...processInfo,
+      ordinal: 1,
+      totalElapsedMs: 100,
+      stageElapsedMs: 100,
+      historyTruncated: false,
+    };
+    assert.deepEqual(validateFailure(failure), failure);
+    for (const changed of [
+      { ...failure, token: 'secret' },
+      { ...failure, phase: '/Users/private' },
+      { ...failure, elapsedMs: -1 },
+      { ...failure, retainedBytes: 204801 },
+      { ...failure, signal: 'secret' },
+      { ...failure, truncated: true },
+      { ...failure, diagnostics: Array(65).fill({ phase: 'build', exit: 1 }) },
+    ])
+      assert.throws(() => validateFailure(changed), /schema|metadata/);
+    const stage = {
+      kind: 'unit-stage',
+      event: 'start',
+      phase: 'web:tests',
+      ordinal: 1,
+      totalElapsedMs: 10,
+    };
+    assert.deepEqual(validateStage(stage), stage);
+    assert.throws(() => validateStage({ ...stage, output: 'secret' }), /schema/);
+    write(directory, 'coverage/unit/failure.json', json(failure));
+    packageArtifacts(directory);
+    assert.deepEqual(
+      JSON.parse(fs.readFileSync(path.join(directory, 'coverage/artifacts/failure.json'))),
+      failure,
+    );
+    write(directory, 'coverage/unit/failure.json', 'x'.repeat(2 * 1024 * 1024 + 1));
+    assert.throws(() => packageArtifacts(directory), /bound/);
   },
 );
 

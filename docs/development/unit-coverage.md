@@ -1,5 +1,66 @@
 # T36 first unit and coverage delivery
 
+## 2026-11-28 T38 runner diagnostics — local gates complete
+
+Bounded T38.5/T38.6 now uses a public Node TestsStream reporter with one validated
+cumulative summary. Passing names/timings no longer dominate logs; failing names,
+locations, nesting, assertion causes/details and meaningful stdout/stderr/diagnostics
+remain bounded and visible. Missing, malformed or inconsistent summaries fail.
+Process failures retain UTF-8-safe prefixes and per-pipe observed-byte counts;
+live mode-0600 logs in owned mode-0700 scratch survive outer termination. The
+parent retains validated stage/timing evidence and emits scalar-only failure
+artifacts even when the pipeline is killed. Console text receives bounded pattern
+redaction; raw logs stay private and are never uploaded. This does not recognize
+every possible secret.
+
+The 204,800-byte combined cap, child 110,000 ms / outer 120,000 ms deadlines,
+default 5,000 ms tests, explicit overrides, serial selection and POSIX process-tree
+cleanup remain unchanged. Eight new infrastructure cases cover reporter capacity,
+summary/failure integrity, cap/UTF-8, timeout, exit/signal, descendant cleanup,
+outer-kill evidence and failure-artifact boundaries. All twenty prior cases remain;
+static comparison preserves fifteen original infrastructure titles and all 72
+original assertion expressions in order; the five upload cases are unchanged.
+
+Three documented frozen installs preserve all locks and pins. The initial root
+install hit sandbox DNS denial; its authorized network attempt passed. The
+standard check passed its prefix, then encountered loopback EPERM in workspace
+HTTP tests. Resuming that failed stage and the remaining chain with loopback
+permission passed, without repeating the successful prefix. One normal built
+run passes **1,395 tests / 204 inputs**, **832 comparisons / 16 floors** in 68.603 s,
+digest `0721f8957b6537089ae0096322f92295e703abaa1538aaa4aa0e007bda7d9ab4`.
+All eight baselines and all seventeen report bytes equal accepted PR77. Web output
+is **1,164 bytes**, versus the preserved 204,492-byte TAP log; this is capacity
+evidence, not a timing improvement claim. Official infrastructure passes **28/28**;
+local packaging passes **17 files / 3,402,907 bytes**, largest 1,888,921 bytes, with
+unchanged allowlist/path/sanitization/size protections and no upload. Runner/reporter
+hashes are bound separately; coverage manifests and numerical baselines do not migrate.
+A final quoted-JSON authorization/cookie redaction refinement passes its affected
+failure case 1/1 and lint. The normal/28-case/packaging results precede only that
+formatter/fixture refinement; no additional normal or full-suite run is claimed.
+
+On 2026-11-29, root identified excessive total detail construction despite the
+per-object/depth/string bounds. `errorDetails` now shares an 8 KiB construction
+budget, 128 visited values and 256 descriptor inspections across the whole graph,
+with conservative key/string escaping costs and explicit truncation. Important
+error fields retain priority; arrays use bounded indexed inspection, long keys are
+not copied, and getters/custom inspectors remain unexecuted. The same named-failure
+case adds branching, escaping/key/array and useful-small-error/cycle/depth controls,
+without adding a case or removing assertions. Its pre-fix run fails at 1,068,173
+pretty-JSON bytes; the corrected case passes 1/1, including the intermediate
+8 KiB bound, with relevant formatter/lint passed. No new full normal, infrastructure,
+packaging or build run occurred; all earlier full results predate these narrow
+formatter refinements. The prior recorder-collision/reconstructed-snapshot
+qualification remains unchanged in its preserved evidence.
+
+[PR77's final decision](https://github.com/Ljrr3045/rielia/pull/77) accepts its bounded
+terminal-denial follow-up at reviewed `4f862ff`, merged `dca1d31`, superseding the
+frozen pending labels below. Both reviewed-head and exact-merge CI passed.
+The new runner batch still needs coordinator publication/current-head CI/review
+and acceptance. Historical timeout/positive-hit causes remain UNVERIFIED; no
+historical timeout fix or full T38 acceptance is claimed. Other T38.5 tooling,
+T38.6 accounting, seventeen form templates and native/device/AT/persistence/
+provider/staging/user-omitted Cancel/Leave draft-loss debts remain open.
+
 ## 2026-11-28 terminal denial wording — corrective adoption
 
 Root adopted only the exact 52,250-byte web baseline, SHA-256

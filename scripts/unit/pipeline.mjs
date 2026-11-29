@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { Buffer } from 'node:buffer';
 import { fileURLToPath } from 'node:url';
+import { performance } from 'node:perf_hooks';
 import {
   scopes,
   webSuites,
@@ -31,6 +32,7 @@ import {
   assertComparable,
 } from './report.mjs';
 import { runProcess } from './process.mjs';
+import { boundedText, privateLog, processMetadata, validateFailure } from './diagnostics.mjs';
 
 const root = fs.realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
 const args = process.argv.slice(2);
@@ -82,7 +84,28 @@ const status = {};
 const work = fs.realpathSync(fs.mkdtempSync(path.join(root, 'coverage', '.unit-')));
 fs.chmodSync(work, 0o700);
 const diagnostics = [];
+const started = performance.now();
+let ordinal = 0;
 let phase = 'build';
+process.send?.({ kind: 'unit-scratch', name: path.basename(work) }, () => {});
+function notify(event, result) {
+  process.send?.(
+    {
+      kind: 'unit-stage',
+      event,
+      phase,
+      ordinal,
+      totalElapsedMs: Math.ceil(performance.now() - started),
+      ...(result ? processMetadata(result) : {}),
+    },
+    () => {},
+  );
+}
+function setPhase(next) {
+  phase = next;
+  notify('phase');
+}
+setPhase('build');
 const unitEnv = Object.fromEntries(
   Object.entries(process.env).filter(([key]) =>
     ['PATH', 'HOME', 'TMPDIR', 'TMP', 'TEMP', 'PNPM_HOME'].includes(key),
@@ -92,12 +115,28 @@ unitEnv.PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN = 'error';
 unitEnv.NODE_ENV = 'test';
 unitEnv.FORCE_COLOR = '0';
 async function run(command, argv, cwd = root, env = process.env) {
-  const result = await runProcess(command, argv, { cwd, env, deadline: 110000 });
-  diagnostics.push({ phase, exit: result.code ?? 1 });
-  write(work, `logs/${diagnostics.length}.log`, result.output);
+  assert.ok(diagnostics.length < 64, 'Unit diagnostic count exceeded');
+  ordinal++;
+  const log = privateLog(work, `${ordinal}.log`);
+  notify('start');
+  let result;
+  try {
+    result = await runProcess(command, argv, { cwd, env, deadline: 110000, onOutput: log.append });
+  } catch (error) {
+    if (error.result) {
+      diagnostics.push({ phase, ordinal, ...processMetadata(error.result) });
+      notify('end', error.result);
+    }
+    throw error;
+  } finally {
+    log.close();
+  }
+  diagnostics.push({ phase, ordinal, ...processMetadata(result) });
+  notify('end', result);
   if (result.code !== 0) {
-    process.stderr.write(result.output);
-    throw new Error(`Unit ${phase} failed (exit ${result.code ?? result.signal})`);
+    const error = new Error(`Unit ${phase} failed (exit ${result.code ?? result.signal})`);
+    error.result = result;
+    throw error;
   }
   return result.output;
 }
@@ -234,7 +273,7 @@ try {
     ]);
   const baselines = {};
   for (const scope of requested) {
-    phase = `${scope}:prepare`;
+    setPhase(`${scope}:prepare`);
     status[scope] = 'partial';
     write(output, 'status.json', json(status));
     const mirror = path.join(work, scope);
@@ -338,7 +377,7 @@ try {
     };
     write(mirror, '.nycrc.json', json(config));
     assert.equal(emittedInputs.length, sources[scope].length);
-    phase = `${scope}:instrument`;
+    setPhase(`${scope}:instrument`);
     const instrumentRoot =
       scope === 'api' ? 'apps/api' : scope === 'contracts' ? 'packages/contracts/dist' : 'apps/web';
     await run(
@@ -370,7 +409,7 @@ try {
       if (!zeroUnits[scope].includes(sources[scope][index]))
         assert.match(code, /function cov_/, `Input not instrumented: ${file}`);
     }
-    phase = `${scope}:tests`;
+    setPhase(`${scope}:tests`);
     const outputText = await run(
       process.execPath,
       [
@@ -388,7 +427,7 @@ try {
         '--import',
         path.join(mirror, 'scripts/unit/mirror-loader.mjs'),
         '--test',
-        '--test-reporter=tap',
+        `--test-reporter=${path.join(root, 'scripts/unit/reporter.mjs')}`,
         '--test-concurrency=1',
         '--test-timeout=5000',
         ...tests.map((f) => path.join(mirror, f)),
@@ -402,7 +441,7 @@ try {
         .filter((l) => /^# (tests|pass|fail|cancelled|skipped) /.test(l))
         .join('; ')}\n`,
     );
-    phase = `${scope}:report`;
+    setPhase(`${scope}:report`);
     const raw = JSON.parse(
       fs.readFileSync(path.join(work, `${scope}-report/coverage-final.json`), 'utf8'),
     );
@@ -477,7 +516,7 @@ try {
         .join(', ')}`,
     );
   }
-  phase = 'artifacts';
+  setPhase('artifacts');
   const artifacts = tree(root, path.relative(root, output));
   assert.ok(
     artifacts.reduce((n, f) => n + fs.statSync(regular(root, f)).size, 0) <= artifactLimits.total,
@@ -488,8 +527,12 @@ try {
       `Deterministic count digest: ${sha256(json(Object.fromEntries(Object.entries(baselines).map(([s, b]) => [s, { total: b.total, files: b.files, manifest: b.manifest }]))))}`,
     );
 } catch (error) {
-  write(output, 'failure.json', json({ status: 'failed', phase, diagnostics }));
-  console.error(error.message);
+  write(output, 'failure.json', json(validateFailure({ status: 'failed', phase, diagnostics })));
+  console.error(boundedText(error.message));
+  if (error.result) {
+    process.stderr.write(boundedText(error.result.output));
+    if (error.result.truncated) console.error('[process prefix truncated]');
+  }
   process.exitCode = 1;
 } finally {
   // Scratch contains raw logs/maps and sources. It is never uploaded.
