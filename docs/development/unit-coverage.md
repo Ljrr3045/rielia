@@ -1,21 +1,25 @@
 # T36 first unit and coverage delivery
 
-## 2026-11-28 terminal denial wording — exact manifest adoption
+## 2026-11-28 terminal denial wording — corrective adoption
 
-The [F04 wording follow-up](t38-project-forms.md#2026-11-28-terminal-access-denial-wording)
-updates the 52,250-byte web baseline from `09283a7…` to SHA-256
-`4915fe7cf95fd7c270e68e7e63a4a709839e6249200fa47c1092a02ef14eb669`.
-Root verified and adopted only the two production hashes and one recovery-test
-hash. All counts/denominators, original web floors L/S/F/B
-7544/7349/6550/6887, and seven other baselines remain unchanged.
+Root adopted only the exact 52,250-byte web baseline, SHA-256
+`52f2790255fe0c4994eb91e0ddb39d69772d4c6511cd16ec6cf721e5ad8effc3`,
+replacing `4915fe7…` with only S1's production and existing test hashes changed.
+All counts/denominators and original web floors L/S/F/B 7544/7349/6550/6887 stay
+exact; seven other baselines are unchanged. S2 is a scoped false positive for the
+reported public Refresh flow, with no controller change.
 
-The final normal run passes **1,395 tests / 204 inputs**, all **832** protected
-comparisons and **16 floors**, with digest
-`68640d410287244bd3e5dcaa1343fe344a39d8cb41b43288154bad5bb4c2a302`.
-Fresh infrastructure passes 20/20; 17 sanitized payloads totaling 3,402,911 bytes
-match normal reports. The linked receipt preserves the initial manifest failure,
-offline comparison, qualified positive-hit differences and 321-byte TAP margin.
-Current-head CI, review/acceptance and full T38 remain pending.
+The [PR77 receipt](t38-project-forms.md#2026-11-28-terminal-access-denial-wording)
+binds one normal replay of **1,395 tests / 204 inputs**, all **832** protected
+comparisons and **16 floors**, digest
+`0721f8957b6537089ae0096322f92295e703abaa1538aaa4aa0e007bda7d9ab4`.
+All 17 normal outputs equal the accepted measure bytes, including JSON/LCOV.
+Fresh infrastructure passes 20/20; 17 sanitized payloads / 3,402,907 bytes equal
+normal reports without upload. This exact pair does not resolve
+the earlier variability. Current combined TAP is 204,492 bytes, with only 308
+bytes below the unchanged cap. Setup/failed/diagnostic and reviewed `5b773fa`
+CI evidence remain source-qualified history. Publication/new-head CI/Kilo,
+thread resolution, full T38 and all named wider debts remain open.
 
 ## 2026-11-28 PR76 corrective adoption and normal local validation
 

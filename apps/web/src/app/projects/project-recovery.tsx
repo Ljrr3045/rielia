@@ -1373,11 +1373,7 @@ export function createProjectRecoveryView({
             >
               {copy.common.dismiss[lang]}
             </button>
-          ) : (
-            <button className={styles.ghostButton} onClick={discardCurrentDraft} type="button">
-              {copy.common.discardDraft[lang]}
-            </button>
-          )
+          ) : null
         }
         autoFocus
         body={

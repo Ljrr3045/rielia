@@ -244,6 +244,7 @@ test('Denied target', async (t) => {
   await act(async () => b.observation.hook.refresh());
   assert.ok(b.observation.hook.projectEditor, 'nonterminal denied capability retains memory');
   assert.equal(b.observation.content.canResumeDraft, false);
+  assert.equal(getByRole(b.container, 'button', { name: 'Discard draft' }).disabled, false);
   assert.match(
     b.container.textContent,
     /The draft remains only in this tab’s memory and its fields are hidden\./,
@@ -756,6 +757,9 @@ for (const allowed of [false, true])
     assert.equal(b.observation.hook.retryTarget, null);
     assert.equal(b.observation.content.projectValue.name, '');
     assert.doesNotMatch(b.container.textContent, /Secret denied intent/);
+    const terminalDiscardPresent =
+      queryByRole(b.container, 'button', { name: /Discard draft|Descartar borrador/ }) !== null;
+    const terminalOutcome = b.observation.hook.outcome;
     const read = b.server.holdNext(projectPath);
     await b.click(lang === 'en' ? 'Refresh' : 'Actualizar');
     const current = project('p', 'a', 2);
@@ -763,6 +767,29 @@ for (const allowed of [false, true])
     b.server.responses.set(projectPath, current);
     await act(async () => read.resolve(Response.json(current)));
     await b.flush();
+    assert.deepEqual(
+      {
+        terminalDiscardPresent,
+        terminalOutcome,
+        recoveredOutcome: b.observation.hook.outcome,
+        recoveredDenialNotice:
+          /You no longer have access|Ya no tienes acceso|The local draft was cleared|El borrador local se eliminó/.test(
+            b.container.textContent,
+          ),
+      },
+      {
+        terminalDiscardPresent: false,
+        terminalOutcome: 'forbidden',
+        recoveredOutcome: null,
+        recoveredDenialNotice: false,
+      },
+      'terminal actions and recovered feedback match the current public state',
+    );
+    assert.equal(b.observation.hook.project.capabilities.canEdit, allowed);
+    assert.equal(b.observation.hook.draft, null);
+    assert.equal(b.observation.hook.projectEditor, null);
+    assert.equal(b.observation.hook.retryTarget, null);
+    assert.equal(b.observation.content.projectValue.name, '');
     assert.equal(
       queryByRole(b.container, 'button', { name: /Return to draft|Volver al borrador/ }),
       null,

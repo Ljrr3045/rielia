@@ -2,63 +2,72 @@
 
 ## 2026-11-28 terminal access-denial wording
 
-Delivery: [Draft PR77](https://github.com/Ljrr3045/rielia/pull/77); local validation complete.
+Delivery: [Draft PR77](https://github.com/Ljrr3045/rielia/pull/77); round 1 corrective
+local gates complete, with publication and new-head CI/review pending.
 
-This bounded follow-up starts from accepted [PR76](https://github.com/Ljrr3045/rielia/pull/76)
-at `9de6ce4d1d7dc005a75605f0fab3e738a155413a`. Earlier PR76 sections below
-remain frozen pre-acceptance evidence; their pending labels describe those
-historical checkpoints.
+The Astra ES/EN terminal-cleared messages remain unchanged. SOL removes only the
+unavailable discard action from the terminal-forbidden status panel; its draft
+has already been erased. Confirmed-save dismissal and valid retained-draft actions
+remain. Clearing, permissions, controller behavior, other markup, roles, styles
+and layout are unchanged.
 
-The Astra presentation patch adds `feedback.deniedDraftClearedBody` at the two
-existing terminal-forbidden slots: “Ya no tienes acceso. El borrador local se
-eliminó.” / “You no longer have access. The local draft was cleared.” Terminal
-403 already clears draft, editor, retry and Query memory. That policy, predicates,
-actions, layout, roles and styles remain unchanged.
-
-| Existing outcome | Feedback and regression evidence |
+| Round 1 finding | Evidence and final scoped disposition |
 | --- | --- |
-| Terminal access denial | EN/ES feedback states that the draft was cleared. Existing rendered cases verify retirement, empty raw fields, no restoration, and a fresh authorized version/key. |
-| Nonterminal capability denial | `deniedDraftBody` continues to describe hidden retained memory; the editor remains recoverable only with current authority. |
-| Confirmed save followed by read failure | `savedReadUnavailable` remains selected for read 403/503. Recovery does not repeat the write. |
+| [S1: unavailable terminal discard](https://github.com/Ljrr3045/rielia/pull/77#discussion_r4729639291) | Reproduced in both existing EN/ES terminal cases and corrected only in the `project-recovery.tsx` action selection. Nonterminal retained-draft discard remains available. |
+| [S2: denial notice after recovery](https://github.com/Ljrr3045/rielia/pull/77#discussion_r4729639296) | Root classifies the reported public Refresh flow as a false positive: outcome is already null and the notice absent before the fix in both read-only/editable recovery cases. Existing hard retirement handles it; the controller is unchanged. This is scoped evidence, not universal lifecycle proof. Root owns thread resolution. |
 
-SOL strengthened six existing rendered cases in one file without adding or
-renaming tests. The standard `pnpm check` passes. The first normal coverage run
-stopped at the exact manifest guard after API 384/web 913 passed; it remains a
-failed, partial run. An offline comparison of its retained reports verified
-unchanged counts, denominators and zero masks across all 392 web comparisons and
-four original floors. Its 48 source-coordinate shifts match only the two edits.
-The 1,289 positive-hit differences against archived PR76 NORMAL do not change
-coverage debt; their individual causes remain unverified.
+The first direct-tsx attempt failed before assertions because it selected classic
+JSX; it remains setup evidence only. A coordinator-authorized ignored automatic-
+JSX config then reached the baseline assertions: both cases failed solely on S1,
+while S2 already matched. After the S1 fix, six focused recovery cases pass,
+including retained memory and confirmed-save/read 403 or 503 behavior. All 491
+original assertions and 45 test declarations, titles and order remain; seven
+assertions were added without test growth. No new retention policy was introduced.
 
-Root adopted the exact 52,250-byte web baseline, SHA-256
-`4915fe7cf95fd7c270e68e7e63a4a709839e6249200fa47c1092a02ef14eb669`,
-with only two production hashes and one test hash replaced. Counts, original
-floors and seven other baselines remain unchanged.
+The single corrective `pnpm check` passes. The subsequent diagnostic measure
+completes 1,395 tests across 204 inputs and passes all 832 offline comparisons and
+16 original floors, without changing counts, denominators or zero masks. Its 12
+map-position changes reflect only the removed action. The 34 positive-hit-only
+differences in four files against the prior normal report remain qualified;
+their individual causes are unverified. Earlier failed/setup/diagnostic packets
+retain their original provenance.
 
-The subsequent single normal `pnpm unit:coverage -- --built` run passes
-**1,395 tests / 204 inputs**, all **832** protected comparisons and **16 floors**:
-API 384/62, web 913/97, contracts 79/29 and prototype 19/16. Its count digest is
-`68640d410287244bd3e5dcaa1343fe344a39d8cb41b43288154bad5bb4c2a302`.
-Web JSON/LCOV match the reconstructed retained diagnostic bytes; this pair does
-not establish universal raw-counter determinism. Fresh infrastructure checks pass
-**20/20**, and all **17 sanitized payloads / 3,402,911 bytes** match normal reports,
-without upload. Standard/build evidence is reused with unchanged production/test
-hashes. Final prose receives whitespace and immutable-handoff/link checks.
+Root adopted only the exact **52,250-byte** web baseline, SHA-256
+`52f2790255fe0c4994eb91e0ddb39d69772d4c6511cd16ec6cf721e5ad8effc3`,
+with one production and one test hash replaced from `4915fe7…`. Every metric row,
+denominator, original floor and other manifest field is exact; seven other
+baselines remain unchanged.
 
-The current combined web TAP log is **204,479 bytes**, leaving **321 bytes** under
-the unchanged 204,800-byte cap. Earlier 341-byte observed and 316-byte projected
-margins retain their dated provenance. Log capacity and historical positive-hit
-variability remain open.
+ONE authorized normal `pnpm unit:coverage -- --built` replay passes **1,395 tests /
+204 inputs**, all **832** protected ratio/uncovered comparisons and **16 floors**:
+API 384/62, web 913/97, contracts 79/29 and prototype 19/16. Digest:
+`0721f8957b6537089ae0096322f92295e703abaa1538aaa4aa0e007bda7d9ab4`.
+All **17 normal outputs are byte-identical to the accepted measure**, including
+JSON/LCOV, with no positive-hit difference in this pair. Historical variability
+is not thereby resolved. Fresh official infrastructure passes **20/20**; one
+sanitized local packaging passes **17 payloads / 3,402,907 bytes**, largest
+1,888,921 bytes, within the existing 2 MiB/file and 10 MiB total bounds. Every
+payload equals its normal report; **no upload**. The successful standard/build is
+reused with exact source/test binding, without another focused suite or build.
 
-Traceability: T38.4a/4b wording debt; bounded T06/T07/T10/T35,
-P01/P02/P04/P33, US01/US02/US08/US12, UX01/UX03/UX05/UX07/UX09 and UXR01/UXR02.
-Other 17 templates are pilot exclusions, not final T38.4b exclusions.
-Native/mobile/touch/keyboard/device/AT/wrapping/announcements/persistence,
-provider/staging and user-omitted cross-document Cancel/Leave draft-loss debt
-remain open. Simulated DOM tests do not establish native or persistence evidence.
-Full T38/T38.5/T38.6 is not accepted; current-head CI, Kilo and coordinator
-merge/acceptance remain pending. No dependency, guard or runtime
-policy change is included.
+Current combined web TAP is **204,492 bytes**, leaving **308 bytes** under the
+unchanged 204,800-byte cap. The measure's 303-byte and prior head's 321-byte margins
+remain dated observations. No cap/reporter/timeout/concurrency/name workaround;
+TAP capacity and timing remain open risks.
+
+Reviewed head `5b773fa` retains its historical CI attempt 1 outer timeout and
+same-head attempt 2 success, with the individual cause unverified. Its native
+round 1 was COMMENTED, not APPROVED, with no critical findings or warnings and two
+suggestions. Those results do not validate the new uncommitted correction.
+Publication, current-head CI/Kilo, thread resolution, merge and acceptance remain
+root gates.
+
+Traceability: T38.4a/4b; bounded T06/T07/T10/T35, P01/P02/P04/P33,
+US01/US02/US08/US12, UX01/UX03/UX05/UX07/UX09 and UXR01/UXR02. Other 17 templates
+are pilot exclusions, not final T38.4b exclusions. Full T38/T38.5/T38.6, native/
+device/AT/mobile/keyboard/wrapping/announcements/persistence/provider/staging and
+user-omitted cross-document Cancel/Leave draft-loss debts remain open. Simulated
+DOM is not native or persistence evidence.
 
 Delivery: [PR76](https://github.com/Ljrr3045/rielia/pull/76) is back in Draft at published
 head `bcf90acb60f1d8280089f0d807fa40b320a80a1c`. Kilo round 1 completed with zero
