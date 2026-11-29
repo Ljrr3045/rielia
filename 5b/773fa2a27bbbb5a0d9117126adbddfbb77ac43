@@ -1,0 +1,23 @@
+CHANGELOG.md
+  s_3da0d16782f64c::t_5acbdbe34991a9 12
+docs/development/progress.md
+  s_3da0d16782f64c::t_93f63ecc99d36f 5
+docs/development/t38-project-forms.md
+  s_3da0d16782f64c::t_e2eee4c7ef8259 5,59-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5b773fa2a27bbbb5a0d9117126adbddfbb77ac43",
+  "prompts": {},
+  "sessions": {
+    "s_3da0d16782f64c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a224c3-d672-78f2-a1ce-3e896b40dbd4",
+        "model": "unknown"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
