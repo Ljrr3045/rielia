@@ -1,5 +1,34 @@
 # Delivery progress and decisions
 
+## 2026-11-28 terminal access-denial wording
+
+Delivery: [Draft PR77](https://github.com/Ljrr3045/rielia/pull/77); round 1 corrective
+local gates complete, pending publication and new-head CI/review.
+
+The [F04 receipt](t38-project-forms.md#2026-11-28-terminal-access-denial-wording)
+records S1's reproduced unavailable terminal discard and its action-only fix.
+Root classifies S2 as a false positive for the reported public Refresh flow:
+EN/ES recovery already clears the notice before the fix. Controller, Astra copy,
+erasure and permissions remain unchanged; native thread resolution stays with root.
+Setup failures and the scoped non-reproduction retain their qualifications.
+
+Six focused cases and the single standard check pass. Root adopts the exact
+52,250-byte web baseline, SHA-256
+`52f2790255fe0c4994eb91e0ddb39d69772d4c6511cd16ec6cf721e5ad8effc3`,
+changing only two source/test hashes with counts and original floors exact; seven
+other baselines remain unchanged. One normal replay passes 1,395 tests / 204
+inputs and all 832 comparisons / 16 floors, digest
+`0721f8957b6537089ae0096322f92295e703abaa1538aaa4aa0e007bda7d9ab4`.
+All 17 outputs equal the accepted measure bytes. Fresh infrastructure passes
+20/20; 17 sanitized payloads / 3,402,907 bytes equal normal reports, without upload.
+The current combined TAP leaves 308 bytes under the unchanged cap; historical
+positive-hit variability and timing/capacity risks remain open.
+
+Reviewed `5b773fa` CI/native results remain source-qualified history, not new-head
+acceptance. Publication/current-head CI/Kilo, thread resolution, merge and full
+T38 acceptance remain pending. Other 17 forms, T38.5/6, native/device/AT/persistence/
+provider and user-omitted Cancel/Leave draft-loss debt remain open.
+
 ## 2026-11-28 PR76 corrective local gates complete — publication candidate
 
 Root adopted ONLY the52,250-byte web baseline/SHA

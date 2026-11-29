@@ -555,7 +555,7 @@ export function createProjectRecoveryView({
             </>
           }
           autoFocus
-          body={copy.feedback.deniedDraftBody}
+          body={copy.feedback.deniedDraftClearedBody}
           title={copy.feedback.forbiddenTitle}
           tone="danger"
         />
@@ -1373,15 +1373,13 @@ export function createProjectRecoveryView({
             >
               {copy.common.dismiss[lang]}
             </button>
-          ) : (
-            <button className={styles.ghostButton} onClick={discardCurrentDraft} type="button">
-              {copy.common.discardDraft[lang]}
-            </button>
-          )
+          ) : null
         }
         autoFocus
         body={
-          outcome === 'success' ? copy.feedback.savedReadUnavailable : copy.feedback.deniedDraftBody
+          outcome === 'success'
+            ? copy.feedback.savedReadUnavailable
+            : copy.feedback.deniedDraftClearedBody
         }
         title={outcome === 'success' ? copy.feedback.saved : copy.feedback.forbiddenTitle}
         tone={outcome === 'success' ? 'success' : 'danger'}

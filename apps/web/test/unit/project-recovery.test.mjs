@@ -244,6 +244,12 @@ test('Denied target', async (t) => {
   await act(async () => b.observation.hook.refresh());
   assert.ok(b.observation.hook.projectEditor, 'nonterminal denied capability retains memory');
   assert.equal(b.observation.content.canResumeDraft, false);
+  assert.equal(getByRole(b.container, 'button', { name: 'Discard draft' }).disabled, false);
+  assert.match(
+    b.container.textContent,
+    /The draft remains only in this tab’s memory and its fields are hidden\./,
+  );
+  assert.doesNotMatch(b.container.textContent, /The local draft was cleared/);
   assert.ok(
     ![...b.container.querySelectorAll('p')].some((el) => el.textContent.startsWith('Project: ')),
   );
@@ -697,6 +703,10 @@ for (const lang of ['en', 'es'])
       b.container.textContent,
       lang === 'en' ? /could not refresh the view/ : /No pudimos actualizar la vista/,
     );
+    assert.doesNotMatch(
+      b.container.textContent,
+      /The local draft was cleared|El borrador local se eliminó/,
+    );
     assert.doesNotMatch(b.container.textContent, /Private saved title/);
     assert.equal(
       queryByRole(b.container, 'button', { name: /Retry save|Reintentar guardado/ }),
@@ -722,34 +732,87 @@ for (const lang of ['en', 'es'])
 
 for (const allowed of [false, true])
   test(`terminal project denial erases private intent; only a new authorized form can save, allowed=${allowed}`, async (t) => {
-    const b = await mount(t);
-    await b.click('Project settings');
+    const lang = allowed ? 'es' : 'en';
+    const b = await mount(t, undefined, lang, undefined, true);
+    await b.click(lang === 'en' ? 'Project settings' : 'Ajustes del proyecto');
     await b.input(
-      getByRole(b.container, 'textbox', { name: /Project name/ }),
+      getByRole(b.container, 'textbox', { name: /Project name|Nombre del proyecto/ }),
       'Secret denied intent',
     );
     b.server.mutate = () => Response.json({ code: 'FORBIDDEN' }, { status: 403 });
-    await b.click('Save changes', getByRole(b.container, 'dialog'));
+    await b.click(
+      lang === 'en' ? 'Save changes' : 'Guardar cambios',
+      getByRole(b.container, 'dialog'),
+    );
     assert.equal(queryByRole(b.container, 'dialog'), null);
+    assert.match(
+      b.container.textContent,
+      lang === 'en'
+        ? /You no longer have access\. The local draft was cleared\./
+        : /Ya no tienes acceso\. El borrador local se eliminó\./,
+    );
+    assert.doesNotMatch(b.container.textContent, /The draft remains only|El borrador permanece/);
+    assert.equal(b.observation.hook.draft, null);
+    assert.equal(b.observation.hook.projectEditor, null);
+    assert.equal(b.observation.hook.retryTarget, null);
+    assert.equal(b.observation.content.projectValue.name, '');
     assert.doesNotMatch(b.container.textContent, /Secret denied intent/);
+    const terminalDiscardPresent =
+      queryByRole(b.container, 'button', { name: /Discard draft|Descartar borrador/ }) !== null;
+    const terminalOutcome = b.observation.hook.outcome;
     const read = b.server.holdNext(projectPath);
-    await b.click('Refresh');
+    await b.click(lang === 'en' ? 'Refresh' : 'Actualizar');
     const current = project('p', 'a', 2);
     current.capabilities.canEdit = allowed;
     b.server.responses.set(projectPath, current);
     await act(async () => read.resolve(Response.json(current)));
     await b.flush();
-    assert.equal(queryByRole(b.container, 'button', { name: 'Return to draft' }), null);
-    assert.equal(queryByRole(b.container, 'button', { name: 'Discard draft' }), null);
+    assert.deepEqual(
+      {
+        terminalDiscardPresent,
+        terminalOutcome,
+        recoveredOutcome: b.observation.hook.outcome,
+        recoveredDenialNotice:
+          /You no longer have access|Ya no tienes acceso|The local draft was cleared|El borrador local se eliminó/.test(
+            b.container.textContent,
+          ),
+      },
+      {
+        terminalDiscardPresent: false,
+        terminalOutcome: 'forbidden',
+        recoveredOutcome: null,
+        recoveredDenialNotice: false,
+      },
+      'terminal actions and recovered feedback match the current public state',
+    );
+    assert.equal(b.observation.hook.project.capabilities.canEdit, allowed);
+    assert.equal(b.observation.hook.draft, null);
+    assert.equal(b.observation.hook.projectEditor, null);
+    assert.equal(b.observation.hook.retryTarget, null);
+    assert.equal(b.observation.content.projectValue.name, '');
+    assert.equal(
+      queryByRole(b.container, 'button', { name: /Return to draft|Volver al borrador/ }),
+      null,
+    );
+    assert.equal(
+      queryByRole(b.container, 'button', { name: /Discard draft|Descartar borrador/ }),
+      null,
+    );
     assert.doesNotMatch(b.container.textContent, /Secret denied intent/);
     assert.equal(b.posts().length, 1);
     if (allowed) {
-      await b.click('Project settings');
+      await b.click(lang === 'en' ? 'Project settings' : 'Ajustes del proyecto');
       const dialog = getByRole(b.container, 'dialog');
-      assert.equal(getByRole(dialog, 'textbox', { name: /Project name/ }).value, 'Project p');
-      await b.input(getByRole(dialog, 'textbox', { name: /Project name/ }), 'New verified intent');
+      assert.equal(
+        getByRole(dialog, 'textbox', { name: /Project name|Nombre del proyecto/ }).value,
+        'Project p',
+      );
+      await b.input(
+        getByRole(dialog, 'textbox', { name: /Project name|Nombre del proyecto/ }),
+        'New verified intent',
+      );
       b.server.mutate = () => Response.json(project('p', 'a', 3));
-      await b.click('Save changes', dialog);
+      await b.click(lang === 'en' ? 'Save changes' : 'Guardar cambios', dialog);
       assert.equal(b.posts().length, 2);
       assert.equal(JSON.parse(b.posts()[1].options.body).expectedVersion, 2);
       assert.notEqual(
@@ -909,6 +972,11 @@ test('R2 case 08', async (t) => {
   await act(async () => read.resolve(Response.json({ code: 'FORBIDDEN' }, { status: 403 })));
   await b.flush();
   assert.match(b.container.textContent, /Changes saved/);
+  assert.match(b.container.textContent, /The change was saved\. We could not refresh the view\./);
+  assert.doesNotMatch(
+    b.container.textContent,
+    /The local draft was cleared|The draft remains only/,
+  );
   assert.doesNotMatch(b.container.textContent, /Revoked private result/);
   await b.click('Dismiss notice');
   assert.equal(b.document.activeElement.id, 'projects-main');

@@ -1,5 +1,26 @@
 # T36 first unit and coverage delivery
 
+## 2026-11-28 terminal denial wording — corrective adoption
+
+Root adopted only the exact 52,250-byte web baseline, SHA-256
+`52f2790255fe0c4994eb91e0ddb39d69772d4c6511cd16ec6cf721e5ad8effc3`,
+replacing `4915fe7…` with only S1's production and existing test hashes changed.
+All counts/denominators and original web floors L/S/F/B 7544/7349/6550/6887 stay
+exact; seven other baselines are unchanged. S2 is a scoped false positive for the
+reported public Refresh flow, with no controller change.
+
+The [PR77 receipt](t38-project-forms.md#2026-11-28-terminal-access-denial-wording)
+binds one normal replay of **1,395 tests / 204 inputs**, all **832** protected
+comparisons and **16 floors**, digest
+`0721f8957b6537089ae0096322f92295e703abaa1538aaa4aa0e007bda7d9ab4`.
+All 17 normal outputs equal the accepted measure bytes, including JSON/LCOV.
+Fresh infrastructure passes 20/20; 17 sanitized payloads / 3,402,907 bytes equal
+normal reports without upload. This exact pair does not resolve
+the earlier variability. Current combined TAP is 204,492 bytes, with only 308
+bytes below the unchanged cap. Setup/failed/diagnostic and reviewed `5b773fa`
+CI evidence remain source-qualified history. Publication/new-head CI/Kilo,
+thread resolution, full T38 and all named wider debts remain open.
+
 ## 2026-11-28 PR76 corrective adoption and normal local validation
 
 Root adopted ONLY the exact **52,250-byte** web baseline, SHA

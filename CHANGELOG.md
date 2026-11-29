@@ -4,6 +4,16 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Correct ES/EN terminal access-denial feedback and remove its unavailable discard
+  action after draft erasure. Preserve retained-draft actions, confirmed-save
+  dismissal, copy and controller semantics. Root classifies the reported stale
+  notice suggestion as a false positive for the actual public Refresh flow.
+  The [PR77 receipt](docs/development/t38-project-forms.md#2026-11-28-terminal-access-denial-wording)
+  records root's exact baseline adoption, 1,395 passing normal tests / 204 inputs,
+  all 832 comparisons / 16 floors, infrastructure 20/20 and 17 byte-exact local
+  payloads without upload. Delivery: [Draft PR77](https://github.com/Ljrr3045/rielia/pull/77);
+  new-head CI/review/acceptance and wider T38 debts remain open.
+
 - Give project create/edit forms one React Hook Form owner in [Draft PR76](https://github.com/Ljrr3045/rielia/pull/76).
   Preserve raw drafts and immutable recovery through masked dismissal/discard,
   reject stale callbacks, identify off-context edits by canonical origin, and
