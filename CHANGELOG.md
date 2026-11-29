@@ -14,6 +14,12 @@ This records repository changes. No application version has been released.
   Local 17-file packaging equals the new reports without upload. The
   [receipt](docs/development/unit-coverage.md#2026-11-29-pr78-round-1--corrective-local-gates)
   retains units, evidence limits and pending new-head review/CI/acceptance.
+  A subsequent S1 refinement fixes supported inner token/password assignments
+  hidden by nonsensitive outer values; the existing diagnostic case goes red 0/1
+  to green 1/1 with prior guards retained and affected formatter/lint/whitespace
+  passed. The full receipts above remain predecessor evidence at `550e8cc6`;
+  no full suite, normal measurement or packaging was repeated for this refinement.
+
 
 - Add bounded T38.5 runner diagnostics/T38.6 capacity: compact validated summaries,
   visible failing details, private UTF-8-safe failure prefixes, stage/timing metadata

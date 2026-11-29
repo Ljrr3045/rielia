@@ -24,6 +24,15 @@ owns new-head publication/CI/Kilo, thread dispositions and acceptance; PR78/full
 T38 remain unaccepted. Historical timing, prior evidence qualifications and all
 other tooling/forms/native/device/persistence/provider/user-omitted debts remain.
 
+The S1 nested-assignment follow-up reproduces the supported token/password leak
+inside nonsensitive prefixed or JSON-valued text, then fixes it with a bounded
+key-prefix scanner. The existing diagnostic case fails pre-fix 0/1 and passes
+1/1 after correction, including ordinary text and all prior safety guards;
+affected formatter/lint/whitespace pass. Full infrastructure 28/28, normal
+1,395/204 and packaging above remain predecessor evidence at `550e8cc6` and were
+not repeated. Current-head CI/review/acceptance remains with root.
+
+
 ## 2026-11-28 T38 runner diagnostics — local gates complete
 
 Delivery: [Draft PR78](https://github.com/Ljrr3045/rielia/pull/78);

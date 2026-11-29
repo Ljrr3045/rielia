@@ -612,6 +612,36 @@ test(
       safe,
       /fixture-secret|session=private|json-auth-private|json-cookie-private|token=private|user:password|\/Users\/fixture/,
     );
+    for (const input of [
+      'token=SENTINEL',
+      'message: token=SENTINEL',
+      '{"message":"token=SENTINEL"}',
+      'detail: password=SENTINEL',
+      'message: "password=SENTINEL"',
+      "message: 'access_token=SENTINEL'",
+      '{"detail":"api_secret=SENTINEL"}',
+      '{"message":{"token":"SENTINEL"}}',
+      '"token": "SENTINEL"',
+      'detail: password="SENTINEL middle tail" done=ordinary',
+      JSON.stringify({ message: 'token="SENTINEL"' }),
+    ]) {
+      const output = boundedText(input);
+      assert.doesNotMatch(output, /SENTINEL/, input);
+      assert.match(output, /\[redacted\]/, input);
+    }
+    for (const input of [
+      'message: ordinary text',
+      '{"message":"ordinary text","count":2}',
+      'detail: status=ready',
+      'message: status=ready detail=ordinary',
+      'value: "token is descriptive text"',
+    ])
+      assert.equal(boundedText(input), input);
+    assert.equal(
+      boundedText('message: token=SENTINEL detail: ordinary'),
+      'message: token=[redacted] detail: ordinary',
+    );
+    assert.deepEqual(JSON.parse(boundedText('{"token":"SENTINEL"}')), { token: '[redacted]' });
     const branching = Array.from({ length: 32 }, () =>
       Object.fromEntries(
         Array.from({ length: 32 }, (_, index) => [`field${index}`, 'x'.repeat(1024)]),

@@ -16,6 +16,14 @@ increases, additional tools or standard-check repetitions occurred. Prior `67c63
 CI/Kilo is historical; new-head CI/review/thread resolution/acceptance, full T38.5/6
 and all named wider debts remain open.
 
+A targeted S1 follow-up fixes nonsensitive outer key/value matching hiding inner
+supported token/password assignments. The bounded scanner preserves searchable
+values and ordinary text, with the existing diagnostic case red 0/1 then green
+1/1 and affected formatter/lint/whitespace passed. The full 28-case/1,395-test and
+packaging receipts remain qualified predecessor evidence at `550e8cc6`; no new
+full run, measurement, install or acceptance is claimed for this refinement.
+
+
 ## 2026-11-28 bounded runner diagnostics — local delivery
 
 Delivery: [Draft PR78](https://github.com/Ljrr3045/rielia/pull/78);

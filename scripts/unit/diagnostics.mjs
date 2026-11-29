@@ -124,30 +124,64 @@ export function validateFailure(failure) {
   return failure;
 }
 
+function redactAssignments(text) {
+  const keys = /\b([a-z_][a-z0-9_-]{0,63})["']?[ \t]*[:=][ \t]*/gi;
+  const parts = [];
+  let copied = 0;
+  let match;
+  while ((match = keys.exec(text))) {
+    // A nonsensitive key must not consume a value containing token=password etc.
+    if (!/token|secret|password/i.test(match[1])) continue;
+    const value = keys.lastIndex;
+    const quote = text[value] === '"' || text[value] === "'" ? text[value] : undefined;
+    const escapedQuote =
+      text[value] === '\\' && (text[value + 1] === '"' || text[value + 1] === "'");
+    const start = value + (quote ? 1 : 0);
+    let end = start;
+    while (end < text.length) {
+      if (escapedQuote) {
+        // An escaped enclosing quote is ambiguous in nested diagnostic text.
+        // Redact the rest of that physical line rather than expose a suffix.
+        if (text[end] === '\n' || text[end] === '\r') break;
+      } else if (quote) {
+        if (text[end] === quote) break;
+        if (text[end] === '\\' && end + 1 < text.length) {
+          end += 2;
+          continue;
+        }
+      } else if (/[\s,"'}]/.test(text[end])) break;
+      end++;
+    }
+    parts.push(text.slice(copied, start), '[redacted]');
+    copied = end;
+    keys.lastIndex = end + (quote && text[end] === quote ? 1 : 0);
+  }
+  parts.push(text.slice(copied));
+  return parts.join('');
+}
+
 function redactWindow(text, cut) {
-  return text
-    .replace(/https?:\/\/[^\s"'<>)]*/gi, (url, offset) => {
-      const start = url.indexOf('://') + 3;
-      const tail = url.slice(start);
-      const end = tail.search(/[/?#]/);
-      const authority = end < 0 ? tail : tail.slice(0, end);
-      const at = authority.lastIndexOf('@');
-      if (at >= 0) return url.slice(0, start) + '[redacted]@' + tail.slice(at + 1);
-      // A cut authority might be user:password before its @. Do not expose it.
-      if (
-        (cut && offset + url.length === text.length && end < 0) ||
-        (authority.includes(':') &&
-          !/^\[[0-9a-f:]+\](?::[0-9]+)?$/i.test(authority) &&
-          !/^[^:]+:[0-9]+$/.test(authority))
-      )
-        return url.slice(0, start) + '[redacted]' + (end < 0 ? '' : tail.slice(end));
-      return url;
-    })
-    .replace(/\b(authorization|cookie|set-cookie)["']?[ \t]*[:=][^\r\n]*/gi, '$1: [redacted]')
-    .replace(/\b([a-z_][a-z0-9_-]{0,63})["']?[ \t]*[:=][ \t]*["']?[^\s,"'}]*/gi, (match, key) =>
-      /token|secret|password/i.test(key) ? `${key}=[redacted]` : match,
-    )
-    .replace(/\/(?:Users|private|home|tmp|var)\/[^\s\n"')]+/g, '[private-path]');
+  return redactAssignments(
+    text
+      .replace(/https?:\/\/[^\s"'<>)]*/gi, (url, offset) => {
+        const start = url.indexOf('://') + 3;
+        const tail = url.slice(start);
+        const end = tail.search(/[/?#]/);
+        const authority = end < 0 ? tail : tail.slice(0, end);
+        const at = authority.lastIndexOf('@');
+        if (at >= 0) return url.slice(0, start) + '[redacted]@' + tail.slice(at + 1);
+        // A cut authority might be user:password before its @. Do not expose it.
+        if (
+          (cut && offset + url.length === text.length && end < 0) ||
+          (authority.includes(':') &&
+            !/^\[[0-9a-f:]+\](?::[0-9]+)?$/i.test(authority) &&
+            !/^[^:]+:[0-9]+$/.test(authority))
+        )
+          return url.slice(0, start) + '[redacted]' + (end < 0 ? '' : tail.slice(end));
+        return url;
+      })
+      .replace(/\b(authorization|cookie|set-cookie)["']?[ \t]*[:=][^\r\n]*/gi, '$1: [redacted]'),
+  ).replace(/\/(?:Users|private|home|tmp|var)\/[^\s\n"')]+/g, '[private-path]');
 }
 
 export function boundedText(text, bytes = 16384, sourceCut = false) {

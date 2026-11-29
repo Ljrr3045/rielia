@@ -56,6 +56,20 @@ New-head CI/native review, thread dispositions and coordinator acceptance remain
 pending. Prior recorder-collision/reconstructed-normal qualifications and dated
 receipts remain preserved. Historical timeout causes and full T38 remain open.
 
+A subsequent S1 follow-up at predecessor `550e8cc6` reproduces an inner supported
+assignment leak: the generic matcher consumed a nonsensitive `message:` value
+before reaching `token=` or `password=`. A bounded key-prefix scanner now leaves
+nonsensitive values searchable and redacts supported inner assignments, preserving
+ordinary output and quoted values; ambiguous escaped quote forms are conservatively
+masked through the physical line. The existing named-failure case gains direct,
+prefixed/quoted/JSON-valued and nonsensitive controls: pre-fix 0/1, corrected 1/1,
+with relevant formatter/lint/whitespace checks. Existing construction, Unicode,
+cut-credential, getter and proxy controls remain. The full 28-case/1,395-test and
+packaging results above are predecessor evidence at `550e8cc6`, not a new full
+local pass for this refinement. None was repeated; final-head CI/review and
+coordinator acceptance remain pending. Pattern redaction is still not universal.
+
+
 ## 2026-11-28 T38 runner diagnostics — local gates complete
 
 Delivery: [Draft PR78](https://github.com/Ljrr3045/rielia/pull/78);
