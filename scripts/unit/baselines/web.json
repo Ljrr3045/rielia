@@ -1923,7 +1923,7 @@
       "scripts/unit/mirror-loader.mjs": "b3ef9e50e56ee2fa0079c794c044efbc6b953d75890b97889bc635e233d93115",
       "scripts/workspace-logic.test.mjs": "6c0ad6ff370cfc2b5053adc3d94597aa0fff411cda0cb301e06e04ff9c96a02d"
     },
-    "toolsLock": "8c4e6232dbeb14b7067dd5a6a8be95256893dc915a8972f759e46b06deee7634"
+    "toolsLock": "883fad8697e5a39b1351ac21c0ac1126090dafa3f693be10b8b1a6e08d7b3f3d"
   },
   "scope": "web",
   "total": {

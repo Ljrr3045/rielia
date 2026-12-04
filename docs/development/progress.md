@@ -50,6 +50,16 @@ No canonical coverage/packaging/PG/Docker reran; the earlier CI timeout cause st
 UNVERIFIED, prior full evidence stays source-qualified, and root retains changed-head
 CI/Kilo/publication/acceptance with full T38 open.
 
+The 2026-12-04 tools-lock comparable migration candidate fixes the omitted manifest
+migration exposed by CI47369384689, without weakening its guard: one built measure
+passes 1,395/204, and captured reports pass all 832 nonregression contexts/16 floors.
+Only four current baseline toolsLock strings change; CI comparison preserves all
+maps/masks/summaries/test hashes, with four manifest-only changes and 44 positive-only
+web counter variations (cause UNVERIFIED), and 17 packaged files equal the measure.
+Root must review/adopt the candidate before publication and final normal gated CI;
+numerical bytes/floors, historical baselines, code/graphs and previous receipts remain
+exact, with no repeated standard/infrastructure/audit checks or full T38 acceptance.
+
 
 ## 2026-11-28 T38 runner diagnostics — local gates complete
 

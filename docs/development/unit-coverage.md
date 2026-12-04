@@ -92,6 +92,19 @@ No canonical coverage/packaging/PG/Docker reran locally, runner/application inpu
 eight baselines and 34 reports stay exact, and changed-head CI/review/acceptance
 remain root gates with full T38 open.
 
+The 2026-12-04 tools-lock migration candidate addresses the strict manifest rejection
+in CI47369384689: one built measurement passes 1,395/204, and existing `assertGate`
+proves all 832 contexts/16 floors while `assertComparable` rejects the original
+manifest and accepts the proposed one. Against complete CI47361725832 attempt 2,
+11/17 payloads are byte-exact, four manifests differ only at toolsLock, and web
+JSON/LCOV have 44 positive-only counter differences across five owners with cause
+UNVERIFIED; maps, masks, summaries, tests/helpers and zero-unit reconciliation match.
+Only toolsLock `8c4e6232…` → `883fad86…` changes in four current baselines, with all
+numerical/floor/other manifest bytes and four historical baselines exact; packaging
+17 files/3,402,907 bytes matches the captured measure without upload, and root still
+reviews/adopts the candidate before publication and final normal gated CI, with no
+new numerical adoption, repeated standard/infrastructure/audit checks or T38 acceptance.
+
 
 ## 2026-11-28 T38 runner diagnostics — local gates complete
 

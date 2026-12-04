@@ -40,6 +40,16 @@ No numerical measurement/packaging/PG/Docker replay or runner change occurred;
 lower advisories, historical timeout cause, final-head CI/review/root acceptance
 and full T38 remain open, with prior full evidence qualified to its source.
 
+The 2026-12-04 tools-lock migration proposal follows the strict CI manifest rejection:
+one built measure passes 1,395/204 and captured-report gates prove 832 contexts/16
+floors, with only four current baseline toolsLock strings proposed for root adoption.
+The 17-report comparison preserves maps/masks/summaries/tests and all baseline numerical bytes;
+four manifests change only toolsLock and 44 positive-only web counter variations
+remain UNVERIFIED, while local 17-file packaging equals the measure without upload.
+Historical baselines, code/graphs/limits and prior receipts stay exact; no repeated
+standard/infrastructure/audit runs or numerical adoption occurred, and root review,
+publication/final normal gated CI and full T38 acceptance remain open.
+
 
 ## 2026-11-28 bounded runner diagnostics — local delivery
 

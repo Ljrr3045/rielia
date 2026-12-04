@@ -31,6 +31,12 @@ This records repository changes. No application version has been released.
   1 low/8 moderate and unit 6 moderate findings (OpenAPI zero); sources/baselines/
   reports stay exact, no canonical coverage/packaging/PG/Docker replay occurred,
   and changed-head CI/review/acceptance and full T38 remain open.
+  The 2026-12-04 tools-lock candidate changes only four current baseline manifest
+  strings after one built 1,395/204 measure and captured-report 832-context/16-floor
+  proof; all numerical/floor bytes and historical baselines stay exact. The comparison
+  records 44 positive-only web counter variations with cause UNVERIFIED and four
+  toolsLock-only manifests, with 17 byte-bound packaged payloads; root adoption and
+  final normal gated CI remain pending, without repeated broader checks or T38 acceptance.
 
 
 - Add bounded T38.5 runner diagnostics/T38.6 capacity: compact validated summaries,
