@@ -2,6 +2,12 @@ packages: []
 saveExact: true
 strictPeerDependencies: true
 autoInstallPeers: false
+overrides:
+  # Fixed Windows argument handling; all current parents admit this exact release.
+  # GHSA-ghv9-86vm-4v8m / GHSA-m6qr-m48x-3xhh.
+  cross-spawn@^7.0.0: 7.1.0
+  # glob's ^11.0.2 range admits this fix for GHSA-cf2h-pxjq-68xw.
+  minimatch@^11.0.0: 11.0.7
 allowBuilds:
   # The locked platform optional binary works without install.js/download fallback.
   'esbuild@0.28.2': false

@@ -24,6 +24,13 @@ This records repository changes. No application version has been released.
   in the existing case red 0/1 then pass 1/1, with affected formatter/lint/whitespace
   passed. Eight baselines/reports stay exact; no full suite/coverage/packaging reran,
   and final-head CI/review/root acceptance remain pending with full T38 open.
+  A separate 2026-12-04 security batch pins compatible cross-spawn 7.1.0 (root/unit),
+  ws 8.23.0 (root) and additionally approved minimatch 11.0.7 (unit) with narrow
+  overrides and registry age/engine/integrity proof; frozen installs, one standard
+  check and infrastructure 28/28 pass. High audits pass while retaining root
+  1 low/8 moderate and unit 6 moderate findings (OpenAPI zero); sources/baselines/
+  reports stay exact, no canonical coverage/packaging/PG/Docker replay occurred,
+  and changed-head CI/review/acceptance and full T38 remain open.
 
 
 - Add bounded T38.5 runner diagnostics/T38.6 capacity: compact validated summaries,

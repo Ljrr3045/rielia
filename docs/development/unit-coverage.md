@@ -79,6 +79,19 @@ No full suite, normal coverage or packaging was repeated: those results at
 `550e8cc6` remain predecessor evidence, all eight baselines/reports stay unchanged,
 and final-head CI/native review/root acceptance remain pending with full T38 open.
 
+On 2026-12-04, the separate security batch pins cross-spawn 7.1.0 in root/unit,
+ws 8.23.0 in root and the subsequently root-released minimatch 11.0.7 in unit;
+compatible major-scoped overrides are needed because pnpm rejects exact indirect
+updates, with registry age/engine/tarball-integrity and unchanged child-resolution
+proof. Strict frozen installs, one `pnpm check` and official infrastructure 28/28
+pass; final high-threshold audits pass with root 1 low/8 moderate, unit 6 moderate
+and OpenAPI zero findings, preserving lower-severity debt without suppressions.
+The triggering `89cf164` CI attempt 1 hit the unchanged outer deadline, with cause
+UNVERIFIED, while attempt 2 passed its pre-audit stages then failed the root audit.
+No canonical coverage/packaging/PG/Docker reran locally, runner/application inputs,
+eight baselines and 34 reports stay exact, and changed-head CI/review/acceptance
+remain root gates with full T38 open.
+
 
 ## 2026-11-28 T38 runner diagnostics — local gates complete
 

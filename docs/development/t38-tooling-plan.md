@@ -31,6 +31,15 @@ with affected formatter/lint/whitespace passed; no full suite, coverage or packa
 reran, all eight baselines/reports remain exact, prior full evidence stays qualified,
 and final-head CI/review/root acceptance and full T38 remain open.
 
+The 2026-12-04 security follow-up pins compatible cross-spawn 7.1.0 (root/unit),
+ws 8.23.0 (root) and root-released minimatch 11.0.7 (unit), with narrowly scoped
+overrides, verified age/engines/integrity and unchanged other resolutions/pins.
+Frozen installs, one standard check and infrastructure 28/28 pass; final audits
+at high pass with root 1 low/8 moderate, unit 6 moderate and OpenAPI zero findings.
+No numerical measurement/packaging/PG/Docker replay or runner change occurred;
+lower advisories, historical timeout cause, final-head CI/review/root acceptance
+and full T38 remain open, with prior full evidence qualified to its source.
+
 
 ## 2026-11-28 bounded runner diagnostics — local delivery
 

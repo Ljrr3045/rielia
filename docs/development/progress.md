@@ -40,6 +40,16 @@ affected formatter/lint/whitespace passed; eight baselines/reports remain unchan
 no full suite/coverage/packaging reran, and predecessor full evidence does not verify
 this head, which still awaits root publication/final-head CI/review/acceptance.
 
+The separately released 2026-12-04 audit correction pins cross-spawn 7.1.0 in both
+graphs, ws 8.23.0 in root and the additionally approved minimatch 11.0.7 in unit,
+using compatible scoped overrides with verified age/engines/integrity and unchanged
+direct pins, sources, baselines and reports. Frozen installs, one `pnpm check`
+and infrastructure 28/28 pass; high-threshold audits pass with root 1 low/8 moderate,
+unit 6 moderate and OpenAPI zero findings, retaining all lower-severity debt.
+No canonical coverage/packaging/PG/Docker reran; the earlier CI timeout cause stays
+UNVERIFIED, prior full evidence stays source-qualified, and root retains changed-head
+CI/Kilo/publication/acceptance with full T38 open.
+
 
 ## 2026-11-28 T38 runner diagnostics — local gates complete
 
