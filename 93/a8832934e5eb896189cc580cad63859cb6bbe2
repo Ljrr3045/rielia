@@ -1,0 +1,34 @@
+scripts/unit/baselines/api.json
+  s_95af8248d61396::t_311dc6219c7ebe 1242
+CHANGELOG.md
+  s_95af8248d61396::t_5e7c7daeb4210c 34-39
+docs/development/t38-tooling-plan.md
+  s_95af8248d61396::t_b24e745cfa879a 46
+  s_95af8248d61396::t_5e7c7daeb4210c 43-45,47-52
+docs/development/progress.md
+  s_95af8248d61396::t_5e7c7daeb4210c 53-62
+scripts/unit/baselines/contracts.json
+  s_95af8248d61396::t_311dc6219c7ebe 601
+scripts/unit/baselines/web.json
+  s_95af8248d61396::t_311dc6219c7ebe 1926
+docs/development/unit-coverage.md
+  s_95af8248d61396::t_5e7c7daeb4210c 95-107
+scripts/unit/baselines/prototype.json
+  s_95af8248d61396::t_311dc6219c7ebe 346
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "93a8832934e5eb896189cc580cad63859cb6bbe2",
+  "prompts": {},
+  "sessions": {
+    "s_95af8248d61396": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22552-527a-76f0-9714-ab94a294fb7d",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
