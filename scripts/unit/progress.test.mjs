@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { limits, scopes, webSuites } from './config.mjs';
 import {
   parentProgress,
   reporterProgress,
@@ -205,4 +207,213 @@ test('reporter progress ignores unknown and oversized identities and preserves c
   let output = '';
   for await (const chunk of reporter(source())) output += chunk;
   assert.equal(output, '# tests 1\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n');
+});
+
+test('review1 unregistered scope returns a fixed unavailable sentinel without filesystem or user code', (t) => {
+  const { parent } = setup(t);
+  let userCode = 0;
+  let filesystem = 0;
+  const trap = () => {
+    userCode++;
+    throw new Error('untrusted scope inspected');
+  };
+  const object = Object.create(null, {
+    scope: { get: trap },
+    toString: { get: trap },
+    [Symbol.toPrimitive]: { get: trap },
+  });
+  const proxy = new Proxy(
+    {},
+    { get: trap, ownKeys: trap, getOwnPropertyDescriptor: trap, getPrototypeOf: trap },
+  );
+  const revoked = Proxy.revocable({}, {});
+  revoked.revoke();
+  const inputs = [
+    'web',
+    'api',
+    'contracts',
+    '/private/unknown',
+    'x'.repeat(1000000),
+    undefined,
+    null,
+    1,
+    Symbol('scope'),
+    () => {},
+    object,
+    proxy,
+    revoked.proxy,
+    new String('prototype'),
+  ];
+  try {
+    for (const name of ['lstatSync', 'realpathSync', 'fstatSync', 'readSync', 'openSync'])
+      t.mock.method(fs, name, () => {
+        filesystem++;
+        throw new Error('Unregistered scope touched filesystem');
+      });
+    for (const input of inputs) {
+      const result = parent.read(input);
+      assert.deepEqual(result, { status: 'unavailable', scope: 'unknown', reason: 'not-selected' });
+      assert.ok(!Object.hasOwn(result, 'fileCount'), 'Unknown inventory must not be invented');
+      assert.deepEqual(parseProgress(JSON.stringify(result)), result);
+    }
+    assert.equal(filesystem, 0);
+    assert.equal(userCode, 0);
+  } finally {
+    t.mock.restoreAll();
+  }
+  assert.deepEqual(parent.read('prototype'), {
+    status: 'unavailable',
+    scope: 'prototype',
+    fileCount: 1,
+    reason: 'not-observed',
+  });
+});
+
+async function boundedInventory(t) {
+  const directory = fs.realpathSync(
+    fs.mkdtempSync(path.join(os.tmpdir(), 'rielia-progress-limit-')),
+  );
+  fs.chmodSync(directory, 0o700);
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const source = fs.readFileSync(new URL('./progress.mjs', import.meta.url), 'utf8');
+  const imports = [
+    [
+      "from './config.mjs'",
+      `from ${JSON.stringify(new URL('./config.mjs', import.meta.url).href)}`,
+    ],
+    ["from './files.mjs'", "from './finite-tree.mjs'"],
+  ];
+  let isolated = source;
+  for (const [original, replacement] of imports) {
+    assert.equal(
+      isolated.split(original).length,
+      2,
+      'Bounded fixture must replace exactly one maintained import',
+    );
+    isolated = isolated.replace(original, replacement);
+  }
+  fs.writeFileSync(path.join(directory, 'progress.mjs'), isolated);
+  fs.writeFileSync(
+    path.join(directory, 'finite-tree.mjs'),
+    `import {limits} from ${JSON.stringify(new URL('./config.mjs', import.meta.url).href)};export function tree(root,directory){return Array.from({length:limits.files},(_,index)=>directory+'/boundary-'+index+'.test.mjs');}`,
+  );
+  return { directory, progress: await import(pathToFileURL(path.join(directory, 'progress.mjs'))) };
+}
+
+function failureWithProgress(progress) {
+  const phase = `${progress.scope}:tests`;
+  return {
+    status: 'failed',
+    phase,
+    diagnostics: [],
+    exit: null,
+    signal: 'SIGKILL',
+    reason: 'absolute-timeout',
+    elapsedMs: 120000,
+    deadlineMs: 120000,
+    maxBytes: 204800,
+    stdoutBytes: 0,
+    stderrBytes: 0,
+    capturedRawBytes: 0,
+    decodedBytes: 0,
+    retainedBytes: 0,
+    truncated: false,
+    ordinal: 1,
+    totalElapsedMs: 120000,
+    stageElapsedMs: 120000,
+    historyTruncated: false,
+    watchdog: {
+      activeScope: progress.scope,
+      activeScopeIndex: 1,
+      selectedScopeCount: 1,
+      scopeLimitMs: 120000,
+      scopeElapsedMs: 120000,
+      absoluteLimitMs: 120000,
+      absoluteElapsedMs: 120000,
+    },
+    progress,
+    firstFailure: { origin: 'absolute', phase, ordinal: 1, reason: 'absolute-timeout' },
+  };
+}
+
+for (const scope of scopes) {
+  test(
+    `review1 ${scope} inventory ceiling supports tree maximum plus maintained fixed entries`,
+    { timeout: 5000 },
+    async (t) => {
+      const { directory, progress } = await boundedInventory(t);
+      const files = progress.progressFiles(scope);
+      const maximum =
+        scope === 'web'
+          ? limits.files + webSuites.length
+          : scope === 'api'
+            ? limits.files + 1
+            : scope === 'prototype'
+              ? 1
+              : limits.files;
+      assert.equal(files.length, maximum);
+      if (scope === 'web') assert.deepEqual(files.slice(0, webSuites.length), webSuites);
+      if (scope === 'api')
+        assert.equal(files.at(-1), 'apps/api/test/unit/compiler-metadata.test.mjs');
+      const parent = progress.parentProgress(directory, [scope], false);
+      const reporter = progress.reporterProgress(directory, scope);
+      t.after(() => {
+        reporter.close();
+        parent.close();
+      });
+      reporter.observe('test:dequeue', `/fixture/${files.at(-1)}`, false);
+      const snapshot = parent.read(scope);
+      assert.equal(snapshot.status, 'partial');
+      assert.equal(snapshot.fileCount, maximum);
+      assert.equal(snapshot.fileIndex, maximum);
+      assert.equal(
+        snapshot.completedFiles,
+        0,
+        'No test files were executed by the finite inventory fixture',
+      );
+      assert.ok(fs.statSync(path.join(directory, `${scope}.json`)).size <= 512);
+      assert.deepEqual(parseProgress(JSON.stringify(snapshot)), snapshot);
+      assert.throws(
+        () => validateProgress({ ...snapshot, fileCount: maximum + 1, fileIndex: maximum + 1 }),
+        /inventory/,
+      );
+      write(directory, 'coverage/unit/failure.json', JSON.stringify(failureWithProgress(snapshot)));
+      packageArtifacts(directory);
+      const packaged = JSON.parse(
+        fs.readFileSync(path.join(directory, 'coverage/artifacts/failure.json')),
+      );
+      assert.deepEqual(packaged.progress, snapshot);
+      assert.equal(packaged.firstFailure.reason, 'absolute-timeout');
+      assert.doesNotMatch(JSON.stringify(packaged), /fixture|boundary-|\.test\.mjs/);
+    },
+  );
+}
+
+test('review1 unknown sentinel has an exact bounded schema and cannot replace selected-scope failure evidence', (t) => {
+  const { directory, parent } = setup(t);
+  const unknown = { status: 'unavailable', scope: 'unknown', reason: 'not-selected' };
+  assert.deepEqual(validateProgress(unknown), unknown);
+  assert.ok(JSON.stringify(unknown).length < 128);
+  for (const changed of [
+    { ...unknown, fileCount: 0 },
+    { ...unknown, fileCount: 1 },
+    { ...unknown, scope: '/private/untrusted' },
+    { ...unknown, scope: 'web' },
+    { ...unknown, reason: 'unsafe' },
+    { ...unknown, status: 'partial' },
+    { ...unknown, message: 'untrusted' },
+  ])
+    assert.throws(() => validateProgress(changed), /schema|inventory|reason/);
+  const selected = parent.read('prototype');
+  const failure = failureWithProgress(selected);
+  write(directory, 'coverage/unit/failure.json', JSON.stringify(failure));
+  packageArtifacts(directory);
+  assert.deepEqual(
+    JSON.parse(fs.readFileSync(path.join(directory, 'coverage/artifacts/failure.json'))),
+    failure,
+  );
+  const mismatched = { ...failure, progress: unknown };
+  assert.throws(() => validateFailure(mismatched), /progress scope/);
+  write(directory, 'coverage/unit/failure.json', JSON.stringify(mismatched));
+  assert.throws(() => packageArtifacts(directory), /progress scope/);
 });

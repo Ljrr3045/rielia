@@ -4,6 +4,16 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Correct both PR79 round-1 progress-helper suggestions: return a fixed bounded
+  unknown/not-selected result without filesystem/user-code work or invented
+  inventory, and derive per-scope file ceilings from maintained tree limits plus
+  fixed suites/generated entries. Keep selected-scope failure matching strict,
+  source selection, timers, graphs and eight baselines exact. Six regression
+  witnesses reproduce 1 pass/5 failures, then pass 6/6; one official infrastructure
+  run passes 46/46 with the previous 40 retained. The [receipt](docs/development/unit-coverage.md#2026-12-04-pr79-round-1--bounded-progress-corrections)
+  qualifies prior CI/local coverage by SHA; no local full check/build/coverage/
+  install/audit/PG/Docker replay occurs, and final-head CI/review/acceptance remain due.
+
 - Add a parent-owned T38 scope watchdog: 120 seconds per validated ordered selected
   scope, at most four / 480 seconds absolute, with startup/build charged to the
   first and artifacts/finalization to the last. Preserve 110-second child limits,

@@ -1,5 +1,42 @@
 # T36 first unit and coverage delivery
 
+## 2026-12-04 PR79 round 1 — bounded progress corrections
+
+This batch addresses both accepted suggestions from completed Kilo145268659172
+at `35682203`. An unsupported/unselected `parentProgress.read` input now returns
+the exact `{status: 'unavailable', scope: 'unknown', reason: 'not-selected'}`
+sentinel before filesystem access. It contains no invented file count or caller
+string and performs no coercion/getter/proxy work. Registered reads retain their
+existing inventory and failure path. The sentinel has an explicit bounded schema;
+`validateFailure` still requires progress to match its active selected scope, so
+an unknown sentinel cannot replace that evidence or hide the original failure.
+
+Progress file-count ceilings now derive from maintained tree limits and fixed
+selection entries: `limits.files + webSuites.length` for web (1,506), tree limit
+plus the shared generated-metadata list for API (1,501), tree limit for contracts
+(1,500), and the fixed prototype list (1). This changes no selected file, shared
+tree/output budget, watchdog/timer, baseline, graph, provider or normal payload.
+
+Six new regression cases record **1 pass / 5 failures** on original source,
+including the missing-record TypeError and real reporter rejection at API/web
+maxima; the correction passes **6/6**. Finite isolated inventory fixtures exercise
+the real parent/reporter and packaged failure path at every maximum, reject one
+past each, and execute no synthetic 1,500-file suite or source-folder mutation.
+Unknown/oversized/opaque/proxy inputs perform zero filesystem/user-code calls;
+selected behavior and strict packaged scope matching remain covered. The one
+official infrastructure run after final code edits passes **46/46**, retaining
+all previous 40 cases. Affected formatter/lint, offline links/immutable handoff,
+whitespace and real commit hooks are recorded in the new ignored
+`apps/web/coverage/t38-scope-watchdog-review1/` packet with bindings and handoff.
+
+Previous CI47395890636 at `35682203` passed 26/26 steps (coverage 80 seconds,
+infrastructure 40/40); local 1,395/204 evidence belongs to `986d2178`. Neither is
+claimed as a corrective-head full run. No local check/build/coverage/install/
+audit/PG/Docker replay occurs. Eight baselines, six graph inputs and earlier
+packets/reports remain byte-exact. Final-head CI owns normal 1,395/204, seventeen
+payloads and integration evidence before another root-owned Kilo request;
+PR79 integration acceptance and full T38 remain open, with prior limitations.
+
 ## 2026-12-04 T38 scope watchdog correction
 
 This follow-up implements root's bounded T38.5 diagnostic/T38.6 capacity decision.

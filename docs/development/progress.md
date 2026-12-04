@@ -1,5 +1,21 @@
 # Delivery progress and decisions
 
+## 2026-12-04 PR79 round 1 — local corrective batch
+
+Both accepted Kilo145268659172 suggestions are corrected together: missing
+progress registrations return a fixed unknown/not-selected sentinel without
+filesystem/user-code work or invented inventory, and per-scope ceilings derive
+from maintained tree limits plus fixed entries. Strict selected-scope failure
+matching, selection, timers, graphs and eight baselines remain unchanged. The
+[unit receipt](unit-coverage.md#2026-12-04-pr79-round-1--bounded-progress-corrections)
+records six witnesses red 1/6 then green 6/6 and official infrastructure **46/46**,
+retaining all 40 previous cases. CI47395890636's 26/26 at `35682203` and local
+1,395/204 at `986d2178` remain qualified predecessor evidence; no local full
+check/build/coverage/install/audit/PG/Docker replay occurs. New bindings, failures,
+checks and handoff live in ignored `apps/web/coverage/t38-scope-watchdog-review1/`.
+Root owns publication, final-head CI, review dispositions and acceptance;
+PR79/full T38 remain open, and prior publication lines below stay preserved.
+
 ## 2026-12-04 T38 scope watchdog follow-up
 
 Published as [Draft PR79](https://github.com/Ljrr3045/rielia/pull/79), with

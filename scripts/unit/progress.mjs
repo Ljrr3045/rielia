@@ -5,11 +5,18 @@ import { fileURLToPath } from 'node:url';
 import { performance } from 'node:perf_hooks';
 import { types } from 'node:util';
 import { Buffer } from 'node:buffer';
-import { scopes, webSuites } from './config.mjs';
+import { scopes, webSuites, limits } from './config.mjs';
 import { tree } from './files.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const cap = 512;
+const apiMetadataFiles = ['apps/api/test/unit/compiler-metadata.test.mjs'];
+const prototypeFiles = ['scripts/task-prototype.test.mjs'];
+const fileLimit = (scope) =>
+  scope === 'prototype'
+    ? prototypeFiles.length
+    : limits.files +
+      (scope === 'web' ? webSuites.length : scope === 'api' ? apiMetadataFiles.length : 0);
 const integer = (value, max) => Number.isSafeInteger(value) && value >= 0 && value <= max;
 const keys = [
   'status',
@@ -30,9 +37,9 @@ export function progressFiles(scope, before = false) {
   if (before) {
     if (scope === 'api') return ['apps/api/test/original.test.mjs'];
     if (scope === 'contracts') return ['empty.test.mjs'];
-    return scope === 'web' ? [...webSuites] : ['scripts/task-prototype.test.mjs'];
+    return scope === 'web' ? [...webSuites] : [...prototypeFiles];
   }
-  if (scope === 'prototype') return ['scripts/task-prototype.test.mjs'];
+  if (scope === 'prototype') return [...prototypeFiles];
   const files = tree(
     root,
     scope === 'api'
@@ -44,7 +51,7 @@ export function progressFiles(scope, before = false) {
   return scope === 'web'
     ? [...webSuites, ...files]
     : scope === 'api'
-      ? [...files, 'apps/api/test/unit/compiler-metadata.test.mjs']
+      ? [...files, ...apiMetadataFiles]
       : files;
 }
 
@@ -59,13 +66,25 @@ export function validateProgress(item) {
       Object.hasOwn(Object.getOwnPropertyDescriptor(item, key), 'value'),
       'Invalid unit progress accessor',
     );
+  const unknown = Object.getOwnPropertyDescriptor(item, 'scope')?.value === 'unknown';
   const expected =
     Object.getOwnPropertyDescriptor(item, 'status')?.value === 'unavailable'
-      ? ['status', 'scope', 'fileCount', 'reason']
+      ? unknown
+        ? ['status', 'scope', 'reason']
+        : ['status', 'scope', 'fileCount', 'reason']
       : keys;
   assert.deepEqual(names.sort(), [...expected].sort(), 'Invalid unit progress schema');
+  if (unknown) {
+    assert.ok(
+      item.status === 'unavailable' && item.reason === 'not-selected',
+      'Invalid unit progress reason',
+    );
+    return item;
+  }
   assert.ok(
-    scopes.includes(item.scope) && integer(item.fileCount, 1500) && item.fileCount > 0,
+    scopes.includes(item.scope) &&
+      integer(item.fileCount, fileLimit(item.scope)) &&
+      item.fileCount > 0,
     'Invalid unit progress inventory',
   );
   if (item.status === 'unavailable') {
@@ -142,7 +161,9 @@ export function parentProgress(directory, selected, before) {
   }
   return {
     read(scope) {
-      const record = records.get(scope);
+      const record =
+        typeof scope === 'string' && scopes.includes(scope) ? records.get(scope) : undefined;
+      if (!record) return { status: 'unavailable', scope: 'unknown', reason: 'not-selected' };
       const unavailable = (reason) => ({
         status: 'unavailable',
         scope,

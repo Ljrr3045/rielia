@@ -1,5 +1,19 @@
 # T38 tool decisions and compatibility pilot
 
+## 2026-12-04 PR79 round 1 — bounded helper corrections
+
+The [unit receipt](unit-coverage.md#2026-12-04-pr79-round-1--bounded-progress-corrections)
+records both accepted Kilo suggestions: an explicit count-free unknown/not-selected
+fallback before filesystem/user-code work, with selected-scope matching strict,
+and ceilings coupled to maintained tree/fixed-suite inventories. Regression
+witnesses go from 1 pass/5 failures to 6/6; one official infrastructure run passes
+46/46 with all previous 40 cases retained. Eight baselines, six graph inputs,
+selection/timers/output budgets and sealed prior evidence remain exact. The prior
+26-step CI at `35682203` and local 1,395/204 at `986d2178` remain source-qualified;
+no local full replay or new tool adoption occurs. Final corrective-head CI owns
+coverage/seventeen payloads/integration before root requests review; PR79/full
+T38 acceptance and wider existing debts remain open.
+
 ## 2026-12-04 scope watchdog follow-up
 
 Root releases a separate T38.5 diagnostic/T38.6 capacity correction after PR78's
