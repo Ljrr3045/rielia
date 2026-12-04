@@ -1,0 +1,36 @@
+CHANGELOG.md
+  s_617627ec73eb36::t_3cdc65a31fe93e 17-20
+docs/development/t38-workspace-forms.md
+  s_617627ec73eb36::t_8188a3aa67c3e6 9-13
+  s_617627ec73eb36::t_9d82c59fb9b650 144-177
+  s_617627ec73eb36::t_38c4068f0a2305 178-180
+  s_25af2564bb8f62::t_50ef8b3757ce03 181-184
+docs/development/progress.md
+  s_617627ec73eb36::t_0a81cdc1b8578e 3-16
+  s_617627ec73eb36::t_cc8c16d89b81d8 17-19
+  s_25af2564bb8f62::t_446839eea933ec 20-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c1c9fbfd95aa2113bfc80f9c4d6520878423ebe8",
+  "prompts": {},
+  "sessions": {
+    "s_25af2564bb8f62": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a242a1-fb35-7180-ae90-2687721a0e10",
+        "model": "unknown"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    },
+    "s_617627ec73eb36": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a242a5-5f59-7c02-81b0-46492e3efffe",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
