@@ -1,0 +1,29 @@
+docs/development/t38-tooling-plan.md
+  s_95af8248d61396::t_4e413ce7acf666 26-33
+CHANGELOG.md
+  s_95af8248d61396::t_4e413ce7acf666 22-26
+docs/development/unit-coverage.md
+  s_95af8248d61396::t_4e413ce7acf666 72-81
+docs/development/progress.md
+  s_95af8248d61396::t_4e413ce7acf666 35-42
+scripts/unit/infrastructure.test.mjs
+  s_95af8248d61396::t_7ca409d92c03fb 632-653,660-663
+scripts/unit/diagnostics.mjs
+  s_95af8248d61396::t_811d91428684e9 128,131-145,147-148,170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "89cf1643f85892fa61d90bb9ad27b098f6e43815",
+  "prompts": {},
+  "sessions": {
+    "s_95af8248d61396": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22552-527a-76f0-9714-ab94a294fb7d",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
