@@ -2,6 +2,10 @@
 
 ## 2026-12-04 T38 scope watchdog follow-up
 
+Published as [Draft PR79](https://github.com/Ljrr3045/rielia/pull/79), with
+implementation head `986d2178c7e32d945def5d8ca69f66cc6a4b1b90`. Final-head
+CI, native Kilo review and coordinator integration acceptance remain pending.
+
 The [current unit receipt](unit-coverage.md#2026-12-04-t38-scope-watchdog-correction)
 records root's correction to the former aggregate watchdog: 120 seconds per
 validated ordered selected scope, at most four / 480 seconds absolute. Startup
