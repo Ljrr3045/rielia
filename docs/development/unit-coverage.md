@@ -1,5 +1,105 @@
 # T36 first unit and coverage delivery
 
+## 2026-12-04 T38 scope watchdog correction
+
+This follow-up implements root's bounded T38.5 diagnostic/T38.6 capacity decision.
+PR78 was reviewed at `93a88329`, merged as `bf706f77` with the same tree, and its
+reviewed-head CI47373547381 passed all 26 steps with Kilo reporting no issues.
+Exact-merge CI47378715929 attempts 1 and 2 both failed the former aggregate
+120-second watchdog in `web:tests`, after approximately 26 seconds of earlier
+work. Those failures remain historical evidence; `bf706f77` is not recorded as
+having passed exact-merge CI. There is no third retry of that SHA.
+
+The maintained parent now assigns **120,000 ms per ordered selected scope** and
+an **absolute limit of 120,000 ms × selected scope count**, at most four scopes /
+**480,000 ms**. Startup, provider validation and all builds are charged to the
+first scope. Only the expected next scope's prepare boundary, after valid paired
+command history and successful instrument/test stages, advances the scope clock
+once. Current/repeated, skipped, backward, malformed and forged-budget messages
+cannot renew it. Child elapsed values are diagnostic only; all budget decisions
+use the parent's monotonic clock. The artifacts phase and pipeline finalization
+remain charged to the final scope and the same absolute limit. The earlier
+binding deadline wins even if callback delivery is late; equal limits report the
+absolute bound. Import-only shorter clocks support tests, with no CLI/environment
+budget override.
+
+Subprocess deadlines remain **110,000 ms**, combined raw/display output bounds
+remain **204,800 bytes**, and concurrency 1, the 5-second default and maintained
+per-test overrides, detached POSIX ownership, descendant cleanup and first-failure
+precedence remain. Strict parent failure metadata distinguishes the actual outer
+`scope-timeout`/`absolute-timeout`, a child's `timeout`, and other first failures.
+Its `deadlineMs` is the actual absolute limit, with separate scope/absolute limits,
+elapsed values, selected count and active scope/index. An outer exit cannot hide
+an earlier recorded child failure. Legacy basic failure records remain readable;
+the seventeen normal success payloads retain their existing schemas and caps.
+
+Progress is one parent-created 0600 file per selected scope in owned 0700 scratch,
+with a **512-byte** snapshot limit and a 513-byte bounded read before JSON parsing.
+The parent retains the original descriptor and rejects path/inode replacement,
+symlinks, hardlinks, nonregular files, ownership/mode changes and malformed or
+extra fields. The reporter records only a one-based selected-file index/count,
+running/completed state, completed file/test counts, its observed monotonic elapsed
+time and the last file-summary duration. The pipeline checks the maintained index
+inventory against the actual selected files, including the generated API metadata
+witness. No filenames, titles, assertions, arbitrary event objects or raw logs
+enter the uploaded failure snapshot. Dequeue marks observed execution; enqueue
+alone does not. A partial snapshot is the last observed event, not proof of the
+currently blocked assertion or a continuously sampled elapsed time. Missing,
+invalid and unsafe snapshots are explicitly unavailable. Progress never changes
+either deadline. Raw diagnostics and private paths remain outside upload, with
+the existing Unicode/redaction/getter/proxy limits retained.
+
+Local validation uses Node 24.22.1 / pnpm 12.15.0 and three explicit strict frozen
+installs, without lock changes, release-age bypass or shared worktree installs.
+The prior aggregate 300 ms fixture fails after two individually sub-300 ms scope
+segments; deterministic policy tests and the final ordered two-scope fixture show
+the next scope retaining its own allowance. Twelve new cases cover ordered versus
+repeated/skipped/forged transitions, startup/single-scope/finalization, absolute
+limits, scope/absolute/child hangs, real descendants, first-failure precedence,
+bounded untrusted progress and packaged scalar metadata. The official complete
+infrastructure run passes **40/40**, retaining all **28 existing cases** and their
+meaningful assertions. An affected earlier selection failed 20/21 because its
+fixture advertised a generic 120-second child deadline; matching the actual
+110-second pipeline contract fixes that fixture, with its focused case 1/1 and
+the subsequent official suite passed. No application suite is removed or changed.
+
+The one `pnpm check` genuinely exits 1: formatting passes and quality passes
+23/24, with the unchanged staged-index case missing its Git trace file. A bounded
+probe reproduces the selected Git AI wrapper omitting that trace while native
+Git creates it. Root approves a command-local native-Git PATH correction: the
+failed case alone passes 1/1, then all fourteen unexecuted standard-check stages
+pass serially in their original order, including builds, real HTTP tests, MCP
+and smoke. The original aggregate command is **not** relabeled passed; passing
+format/quality cases are not repeated and no global/repository setting changes.
+
+The single normal `pnpm unit:coverage -- --built` passes **1,395 tests / 204 inputs**
+in **69.740 s** on Darwin arm64: API 384, web 913, contracts 79, prototype 19,
+without skips. Captured reports retain all **832 nonregression contexts / 16
+floors**, all maps/inventories/cardinalities/zero masks/summaries and selected
+test/helper manifests against the authoritative PR78 round-3 payloads. Fifteen
+reports match bytes; web JSON/LCOV contain **44 positive-only hit differences
+across five files**, enumerated with cause **UNVERIFIED**, and normalized LCOV
+matches. Digest is `a7423d85c69b2de63effa8ddef62b69264f170d70737f7e7e0af9332bd21e1bc`.
+One local packaging run produces **17 files / 3,402,907 bytes**, largest
+1,888,921 bytes, with every payload bound to the new normal bytes and the existing
+2 MiB/file / 10 MiB total limits enforced; no upload occurs.
+
+The ignored `apps/web/coverage/t38-scope-watchdog/` packet retains contemporaneous
+source/dependency/baseline/build bindings, actual argv/exits, genuine failed
+attempts, current normal/packaged reports, four safe failure witnesses, all hit
+differences, a manifest and handoff. Final formatting/lint/link/whitespace and real
+staged-source/commit-message hook evidence are bound there to the delivered head.
+No local PostgreSQL/Docker or extra audit runs occur; unchanged-graph security
+receipts at `9605d899` retain their qualifications and changed-head CI owns runtime
+integration checks. Earlier archives and immutable handoff remain untouched.
+
+This deliberately increases bounded aggregate capacity; it does **not** prove a
+Linux CPU/load/leak cause or that a web child will finish within 110 seconds.
+Application behavior/source/test selection, providers/graphs, four current and
+four historical baselines, numerical floors and CI configuration are unchanged.
+Changed-head reviewed/exact-merge CI and coordinator review/acceptance remain
+required; original PR78 integration acceptance and full T38 remain open.
+
 ## 2026-11-29 PR78 round 1 — corrective local gates
 
 [Draft PR78](https://github.com/Ljrr3045/rielia/pull/78) addresses all three assigned

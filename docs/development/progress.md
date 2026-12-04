@@ -1,5 +1,38 @@
 # Delivery progress and decisions
 
+## 2026-12-04 T38 scope watchdog follow-up
+
+The [current unit receipt](unit-coverage.md#2026-12-04-t38-scope-watchdog-correction)
+records root's correction to the former aggregate watchdog: 120 seconds per
+validated ordered selected scope, at most four / 480 seconds absolute. Startup
+and builds consume the first scope; artifacts/finalization consume the final
+scope. The parent controls monotonic budgets and validated phase transitions;
+progress never renews them. Strict failure records retain actual scope/absolute
+limits and genuine first failures, plus a bounded scalar file-progress snapshot
+that remains useful after child termination without uploading private logs.
+
+PR78 is merged (`bf706f77`, identical tree to reviewed `93a88329`); reviewed CI
+passed, while exact-merge CI47378715929 attempts 1 and 2 genuinely failed the old
+aggregate guard. No old-SHA retry or false exact-merge pass is recorded. The new
+allowance is an explicit capacity increase, not a demonstrated Linux root-cause
+fix. Runtime/child/output/test/numerical guards, graphs and all eight baselines
+remain protected. Follow-up publication, reviewed/exact-merge CI, Kilo and
+acceptance belong to root; original PR78 integration acceptance and full T38
+remain open, with all wider product/native/provider/user-omitted debts retained.
+
+Local delivery passes official infrastructure **40/40**, retaining the original
+28 cases, and one normal built **1,395/204** with all **832 contexts / 16 floors**
+and eight baselines unchanged. Fifteen prior reports match bytes; web JSON/LCOV
+have 44 positive-only hit differences across five files with exact maps/masks/
+summaries/manifests/normalized LCOV, cause UNVERIFIED. One local 17-file /
+3,402,907-byte package equals normal reports without upload. The single aggregate
+`pnpm check` remains a real Git-wrapper trace failure (quality 23/24); the approved
+native-Git command environment passes only the failed case, then all fourteen
+unexecuted standard stages pass in order. No passing prefix or aggregate check is
+repeated. The unit receipt and ignored `apps/web/coverage/t38-scope-watchdog/`
+packet retain actual commands, failures, bindings, safe budget/progress proofs and
+handoff. No PG/Docker or extra audit replay occurs; changed-head CI remains due.
+
 ## 2026-11-29 PR78 round 1 — corrective local batch complete
 
 [Draft PR78](https://github.com/Ljrr3045/rielia/pull/78) addresses W1 raw/decoded byte

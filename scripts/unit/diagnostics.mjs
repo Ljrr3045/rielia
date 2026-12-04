@@ -5,12 +5,16 @@ import { constants } from 'node:os';
 import { Buffer } from 'node:buffer';
 import { types } from 'node:util';
 import { utf8Prefix, utf16Window } from './process.mjs';
+import { scopes } from './config.mjs';
+import { validateProgress } from './progress.mjs';
 
 const reasons = [
   'complete',
   'exit',
   'signal',
   'timeout',
+  'scope-timeout',
+  'absolute-timeout',
   'cap',
   'display-cap',
   'spawn',
@@ -44,14 +48,15 @@ export function processMetadata(result) {
   );
 }
 
-function validProcess(item) {
+function validProcess(item, outer = false) {
   return (
     (item.exit === null || (integer(item.exit) && item.exit <= 255)) &&
     (item.signal === null || Object.hasOwn(constants.signals, item.signal)) &&
     reasons.includes(item.reason) &&
+    (outer || !['scope-timeout', 'absolute-timeout'].includes(item.reason)) &&
     numbers.every((key) => integer(item[key])) &&
     item.maxBytes <= 204800 &&
-    item.deadlineMs <= 120000 &&
+    item.deadlineMs <= (outer ? 480000 : 120000) &&
     item.retainedBytes <= item.maxBytes &&
     Number.isSafeInteger(item.stdoutBytes + item.stderrBytes) &&
     item.capturedRawBytes <= item.stdoutBytes + item.stderrBytes &&
@@ -78,7 +83,7 @@ export function validateStage(item) {
       phaseValid(item.phase) &&
       integer(item.ordinal) &&
       integer(item.totalElapsedMs) &&
-      (item.event !== 'end' || validProcess(item)),
+      (item.event !== 'end' || (validProcess(item) && item.deadlineMs <= 110000)),
     'Invalid unit stage schema',
   );
   return item;
@@ -94,8 +99,9 @@ export function validateFailure(failure) {
     'stageElapsedMs',
     'historyTruncated',
   ];
+  const scoped = exact(failure, [...current, 'watchdog', 'progress', 'firstFailure']);
   assert.ok(
-    (exact(failure, base) || exact(failure, current)) &&
+    (exact(failure, base) || exact(failure, current) || scoped) &&
       failure.status === 'failed' &&
       phaseValid(failure.phase) &&
       Array.isArray(failure.diagnostics) &&
@@ -108,19 +114,85 @@ export function validateFailure(failure) {
         ((exact(item, ['phase', 'exit']) && integer(item.exit) && item.exit <= 255) ||
           (exact(item, ['phase', 'ordinal', ...processKeys]) &&
             integer(item.ordinal) &&
-            validProcess(item))),
+            validProcess(item) &&
+            item.deadlineMs <= 110000)),
       'Invalid artifact diagnostic schema',
     );
   }
   if (Object.hasOwn(failure, 'reason'))
     assert.ok(
-      validProcess(failure) &&
+      validProcess(failure, scoped) &&
         integer(failure.ordinal) &&
         integer(failure.totalElapsedMs) &&
         integer(failure.stageElapsedMs) &&
         typeof failure.historyTruncated === 'boolean',
       'Invalid artifact failure metadata',
     );
+  if (scoped) {
+    const budget = failure.watchdog;
+    assert.ok(
+      exact(budget, [
+        'activeScope',
+        'activeScopeIndex',
+        'selectedScopeCount',
+        'scopeLimitMs',
+        'scopeElapsedMs',
+        'absoluteLimitMs',
+        'absoluteElapsedMs',
+      ]) &&
+        scopes.includes(budget.activeScope) &&
+        integer(budget.selectedScopeCount) &&
+        budget.selectedScopeCount > 0 &&
+        budget.selectedScopeCount <= 4 &&
+        integer(budget.activeScopeIndex) &&
+        budget.activeScopeIndex > 0 &&
+        budget.activeScopeIndex <= budget.selectedScopeCount &&
+        integer(budget.scopeLimitMs) &&
+        budget.scopeLimitMs > 0 &&
+        budget.scopeLimitMs <= 120000 &&
+        integer(budget.scopeElapsedMs) &&
+        integer(budget.absoluteLimitMs) &&
+        budget.absoluteLimitMs > 0 &&
+        budget.absoluteLimitMs <= budget.scopeLimitMs * budget.selectedScopeCount &&
+        integer(budget.absoluteElapsedMs) &&
+        budget.scopeElapsedMs <= budget.absoluteElapsedMs &&
+        failure.deadlineMs === budget.absoluteLimitMs &&
+        (!failure.phase.includes(':') || failure.phase.startsWith(`${budget.activeScope}:`)) &&
+        (failure.reason !== 'scope-timeout' || budget.scopeElapsedMs >= budget.scopeLimitMs) &&
+        (failure.reason !== 'absolute-timeout' ||
+          budget.absoluteElapsedMs >= budget.absoluteLimitMs),
+      'Invalid artifact watchdog metadata',
+    );
+    validateProgress(failure.progress);
+    assert.equal(failure.progress.scope, budget.activeScope, 'Invalid artifact progress scope');
+    const first = failure.firstFailure;
+    assert.ok(
+      exact(first, ['origin', 'phase', 'ordinal', 'reason']) &&
+        phaseValid(first.phase) &&
+        integer(first.ordinal) &&
+        reasons.includes(first.reason) &&
+        first.reason !== 'complete',
+      'Invalid artifact first failure',
+    );
+    if (first.origin === 'child')
+      assert.ok(
+        failure.diagnostics.some(
+          (item) =>
+            item.phase === first.phase &&
+            item.ordinal === first.ordinal &&
+            item.reason === first.reason,
+        ),
+        'Missing first child failure',
+      );
+    else
+      assert.ok(
+        ['scope', 'absolute', 'pipeline'].includes(first.origin) &&
+          first.reason === failure.reason &&
+          (first.origin !== 'scope' || first.reason === 'scope-timeout') &&
+          (first.origin !== 'absolute' || first.reason === 'absolute-timeout'),
+        'Invalid artifact first failure origin',
+      );
+  }
   return failure;
 }
 

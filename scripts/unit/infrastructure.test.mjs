@@ -22,6 +22,7 @@ import {
   validateStage,
 } from './diagnostics.mjs';
 import { runUnits } from './run.mjs';
+import { fixtureTests } from './watchdog-fixtures.mjs';
 
 const root = fs.realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
 const tools = createRequire(path.join(root, 'scripts/unit/tools/package.json'));
@@ -456,6 +457,7 @@ test(
       'config.mjs',
       'diagnostics.mjs',
       'process.mjs',
+      'progress.mjs',
     ])
       write(
         directory,
@@ -1101,12 +1103,12 @@ test(
       'scripts/unit/pipeline.mjs',
       `import fs from 'node:fs';import {privateLog} from ${JSON.stringify(helper)};import {runProcess} from ${JSON.stringify(processModule)};
     const work=fs.mkdtempSync('coverage/.unit-');fs.chmodSync(work,0o700);process.send({kind:'unit-scratch',name:work.split('/').at(-1)});
-    process.send({kind:'unit-stage',event:'start',phase:'web:tests',ordinal:1,totalElapsedMs:0});
+    ${fixtureTests('web')}
     const log=privateLog(work,'1.log');await runProcess(process.execPath,['-e',"process.stdout.write('live-private-prefix');setInterval(()=>{},1000);"],{deadline:110000,onOutput:log.append});`,
     );
-    const result = await runUnits(directory, [], { deadline: 300 });
+    const result = await runUnits(directory, ['web'], { deadline: 300 });
     assert.equal(result.code, 1);
-    assert.equal(result.failure.reason, 'timeout');
+    assert.equal(result.failure.reason, 'absolute-timeout');
     assert.equal(result.failure.phase, 'web:tests');
     assert.ok(result.failure.stageElapsedMs > 0);
     const work = fs
@@ -1131,13 +1133,17 @@ test(
       directory,
       'scripts/unit/pipeline.mjs',
       `import {runProcess} from ${JSON.stringify(processModule)};import {processMetadata} from ${JSON.stringify(helper)};
-      const result=await runProcess(process.execPath,['-e','process.stdout.write(Buffer.from([255]));']);
-      process.send({kind:'unit-stage',event:'end',phase:'web:tests',ordinal:1,totalElapsedMs:1,...processMetadata(result)});
+      ${fixtureTests('web')}
+      const result=await runProcess(process.execPath,['-e','process.stdout.write(Buffer.from([255]));'],{deadline:110000});
+      end(processMetadata(result));
       process.stdout.write(Buffer.from([255]));process.exitCode=7;`,
     );
-    const invalid = await runUnits(directory, [], { deadline: 1000 });
+    const invalid = await runUnits(directory, ['web'], { deadline: 1000 });
     assert.equal(invalid.failure.reason, 'exit');
-    assert.equal(invalid.failure.diagnostics[0].decodedBytes, 3);
+    assert.equal(
+      invalid.failure.diagnostics.find((item) => item.phase === 'web:tests').decodedBytes,
+      3,
+    );
     assert.equal(invalid.failure.stdoutBytes, 1);
     assert.equal(invalid.failure.retainedBytes, 3);
     assert.equal(invalid.failure.truncated, false);

@@ -4,6 +4,22 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Add a parent-owned T38 scope watchdog: 120 seconds per validated ordered selected
+  scope, at most four / 480 seconds absolute, with startup/build charged to the
+  first and artifacts/finalization to the last. Preserve 110-second child limits,
+  output/test/process-tree/numerical guards and all eight baselines. Retain safe
+  bounded file-index/count progress in strict failure metadata after termination,
+  without private logs or assertion/title payloads. The [current receipt](docs/development/unit-coverage.md#2026-12-04-t38-scope-watchdog-correction)
+  distinguishes this bounded capacity increase from a proven Linux root-cause fix;
+  PR78 exact-merge failures, follow-up review/CI/acceptance and full T38 remain open.
+  Official infrastructure passes 40/40, normal built coverage 1,395/204 and all
+  832 comparisons/16 floors; seventeen packaged payloads equal current normal
+  bytes. Fifteen prior reports are byte-exact; 44 positive-only web hit differences
+  across five files remain UNVERIFIED with maps/masks/summaries/manifests exact.
+  Preserve the aggregate check's genuine Git-trace failure, approved failed-case
+  native-Git correction and successful serial continuation of unexecuted stages;
+  no second aggregate check, baseline adoption, PG/Docker or audit replay occurs.
+
 - Correct all three PR78 round-1 diagnostics findings: truthful raw/decoded/display
   accounting, bounded Unicode/redaction construction and fixed-field diagnostic
   inspection with explicit opaque extras. Preserve all caps/deadlines/concurrency,

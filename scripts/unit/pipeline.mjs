@@ -33,6 +33,7 @@ import {
 } from './report.mjs';
 import { runProcess } from './process.mjs';
 import { boundedText, privateLog, processMetadata, validateFailure } from './diagnostics.mjs';
+import { progressFiles } from './progress.mjs';
 
 const root = fs.realpathSync(fileURLToPath(new URL('../../', import.meta.url)));
 const args = process.argv.slice(2);
@@ -354,6 +355,11 @@ try {
       );
       tests.push('apps/api/test/unit/compiler-metadata.test.mjs');
     }
+    assert.deepEqual(
+      tests,
+      progressFiles(scope, before),
+      'Unit progress inventory differs from selected files',
+    );
     // All include/exclude patterns are fixed maintained configuration, never CLI/event input.
     // Each nyc traversal sees only this finite private mirror; dependency symlinks are ignored.
     const include =
@@ -410,6 +416,16 @@ try {
         assert.match(code, /function cov_/, `Input not instrumented: ${file}`);
     }
     setPhase(`${scope}:tests`);
+    const testEnv = {
+      ...unitEnv,
+      ...(process.env.RIELIA_UNIT_PROGRESS_DIRECTORY
+        ? {
+            RIELIA_UNIT_PROGRESS_DIRECTORY: process.env.RIELIA_UNIT_PROGRESS_DIRECTORY,
+            RIELIA_UNIT_PROGRESS_SCOPE: scope,
+            RIELIA_UNIT_PROGRESS_BEFORE: before ? '1' : '0',
+          }
+        : {}),
+    };
     const outputText = await run(
       process.execPath,
       [
@@ -433,7 +449,7 @@ try {
         ...tests.map((f) => path.join(mirror, f)),
       ],
       mirror,
-      unitEnv,
+      testEnv,
     );
     process.stdout.write(
       `${scope}: ${outputText

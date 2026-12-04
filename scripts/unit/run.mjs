@@ -5,6 +5,8 @@ import { performance } from 'node:perf_hooks';
 import { runProcess } from './process.mjs';
 import { scopes, assertRunMode } from './config.mjs';
 import { freshOutput, json, write } from './files.mjs';
+import { scopeWatchdog } from './watchdog.mjs';
+import { parentProgress } from './progress.mjs';
 import {
   boundedText,
   privateLog,
@@ -15,7 +17,7 @@ import {
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 // The short deadline is an import-only fixture seam, never a CLI/environment option.
-export async function runUnits(root, args, { deadline = 120000 } = {}) {
+export async function runUnits(root, args, { deadline = 120000, absoluteDeadline } = {}) {
   assertRunMode(args);
   if (
     args.some(
@@ -25,11 +27,23 @@ export async function runUnits(root, args, { deadline = 120000 } = {}) {
     throw new Error(
       'Use a fixed scope and optional --measure, --pre-unit or explicit --write-baseline',
     );
+  const selected = scopes.filter((scope) => args.includes(scope));
+  const watchdog = scopeWatchdog(selected.length ? selected : scopes, {
+    scopeMs: deadline,
+    absoluteMs: absoluteDeadline,
+  });
+  const started = performance.now();
   const output = freshOutput(root, args.includes('--pre-unit') ? 'unit-before' : 'unit');
   const scratch = fs.mkdtempSync(resolve(root, 'coverage/.unit-run-'));
   fs.chmodSync(scratch, 0o700);
   const log = privateLog(scratch, 'pipeline.log');
-  const started = performance.now();
+  const progressDirectory = resolve(scratch, 'progress');
+  fs.mkdirSync(progressDirectory, { mode: 0o700 });
+  const progress = parentProgress(
+    progressDirectory,
+    selected.length ? selected : scopes,
+    args.includes('--pre-unit'),
+  );
   const diagnostics = [];
   let historyTruncated = false;
   let latest;
@@ -51,11 +65,7 @@ export async function runUnits(root, args, { deadline = 120000 } = {}) {
       return;
     }
     validateStage(message);
-    if (
-      latest &&
-      (message.ordinal < latest.ordinal || message.totalElapsedMs < latest.totalElapsedMs)
-    )
-      throw new Error('Nonmonotonic unit stage');
+    if (!watchdog.receive(message)) return;
     latest = message;
     if (message.event !== 'end') stageStarted = performance.now();
     if (message.event === 'end') {
@@ -78,13 +88,16 @@ export async function runUnits(root, args, { deadline = 120000 } = {}) {
       {
         cwd: root,
         group: true,
-        deadline,
+        deadline: watchdog.absoluteMs,
+        watchdog,
+        env: { ...process.env, RIELIA_UNIT_PROGRESS_DIRECTORY: progressDirectory },
         maxBytes: 204800,
         onOutput: log.append,
         onMessage: receive,
       },
     );
-    if (result.code !== 0) {
+    if (result.code === 0 && !watchdog.complete) result.reason = 'protocol';
+    if (result.code !== 0 || result.reason !== 'complete') {
       const error = new Error(`Unit pipeline failed (${result.signal ?? result.code})`);
       error.result = result;
       throw error;
@@ -103,6 +116,26 @@ export async function runUnits(root, args, { deadline = 120000 } = {}) {
       totalElapsedMs: Math.ceil(performance.now() - started),
       stageElapsedMs: Math.ceil(performance.now() - stageStarted),
       historyTruncated,
+      watchdog: watchdog.snapshot(),
+      progress: progress.read(watchdog.snapshot().activeScope),
+      firstFailure: watchdog.firstFailure
+        ? {
+            origin: 'child',
+            phase: watchdog.firstFailure.phase,
+            ordinal: watchdog.firstFailure.ordinal,
+            reason: watchdog.firstFailure.reason,
+          }
+        : {
+            origin:
+              result.reason === 'scope-timeout'
+                ? 'scope'
+                : result.reason === 'absolute-timeout'
+                  ? 'absolute'
+                  : 'pipeline',
+            phase: latest?.phase ?? 'startup',
+            ordinal: latest?.ordinal ?? 0,
+            reason: result.reason,
+          },
     });
     // Parent-owned metadata survives SIGKILL of the pipeline. Completed command
     // records preserve an inner cap/deadline even when the pipeline exits with 1.
@@ -117,6 +150,7 @@ export async function runUnits(root, args, { deadline = 120000 } = {}) {
     );
     return { code: 1, result, failure, scratch };
   } finally {
+    progress.close();
     log.close();
     if (result?.code === 0 && result.reason === 'complete')
       fs.rmSync(scratch, { recursive: true, force: true });

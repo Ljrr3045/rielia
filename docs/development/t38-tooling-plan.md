@@ -1,5 +1,39 @@
 # T38 tool decisions and compatibility pilot
 
+## 2026-12-04 scope watchdog follow-up
+
+Root releases a separate T38.5 diagnostic/T38.6 capacity correction after PR78's
+reviewed-head CI passed and both exact-merge attempts hit the old aggregate
+120-second guard in web tests. [The current unit policy](unit-coverage.md#2026-12-04-t38-scope-watchdog-correction)
+assigns 120 seconds to each ordered selected scope, at most four / 480 seconds
+absolute, charging startup/build to the first and artifacts/finalization to the
+last. Only validated next-scope history advances the parent monotonic clock;
+repeated/forged events and progress cannot extend budgets. Existing 110-second
+children, 204,800-byte raw/display bounds, test overrides, serial execution,
+process-tree cleanup, numerical guards and eight baseline files remain.
+
+One 512-byte scalar progress snapshot per selected scope survives child
+termination through parent-owned descriptors and is validated into failure
+metadata. It contains selected-file indexes/counts and observed completion/timing
+only; unavailable/partial observations remain explicit and no raw log, assertion,
+title or private path is uploaded. This is a larger bounded total allowance,
+not a proven Linux root-cause fix or a guarantee of web completion within 110
+seconds. PR78's exact-merge failures remain historical; its integration acceptance,
+changed-head reviewed/exact-merge CI/review and full T38 remain open.
+
+Local official infrastructure passes **40/40** (all 28 existing plus 12 focused
+cases); one normal built run passes **1,395/204**, all **832 contexts / 16 floors**,
+with every baseline unchanged. Fifteen prior reports match bytes; the two web
+reports retain exact maps/masks/summaries/manifests/normalized LCOV with 44
+positive-only hit differences across five files, cause UNVERIFIED. One local
+17-file / 3,402,907-byte packaging matches the normal payloads without upload.
+The one aggregate standard check fails an unchanged Git-trace quality witness;
+root-approved command-local native Git makes only that failed case pass, and all
+fourteen unexecuted standard stages then pass serially, without a second aggregate
+check or repeated passing prefix. The unit receipt preserves that qualification,
+the earlier corrected fixture failure, strict installs, packet bindings and
+pending coordinator gates. No PG/Docker/audit replay or baseline adoption occurs.
+
 ## 2026-11-29 PR78 round 1 — correction candidate
 
 The [unit receipt](unit-coverage.md#2026-11-29-pr78-round-1--corrective-local-gates)
