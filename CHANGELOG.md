@@ -4,6 +4,57 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Correct all three PR78 round-1 diagnostics findings: truthful raw/decoded/display
+  accounting, bounded Unicode/redaction construction and fixed-field diagnostic
+  inspection with explicit opaque extras. Preserve all caps/deadlines/concurrency,
+  original tests, selected inputs and eight baselines. Infrastructure passes 28/28;
+  the authorized normal loopback rerun passes 1,395/204 and 832 comparisons/16 floors.
+  Preserve the first EPERM partial failure and the qualified 34 positive-hit
+  differences in two web reports; do not claim all seventeen prior bytes match.
+  Local 17-file packaging equals the new reports without upload. The
+  [receipt](docs/development/unit-coverage.md#2026-11-29-pr78-round-1--corrective-local-gates)
+  retains units, evidence limits and pending new-head review/CI/acceptance.
+  A subsequent S1 refinement fixes supported inner token/password assignments
+  hidden by nonsensitive outer values; the existing diagnostic case goes red 0/1
+  to green 1/1 with prior guards retained and affected formatter/lint/whitespace
+  passed. The full receipts above remain predecessor evidence at `550e8cc6`;
+  no full suite, normal measurement or packaging was repeated for this refinement.
+  The 2026-12-04 round-2 fix restores complete supported ASCII keys and multiline
+  separator whitespace within the same bounded scanner; both warnings reproduce
+  in the existing case red 0/1 then pass 1/1, with affected formatter/lint/whitespace
+  passed. Eight baselines/reports stay exact; no full suite/coverage/packaging reran,
+  and final-head CI/review/root acceptance remain pending with full T38 open.
+  A separate 2026-12-04 security batch pins compatible cross-spawn 7.1.0 (root/unit),
+  ws 8.23.0 (root) and additionally approved minimatch 11.0.7 (unit) with narrow
+  overrides and registry age/engine/integrity proof; frozen installs, one standard
+  check and infrastructure 28/28 pass. High audits pass while retaining root
+  1 low/8 moderate and unit 6 moderate findings (OpenAPI zero); sources/baselines/
+  reports stay exact, no canonical coverage/packaging/PG/Docker replay occurred,
+  and changed-head CI/review/acceptance and full T38 remain open.
+  The 2026-12-04 tools-lock candidate changes only four current baseline manifest
+  strings after one built 1,395/204 measure and captured-report 832-context/16-floor
+  proof; all numerical/floor bytes and historical baselines stay exact. The comparison
+  records 44 positive-only web counter variations with cause UNVERIFIED and four
+  toolsLock-only manifests, with 17 byte-bound packaged payloads; root adoption and
+  final normal gated CI remain pending, without repeated broader checks or T38 acceptance.
+
+
+- Add bounded T38.5 runner diagnostics/T38.6 capacity: compact validated summaries,
+  visible failing details, private UTF-8-safe failure prefixes, stage/timing metadata
+  surviving outer termination and strict scalar failure artifacts. Preserve all
+  byte/time/concurrency/numerical limits and eight baselines. Normal 1,395/204 and
+  832 comparisons/16 floors pass with seventeen byte-exact PR77 reports; web logs
+  fall from 204,492 to 1,164 bytes. Infrastructure 28/28 and local 17-file packaging pass,
+  without upload. The [unit receipt](docs/development/unit-coverage.md#2026-11-28-t38-runner-diagnostics--local-gates-complete)
+  preserves sandbox/focused failures and standard-check resumption. Historical
+  timeout causes remain unverified; new-head review/CI/acceptance and full T38
+  remain open. A 2026-11-29 correction bounds the complete diagnostic graph before
+  serialization, including key/escaping costs. The existing failure case reproduces
+  the excessive intermediate and passes 1/1 after correction; formatter/lint pass.
+  Earlier full receipts predate the formatter refinements; no new full pass,
+  numerical adoption or baseline change is claimed.
+  Delivery: [Draft PR78](https://github.com/Ljrr3045/rielia/pull/78); final CI/review remain pending.
+
 - Correct ES/EN terminal access-denial feedback and remove its unavailable discard
   action after draft erasure. Preserve retained-draft actions, confirmed-save
   dismissal, copy and controller semantics. Root classifies the reported stale
@@ -11,8 +62,9 @@ This records repository changes. No application version has been released.
   The [PR77 receipt](docs/development/t38-project-forms.md#2026-11-28-terminal-access-denial-wording)
   records root's exact baseline adoption, 1,395 passing normal tests / 204 inputs,
   all 832 comparisons / 16 floors, infrastructure 20/20 and 17 byte-exact local
-  payloads without upload. Delivery: [Draft PR77](https://github.com/Ljrr3045/rielia/pull/77);
-  new-head CI/review/acceptance and wider T38 debts remain open.
+  payloads without upload. [PR77 is accepted](https://github.com/Ljrr3045/rielia/pull/77),
+  reviewed `4f862ff`, merged `dca1d31`; reviewed-head/exact-merge CI and native Kilo
+  passed. Wider T38 debts remain open.
 
 - Give project create/edit forms one React Hook Form owner in [Draft PR76](https://github.com/Ljrr3045/rielia/pull/76).
   Preserve raw drafts and immutable recovery through masked dismissal/discard,

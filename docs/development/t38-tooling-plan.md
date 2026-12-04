@@ -1,5 +1,86 @@
 # T38 tool decisions and compatibility pilot
 
+## 2026-11-29 PR78 round 1 — correction candidate
+
+The [unit receipt](unit-coverage.md#2026-11-29-pr78-round-1--corrective-local-gates)
+records W1 raw/decoded accounting and strict scalar metadata, S1 construction
+windows/cut-prefix redaction, and S2 fixed-field/opaque dictionary diagnostics.
+All three are locally corrected, with 28/28 infrastructure and the authorized
+normal loopback rerun passing 1,395/204 and 832 comparisons/16 floors. The first
+normal EPERM failure remains genuine partial evidence. Eight baselines and all
+production/test/provider inputs stay exact. Fifteen prior reports are byte-exact;
+two web reports have 34 strictly positive hit differences with maps/zero masks/
+summaries/manifests/normalized LCOV exact and cause UNVERIFIED. Local 17-file
+packaging matches the new normal reports, without upload. No installs, limit
+increases, additional tools or standard-check repetitions occurred. Prior `67c63c5`
+CI/Kilo is historical; new-head CI/review/thread resolution/acceptance, full T38.5/6
+and all named wider debts remain open.
+
+A targeted S1 follow-up fixes nonsensitive outer key/value matching hiding inner
+supported token/password assignments. The bounded scanner preserves searchable
+values and ordinary text, with the existing diagnostic case red 0/1 then green
+1/1 and affected formatter/lint/whitespace passed. The full 28-case/1,395-test and
+packaging receipts remain qualified predecessor evidence at `550e8cc6`; no new
+full run, measurement, install or acceptance is claimed for this refinement.
+
+The 2026-12-04 combined round-2 fix scans complete supported ASCII key runs and
+separator whitespace inside the same bounded window, restoring digit-leading,
+long-key and multiline assignment redaction without hiding nested assignments.
+The existing diagnostic case reproduces both warnings red 0/1 then passes 1/1,
+with affected formatter/lint/whitespace passed; no full suite, coverage or packaging
+reran, all eight baselines/reports remain exact, prior full evidence stays qualified,
+and final-head CI/review/root acceptance and full T38 remain open.
+
+The 2026-12-04 security follow-up pins compatible cross-spawn 7.1.0 (root/unit),
+ws 8.23.0 (root) and root-released minimatch 11.0.7 (unit), with narrowly scoped
+overrides, verified age/engines/integrity and unchanged other resolutions/pins.
+Frozen installs, one standard check and infrastructure 28/28 pass; final audits
+at high pass with root 1 low/8 moderate, unit 6 moderate and OpenAPI zero findings.
+No numerical measurement/packaging/PG/Docker replay or runner change occurred;
+lower advisories, historical timeout cause, final-head CI/review/root acceptance
+and full T38 remain open, with prior full evidence qualified to its source.
+
+The 2026-12-04 tools-lock migration proposal follows the strict CI manifest rejection:
+one built measure passes 1,395/204 and captured-report gates prove 832 contexts/16
+floors, with only four current baseline toolsLock strings proposed for root adoption.
+The 17-report comparison preserves maps/masks/summaries/tests and all baseline numerical bytes;
+four manifests change only toolsLock and 44 positive-only web counter variations
+remain UNVERIFIED, while local 17-file packaging equals the measure without upload.
+Historical baselines, code/graphs/limits and prior receipts stay exact; no repeated
+standard/infrastructure/audit runs or numerical adoption occurred, and root review,
+publication/final normal gated CI and full T38 acceptance remain open.
+
+
+## 2026-11-28 bounded runner diagnostics — local delivery
+
+Delivery: [Draft PR78](https://github.com/Ljrr3045/rielia/pull/78);
+local implementation complete, with final-head CI/review/acceptance pending.
+
+The [unit receipt](unit-coverage.md#2026-11-28-t38-runner-diagnostics--local-gates-complete)
+records the released T38.5 diagnostic/T38.6 capacity batch: compact event-based
+summaries, retained failing details/private prefixes, parent-owned stage/timing
+failure evidence and strict scalar artifact metadata. All existing byte/time/
+concurrency/coverage guards, application source/tests, eight baselines, pins and
+package graphs remain unchanged. One normal built run passes 1,395/204 and all
+832 comparisons/16 floors; all seventeen report payloads equal accepted PR77.
+Web output is 1,164 bytes rather than 204,492; infrastructure passes 28/28 and
+17-file local packaging passes without upload. Initial sandbox DNS/loopback
+failures, focused-fixture correction and qualified standard-check resumption are
+preserved. This does not establish the cause or repair of historical CI timeouts.
+A 2026-11-29 corrective formatter budget now bounds the complete detail graph
+before serialization, including keys and escaping. The same named-failure case
+reproduces the earlier excessive intermediate, then passes 1/1 with global byte/
+traversal and useful-error controls; relevant formatter/lint pass. Case count,
+reporter/process/artifact contracts and all numerical inputs remain unchanged.
+The earlier full normal/infrastructure/artifact receipts predate this correction;
+no new full local pass or sealed reconstruction is claimed.
+
+[PR77 is accepted](https://github.com/Ljrr3045/rielia/pull/77), reviewed `4f862ff`,
+merged `dca1d31`, with reviewed-head/exact-merge CI passed. That decision supersedes
+its frozen pending source labels. This new batch awaits coordinator publication,
+current-head CI/native review and acceptance; full T38.5/6/T38, other selected tools,
+remaining forms and all named product/native/provider/user-omitted debts stay open.
+
 ## 2026-11-28 F04 corrective baseline adopted — local validation complete
 
 The [F04 receipt](t38-project-forms.md#corrective-adoption-and-complete-local-validation)

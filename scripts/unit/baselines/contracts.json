@@ -598,7 +598,7 @@
       "packages/contracts/test/workspace-schemas.test.mjs": "d1c7264e7971e91ecd91e9d00606e84eca53239caf0d0ce842c2e0d8595b4671",
       "scripts/unit/mirror-loader.mjs": "b3ef9e50e56ee2fa0079c794c044efbc6b953d75890b97889bc635e233d93115"
     },
-    "toolsLock": "8c4e6232dbeb14b7067dd5a6a8be95256893dc915a8972f759e46b06deee7634"
+    "toolsLock": "883fad8697e5a39b1351ac21c0ac1126090dafa3f693be10b8b1a6e08d7b3f3d"
   },
   "scope": "contracts",
   "total": {

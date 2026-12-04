@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Buffer } from 'node:buffer';
 import { scopes, artifactLimits } from './config.mjs';
 import { regular, tree, write, json, coverageDirectory } from './files.mjs';
+import { validateFailure } from './diagnostics.mjs';
 
 const reportFiles = ['summary.json', 'manifest.json', 'coverage-final.json', 'lcov.info'];
 export function packageArtifacts(root) {
@@ -65,33 +66,8 @@ export function packageArtifacts(root) {
     status[scope] = 'complete';
   }
   if (fs.existsSync(path.join(input, 'failure.json'))) {
-    const failure = JSON.parse(readInput('failure.json').toString('utf8'));
-    const phase = (value) =>
-      typeof value === 'string' &&
-      /^(?:build|artifacts|(?:api|web|contracts|prototype):(?:prepare|instrument|tests|report))$/.test(
-        value,
-      );
-    assert.ok(
-      failure.status === 'failed' &&
-        phase(failure.phase) &&
-        Array.isArray(failure.diagnostics) &&
-        failure.diagnostics.length <= 64,
-      'Invalid artifact failure schema',
-    );
-    for (const item of failure.diagnostics)
-      assert.ok(
-        item &&
-          Object.keys(item).sort().join(',') === 'exit,phase' &&
-          phase(item.phase) &&
-          Number.isSafeInteger(item.exit) &&
-          item.exit >= 0 &&
-          item.exit <= 255,
-        'Invalid artifact diagnostic schema',
-      );
-    append(
-      'failure.json',
-      json({ status: 'failed', phase: failure.phase, diagnostics: failure.diagnostics }),
-    );
+    const failure = validateFailure(JSON.parse(readInput('failure.json').toString('utf8')));
+    append('failure.json', json(failure));
   }
   append('status.json', json(status));
   return status;
