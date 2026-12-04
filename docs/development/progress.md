@@ -2,6 +2,10 @@
 
 ## 2026-12-04 workspace forms F01–F03 — local validation complete
 
+Published as [Draft PR80](https://github.com/Ljrr3045/rielia/pull/80), with
+implementation commit `c433269f941228120ac7de02e6694bbe6d771135`. Final-head CI,
+native Kilo review and coordinator acceptance remain pending.
+
 The [workspace form receipt](t38-workspace-forms.md) records root-only exact web
 adoption: 53,336 bytes/SHA `2a499904…`, seven other baselines/six graphs/original
 floors unchanged. The current normal built gate passes **1,425/206**, all 840

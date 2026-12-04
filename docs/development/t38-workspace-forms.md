@@ -2,6 +2,10 @@
 
 ## Scope and delivery state
 
+Published as [Draft PR80](https://github.com/Ljrr3045/rielia/pull/80), with
+implementation commit `c433269f941228120ac7de02e6694bbe6d771135`. Final-head CI,
+native Kilo review and coordinator acceptance remain pending.
+
 The coordinator released F01 create workspace, F02 invite member and F03 register
 autonomous agent from accepted PR79 merge `471e80751aa221f3fce33e209db315bed0dc1026`.
 This is bounded T38.4b/A38.4 implementation supporting existing T05/T07/T35,
