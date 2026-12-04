@@ -125,14 +125,27 @@ export function validateFailure(failure) {
 }
 
 function redactAssignments(text) {
-  const keys = /\b([a-z_][a-z0-9_-]{0,63})["']?[ \t]*[:=][ \t]*/gi;
+  const keyUnit = /[a-z0-9_-]/i;
   const parts = [];
   let copied = 0;
-  let match;
-  while ((match = keys.exec(text))) {
+  let cursor = 0;
+  while (cursor < text.length) {
+    if (!keyUnit.test(text[cursor])) {
+      cursor++;
+      continue;
+    }
+    // Consume complete ASCII key runs once inside the already bounded window.
+    const keyStart = cursor++;
+    while (cursor < text.length && keyUnit.test(text[cursor])) cursor++;
+    const keyEnd = cursor;
+    if (text[cursor] === '"' || text[cursor] === "'") cursor++;
+    while (cursor < text.length && /\s/.test(text[cursor])) cursor++;
+    if (text[cursor] !== ':' && text[cursor] !== '=') continue;
+    cursor++;
+    while (cursor < text.length && /\s/.test(text[cursor])) cursor++;
     // A nonsensitive key must not consume a value containing token=password etc.
-    if (!/token|secret|password/i.test(match[1])) continue;
-    const value = keys.lastIndex;
+    if (!/token|secret|password/i.test(text.slice(keyStart, keyEnd))) continue;
+    const value = cursor;
     const quote = text[value] === '"' || text[value] === "'" ? text[value] : undefined;
     const escapedQuote =
       text[value] === '\\' && (text[value + 1] === '"' || text[value + 1] === "'");
@@ -154,7 +167,7 @@ function redactAssignments(text) {
     }
     parts.push(text.slice(copied, start), '[redacted]');
     copied = end;
-    keys.lastIndex = end + (quote && text[end] === quote ? 1 : 0);
+    cursor = end + (quote && text[end] === quote ? 1 : 0);
   }
   parts.push(text.slice(copied));
   return parts.join('');

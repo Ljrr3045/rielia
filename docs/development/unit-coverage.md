@@ -69,6 +69,16 @@ packaging results above are predecessor evidence at `550e8cc6`, not a new full
 local pass for this refinement. None was repeated; final-head CI/review and
 coordinator acceptance remain pending. Pattern redaction is still not universal.
 
+On 2026-12-04, one round-2 correction restores complete supported ASCII word/hyphen
+key runs, including digit-leading and longer-than-64-character keys, and legacy
+whitespace around separators, including LF/CRLF, within the existing 4,096-unit
+window. The same named-failure case reproduces both warnings (red 0/1), then passes
+1/1 with key/whitespace boundaries, quoted/JSON/prefixed and nonsensitive controls;
+affected formatter/lint/whitespace pass and all existing safety assertions remain.
+No full suite, normal coverage or packaging was repeated: those results at
+`550e8cc6` remain predecessor evidence, all eight baselines/reports stay unchanged,
+and final-head CI/native review/root acceptance remain pending with full T38 open.
+
 
 ## 2026-11-28 T38 runner diagnostics — local gates complete
 

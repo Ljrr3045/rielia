@@ -629,12 +629,38 @@ test(
       assert.doesNotMatch(output, /SENTINEL/, input);
       assert.match(output, /\[redacted\]/, input);
     }
+    const keyWhitespaceInputs = [
+      '2fa_secret=SENTINEL',
+      '_api_token=SENTINEL',
+      '--2fa-secret-id=SENTINEL',
+      ...[64, 65, 512].map((length) => `MY_${'X'.repeat(length - 12)}_PASSWORD=SENTINEL`),
+      'message: 2FA_SeCrEt=SENTINEL',
+      'db_password:\n  SENTINEL',
+      'db_password\n: SENTINEL',
+      'db_password\r\n\t=\r\n  SENTINEL',
+      '_api_token \v=\fSENTINEL',
+      'detail: "2fa_secret\t:\r\n\tSENTINEL"',
+      '{"2fa_secret":\n  "SENTINEL"}',
+      JSON.stringify({ [`MY_${'X'.repeat(53)}_PASSWORD`]: 'SENTINEL' }),
+      '"_api_token" \t=\r\n"SENTINEL middle tail" done=ordinary',
+    ];
+    assert.deepEqual(
+      keyWhitespaceInputs
+        .map((input) => ({ input, output: boundedText(input) }))
+        .filter(({ output }) => /SENTINEL/.test(output) || !output.includes('[redacted]')),
+      [],
+      'Supported sensitive key runs and separator whitespace must redact their values',
+    );
     for (const input of [
       'message: ordinary text',
       '{"message":"ordinary text","count":2}',
       'detail: status=ready',
       'message: status=ready detail=ordinary',
       'value: "token is descriptive text"',
+      '2fa_status\n:\tready',
+      `MY_${'X'.repeat(53)}_STATUS=ready`,
+      'message:\r\n\tstatus = ready',
+      '--ordinary_key \n: "ordinary output"',
     ])
       assert.equal(boundedText(input), input);
     assert.equal(

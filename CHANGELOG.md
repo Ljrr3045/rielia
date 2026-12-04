@@ -19,6 +19,11 @@ This records repository changes. No application version has been released.
   to green 1/1 with prior guards retained and affected formatter/lint/whitespace
   passed. The full receipts above remain predecessor evidence at `550e8cc6`;
   no full suite, normal measurement or packaging was repeated for this refinement.
+  The 2026-12-04 round-2 fix restores complete supported ASCII keys and multiline
+  separator whitespace within the same bounded scanner; both warnings reproduce
+  in the existing case red 0/1 then pass 1/1, with affected formatter/lint/whitespace
+  passed. Eight baselines/reports stay exact; no full suite/coverage/packaging reran,
+  and final-head CI/review/root acceptance remain pending with full T38 open.
 
 
 - Add bounded T38.5 runner diagnostics/T38.6 capacity: compact validated summaries,

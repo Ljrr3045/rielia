@@ -23,6 +23,14 @@ values and ordinary text, with the existing diagnostic case red 0/1 then green
 packaging receipts remain qualified predecessor evidence at `550e8cc6`; no new
 full run, measurement, install or acceptance is claimed for this refinement.
 
+The 2026-12-04 combined round-2 fix scans complete supported ASCII key runs and
+separator whitespace inside the same bounded window, restoring digit-leading,
+long-key and multiline assignment redaction without hiding nested assignments.
+The existing diagnostic case reproduces both warnings red 0/1 then passes 1/1,
+with affected formatter/lint/whitespace passed; no full suite, coverage or packaging
+reran, all eight baselines/reports remain exact, prior full evidence stays qualified,
+and final-head CI/review/root acceptance and full T38 remain open.
+
 
 ## 2026-11-28 bounded runner diagnostics — local delivery
 

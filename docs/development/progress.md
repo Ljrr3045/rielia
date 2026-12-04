@@ -32,6 +32,14 @@ affected formatter/lint/whitespace pass. Full infrastructure 28/28, normal
 1,395/204 and packaging above remain predecessor evidence at `550e8cc6` and were
 not repeated. Current-head CI/review/acceptance remains with root.
 
+On 2026-12-04, the combined round-2 correction restores digit-leading/long supported
+ASCII keys and whitespace before/after separators, including LF/CRLF, through a
+single bounded scan preserving nested assignments and existing safety guards.
+The same diagnostic case reproduces both warnings red 0/1 then passes 1/1 with
+affected formatter/lint/whitespace passed; eight baselines/reports remain unchanged,
+no full suite/coverage/packaging reran, and predecessor full evidence does not verify
+this head, which still awaits root publication/final-head CI/review/acceptance.
+
 
 ## 2026-11-28 T38 runner diagnostics — local gates complete
 
