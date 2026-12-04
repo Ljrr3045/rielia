@@ -4,11 +4,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { scopeWatchdog } from './watchdog.mjs';
+import { childDeadlineMs } from './budgets.mjs';
+import { scopes } from './config.mjs';
+import { progressFiles } from './progress.mjs';
 import { runUnits } from './run.mjs';
 import { runProcess } from './process.mjs';
 import { write } from './files.mjs';
 import { packageArtifacts } from './artifacts.mjs';
-import { validateFailure } from './diagnostics.mjs';
+import { validateFailure, validateStage } from './diagnostics.mjs';
 import {
   metadata,
   stageDriver,
@@ -273,5 +276,260 @@ test(
       ),
       (error) => error.result.reason === 'cap',
     );
+  },
+);
+
+test('web budget selection charges every ordered subset and its finalization to the actual scope', () => {
+  const limits = { api: 120000, web: 240000, contracts: 120000, prototype: 120000 };
+  for (let mask = 1; mask < 16; mask++) {
+    const selected = scopes.filter((_, index) => mask & (1 << index));
+    let time = 0;
+    const policy = scopeWatchdog(selected, { now: () => time });
+    const driver = stageDriver(policy);
+    assert.equal(
+      policy.absoluteMs,
+      selected.reduce((sum, scope) => sum + limits[scope], 0),
+    );
+    driver.phase('build');
+    driver.command('build');
+    for (const [index, scope] of selected.entries()) {
+      driver.scope(scope);
+      assert.equal(policy.snapshot().activeScopeIndex, index + 1);
+      assert.deepEqual(policy.snapshot().selectedScopes, selected);
+      assert.equal(policy.snapshot().scopeLimitMs, limits[scope]);
+      time += limits[scope] - 1;
+      assert.equal(policy.check(), undefined, `${selected}: ${scope} retains its own allowance`);
+    }
+    driver.phase('artifacts');
+    assert.equal(policy.complete, true);
+    assert.equal(policy.snapshot().activeScope, selected.at(-1));
+    assert.equal(policy.snapshot().scopeElapsedMs, limits[selected.at(-1)] - 1);
+    time++;
+    assert.equal(policy.check(), selected.length === 1 ? 'absolute-timeout' : 'scope-timeout');
+  }
+});
+
+test('web budget startup, reduced mixed clocks and stale messages cannot renew ownership', () => {
+  const selected = ['api', 'web', 'contracts'];
+  const { policy, driver, at } = clock(selected, {
+    scopeMs: { api: 100, web: 200, contracts: 100 },
+  });
+  selected.splice(0, selected.length, 'prototype');
+  at(99);
+  driver.phase('build');
+  driver.command('build');
+  driver.scope('api');
+  assert.equal(policy.snapshot().scopeElapsedMs, 99, 'Build does not restart the first scope');
+  driver.phase('web:prepare');
+  at(298);
+  assert.equal(policy.check(), undefined);
+  const before = policy.snapshot();
+  for (const event of [
+    { event: 'phase', phase: 'web:prepare', ordinal: 3, totalElapsedMs: 0 },
+    { event: 'phase', phase: 'contracts:prepare', ordinal: 3, totalElapsedMs: 0 },
+    { event: 'heartbeat', phase: 'web:prepare', ordinal: 3, totalElapsedMs: 0 },
+    { event: 'phase', phase: 'web:instrument', ordinal: 3, totalElapsedMs: -1 },
+  ])
+    assert.throws(() => policy.receive({ kind: 'unit-stage', ...event }));
+  assert.deepEqual(policy.snapshot(), before);
+  at(299);
+  assert.equal(policy.check(), 'scope-timeout');
+  assert.equal(driver.phase('web:instrument'), false, 'Late valid progress cannot restart a scope');
+  const single = scopeWatchdog(['web'], { now: () => 0 });
+  assert.equal(single.absoluteMs, 240000);
+  assert.throws(() => scopeWatchdog(['api'], { scopeMs: 120001 }));
+  assert.throws(() => scopeWatchdog(['web'], { scopeMs: 240001 }));
+  assert.throws(() => scopeWatchdog(['web'], { absoluteMs: 240001 }));
+  assert.throws(() => scopeWatchdog(['api', 'web'], { scopeMs: { api: 100, web: 200, extra: 1 } }));
+});
+
+test(
+  'web budget child allowance is phase-specific and still terminates real bounded work',
+  { timeout: 5000 },
+  async () => {
+    const end = { kind: 'unit-stage', event: 'end', ordinal: 1, totalElapsedMs: 1, ...metadata };
+    assert.doesNotThrow(() => validateStage({ ...end, phase: 'web:tests', deadlineMs: 220000 }));
+    for (const phase of [
+      'build',
+      'artifacts',
+      'web:instrument',
+      'api:tests',
+      'contracts:tests',
+      'prototype:tests',
+    ])
+      assert.throws(() => validateStage({ ...end, phase, deadlineMs: 220000 }), /schema/);
+    assert.throws(() => validateStage({ ...end, phase: 'web:tests', deadlineMs: 220001 }));
+    assert.throws(() => childDeadlineMs('web:tests', 110001));
+    const wait = ['-e', "process.stdout.write('bounded');setTimeout(()=>{},400);"];
+    await assert.rejects(
+      runProcess(process.execPath, wait, {
+        group: true,
+        deadline: childDeadlineMs('web:instrument', 300),
+      }),
+      (error) =>
+        error.result.reason === 'timeout' &&
+        error.result.deadlineMs === 300 &&
+        error.result.output === 'bounded',
+    );
+    const completed = await runProcess(process.execPath, wait, {
+      group: true,
+      deadline: childDeadlineMs('web:tests', 300),
+    });
+    assert.equal(completed.reason, 'complete');
+    assert.equal(completed.deadlineMs, 600);
+    assert.ok(completed.elapsedMs > 300 && completed.elapsedMs < 600);
+  },
+);
+
+test('web budget failure metadata proves selection, active ownership and the heterogeneous ceiling', () => {
+  let time = 0;
+  const policy = scopeWatchdog(['web', 'contracts'], { now: () => time });
+  time = 240000;
+  const failure = {
+    status: 'failed',
+    phase: 'web:tests',
+    diagnostics: [],
+    ...metadata,
+    exit: null,
+    signal: 'SIGKILL',
+    reason: 'scope-timeout',
+    elapsedMs: time,
+    deadlineMs: policy.absoluteMs,
+    ordinal: 1,
+    totalElapsedMs: time,
+    stageElapsedMs: time,
+    historyTruncated: false,
+    watchdog: policy.snapshot(),
+    progress: {
+      status: 'unavailable',
+      scope: 'web',
+      fileCount: progressFiles('web').length,
+      reason: 'not-observed',
+    },
+    firstFailure: { origin: 'scope', phase: 'web:tests', ordinal: 1, reason: 'scope-timeout' },
+  };
+  assert.deepEqual(validateFailure(failure), failure);
+  const variants = [
+    { selectedScopes: undefined },
+    { selectedScopes: [] },
+    { selectedScopes: ['web', 'web'] },
+    { selectedScopes: ['contracts', 'web'] },
+    { selectedScopes: ['web', 'unknown'] },
+    { selectedScopeCount: 1 },
+    { activeScopeIndex: 2 },
+    { activeScope: 'contracts' },
+    { scopeLimitMs: 240001 },
+    { scopeElapsedMs: 239999 },
+    { selectedScopes: ['api', 'contracts'], activeScope: 'api' },
+    { selectedScopes: ['web'], selectedScopeCount: 1 },
+    { absoluteLimitMs: 480000 },
+  ];
+  for (const changed of variants) {
+    const watchdog = { ...failure.watchdog, ...changed };
+    assert.throws(
+      () => validateFailure({ ...failure, watchdog, deadlineMs: watchdog.absoluteLimitMs }),
+      /metadata/,
+    );
+  }
+  for (const phase of ['build', 'startup']) {
+    const watchdog = { ...failure.watchdog, selectedScopes: ['api', 'web'], activeScopeIndex: 2 };
+    assert.throws(() => validateFailure({ ...failure, phase, watchdog }), /watchdog/);
+  }
+  assert.throws(() => validateFailure({ ...failure, phase: 'artifacts' }), /watchdog/);
+  const diagnostic = {
+    phase: 'web:tests',
+    ordinal: 1,
+    ...metadata,
+    exit: null,
+    signal: 'SIGKILL',
+    reason: 'timeout',
+    deadlineMs: 220000,
+    elapsedMs: 220000,
+  };
+  assert.doesNotThrow(() =>
+    validateFailure({
+      ...failure,
+      reason: 'exit',
+      exit: 1,
+      signal: null,
+      diagnostics: [diagnostic],
+      firstFailure: { origin: 'child', phase: 'web:tests', ordinal: 1, reason: 'timeout' },
+    }),
+  );
+  assert.throws(
+    () => validateFailure({ ...failure, diagnostics: [{ ...diagnostic, phase: 'api:tests' }] }),
+    /diagnostic/,
+  );
+});
+
+test(
+  'web budget real mixed pipeline charges finalization to the last nonweb scope and kills descendants',
+  { timeout: 5000 },
+  async (t) => {
+    const directory = scratch(t);
+    const marker = path.join(directory, 'escaped');
+    const ready = path.join(directory, 'started');
+    const descendant = `require('node:fs').writeFileSync(${JSON.stringify(ready)},'ready');setTimeout(()=>require('node:fs').writeFileSync(${JSON.stringify(marker)},'bad'),600);setInterval(()=>{},1000);`;
+    write(
+      directory,
+      'scripts/unit/pipeline.mjs',
+      `${fixtureImports()}${fixtureTests('web')}
+      await new Promise(r=>setTimeout(r,400));end();setPhase('web:report');
+      setPhase('contracts:prepare');setPhase('contracts:instrument');start();end();setPhase('contracts:tests');start();end();setPhase('contracts:report');setPhase('artifacts');
+      const {spawn}=await import('node:child_process');spawn(process.execPath,['-e',${JSON.stringify(descendant)}],{stdio:'ignore'});process.stdout.write('private-finalization');setInterval(()=>{},1000);`,
+    );
+    const result = await runUnits(directory, ['web', 'contracts'], {
+      deadline: { web: 700, contracts: 300 },
+    });
+    assert.equal(result.failure.reason, 'scope-timeout');
+    assert.equal(result.failure.phase, 'artifacts');
+    assert.equal(result.failure.firstFailure.origin, 'scope');
+    assert.equal(result.failure.watchdog.activeScope, 'contracts');
+    assert.equal(result.failure.watchdog.scopeLimitMs, 300);
+    assert.equal(result.failure.watchdog.absoluteLimitMs, 1000);
+    assert.deepEqual(result.failure.watchdog.selectedScopes, ['web', 'contracts']);
+    assert.ok(result.failure.watchdog.absoluteElapsedMs < 1000);
+    assert.match(result.result.output, /private-finalization/);
+    assert.equal(fs.existsSync(ready), true, 'Finalization descendant really ran');
+    packageArtifacts(directory);
+    const packaged = JSON.parse(
+      fs.readFileSync(path.join(directory, 'coverage/artifacts/failure.json')),
+    );
+    assert.deepEqual(packaged, result.failure);
+    assert.doesNotMatch(JSON.stringify(packaged), /private-finalization|escaped|\.unit-/);
+    await runProcess(process.execPath, ['-e', 'setTimeout(()=>{},650)'], { deadline: 2000 });
+    assert.equal(fs.existsSync(marker), false);
+    t.diagnostic(JSON.stringify({ witness: 'mixed-finalization', failure: result.failure }));
+  },
+);
+
+test(
+  'web budget child failure remains first and packages its reduced phase-specific cap',
+  { timeout: 3000 },
+  async (t) => {
+    const directory = scratch(t);
+    const budget = JSON.stringify(new URL('./budgets.mjs', import.meta.url).href);
+    write(
+      directory,
+      'scripts/unit/pipeline.mjs',
+      `${fixtureImports()}import {childDeadlineMs} from ${budget};${fixtureTests('web')}
+      try {const result=await runProcess(process.execPath,['-e',"process.stdout.write('private-web-prefix');setInterval(()=>{},1000);"],{deadline:childDeadlineMs('web:tests',100)});end(processMetadata(result));}
+      catch(error){end(processMetadata(error.result));process.exitCode=1;}`,
+    );
+    const result = await runUnits(directory, ['web'], { deadline: 800 });
+    assert.equal(result.failure.reason, 'exit');
+    assert.equal(result.failure.firstFailure.origin, 'child');
+    assert.equal(result.failure.firstFailure.reason, 'timeout');
+    const child = result.failure.diagnostics.find((item) => item.reason === 'timeout');
+    assert.equal(child.phase, 'web:tests');
+    assert.equal(child.deadlineMs, 200);
+    assert.equal(result.failure.watchdog.scopeLimitMs, 800);
+    packageArtifacts(directory);
+    assert.deepEqual(
+      JSON.parse(fs.readFileSync(path.join(directory, 'coverage/artifacts/failure.json'))),
+      result.failure,
+    );
+    assert.doesNotMatch(JSON.stringify(result.failure), /private-web-prefix/);
+    t.diagnostic(JSON.stringify({ witness: 'web-child', failure: result.failure }));
   },
 );

@@ -325,6 +325,7 @@ function failureWithProgress(progress) {
     watchdog: {
       activeScope: progress.scope,
       activeScopeIndex: 1,
+      selectedScopes: [progress.scope],
       selectedScopeCount: 1,
       scopeLimitMs: 120000,
       scopeElapsedMs: 120000,

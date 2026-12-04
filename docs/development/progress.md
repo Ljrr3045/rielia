@@ -1,5 +1,24 @@
 # Delivery progress and decisions
 
+## 2026-12-04 PR80 — explicit bounded web capacity increase
+
+After CI47432839088 and CI47437709687 both pass the standard check and all 943
+web cases but fail the NYC child deadline, root releases a T38.5/T38.6 capacity
+correction in the same Draft PR80. The [current policy and receipts](unit-coverage.md#2026-12-04-pr80-web-capacity--current-deadline-policy)
+set only `web:tests` to 220s and its parent scope 240s; other children 110s/scopes 120s,
+with a fixed selected-sum ceiling of 600s for all four. Ordered selected identity,
+active scope/index and phase-specific metadata stay strict; progress cannot renew
+time. This is a bounded increase, without a verified Linux/cleanup/CPU cause.
+Six new witnesses retain 46, focused 24/24 passes, and official 51/52 exposes a copied
+fixture dependency omission followed by the affected 1/1 pass. No second aggregate
+infrastructure replay hides that failure. One normal built run passes 1,425/206,
+840 contexts/16 floors in 72.701s. The local 17-payload/3,431,544-byte package
+matches it without upload; 15 prior payloads match bytes and 34 positive-only web
+differences retain exact maps/masks/summaries/manifests/normalized LCOV, cause
+UNVERIFIED. App/tests/build, graphs and all eight
+baselines stay frozen. Publication/current-head CI/Kilo/acceptance remain root gates;
+all form/template, PR75/PR79 and other named T38/product/native debts remain open.
+
 ## 2026-12-04 PR80 child deadline — bounded diagnostic result
 
 CI47432839088 passes the standard check, then the web NYC child hits its existing

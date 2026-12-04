@@ -1,5 +1,30 @@
 # T38 tool decisions and compatibility pilot
 
+## 2026-12-04 PR80 web capacity correction
+
+Root expands Draft PR80 with a bounded T38.5/T38.6 runner correction after two
+source-identical web child timeouts, each following a successful standard check
+and 943 completed cases. The [current deadline policy](unit-coverage.md#2026-12-04-pr80-web-capacity--current-deadline-policy)
+gives only `web:tests` 220s and the parent web scope 240s; other children 110s,
+other scopes 120s, and the selected-sum absolute limit is at most 600s. Startup
+and finalization retain first/last scope ownership; strict ordered selection and
+phase-specific metadata prevent forged allowances or event-driven renewal.
+Individual test, process-tree, output/progress/artifact and CI job guards remain.
+
+Six new infrastructure witnesses retain all 46; focused 24/24 passes. The single
+official 52-case attempt finds a fixture dependency omission (51/52), then only
+that path/Unicode CLI case reruns successfully after its copy list includes the
+new policy module. Both failure and isolated 1/1 correction remain explicit.
+One real normal built run passes 1,425/206, 840 contexts/16 floors in 72.701s;
+17 local payloads/3,431,544 bytes match it without upload. Fifteen prior payloads
+match bytes; the two web reports have only 34 positive-hit differences, with
+maps/masks/summaries/manifests/normalized LCOV exact and cause UNVERIFIED.
+App sources/tests, frozen build, all eight baselines and graphs stay exact.
+This is a capacity increase, without a demonstrated Linux root cause, fixture
+optimization, numerical waiver or full T38 acceptance. Root owns publication,
+current-head CI/Kilo/merge/acceptance; PR75/PR79 and all existing form/template,
+T38.5/6/native/provider/authority/provenance/Cancel-Leave debts remain open.
+
 ## 2026-12-04 workspace forms F01–F03 — local validation complete
 
 The [workspace form receipt](t38-workspace-forms.md) records root-only exact web

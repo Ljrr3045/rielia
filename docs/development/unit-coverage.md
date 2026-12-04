@@ -1,5 +1,81 @@
 # T36 first unit and coverage delivery
 
+## 2026-12-04 PR80 web capacity — current deadline policy
+
+Root ratifies a bounded T38.5/T38.6 capacity increase in Draft PR80 after
+CI47432839088 (`94ca050b`) and CI47437709687 (`c1c9fbfd`) both pass the standard
+check and API384/62, then fail the web NYC child deadline with all 943 cases
+reporting no failures/cancellations/skips. The first child lasts 110,033ms
+(reporter105,753ms, web scope113,849ms); the second lasts 114,185ms after its
+110,000ms deadline (reporter110,078ms, web scope118,190ms). Neither first failure
+is the outer 120-second scope limit. NYC finalization versus scheduling, cleanup
+or host CPU cause remains UNVERIFIED. The bounded 30-case fixture investigation
+found no material supported correction; its narrower-query candidate stays
+ignored. No further unchanged-source CI retry is claimed.
+
+The [shared policy](../../scripts/unit/budgets.mjs) now gives only the
+`web:tests` NYC command **220,000ms**; every other subprocess retains
+**110,000ms**. Only the parent web scope gets **240,000ms**; API, contracts and
+prototype each retain **120,000ms**. The absolute ceiling is the sum of the fixed
+ordered selection: all four **600,000ms**, web alone **240,000ms**, and each
+selected non-web scope contributes **120,000ms**. Startup/build consumes the first
+scope and artifacts/finalization the last. Only the validated next-scope transition
+advances ownership; progress, repeated, malformed, nonmonotonic, out-of-order or
+stale events cannot renew any budget. Import-only test clocks may reduce these
+limits, with no CLI/environment override.
+
+Current scoped failure metadata includes ordered, unique `selectedScopes` and
+checks its count, active index/name, startup/finalization ownership, per-scope cap
+and selected-sum absolute cap. Stage/child diagnostic caps are phase-specific;
+non-web or other web phases cannot inherit the NYC allowance. Short-clock
+metadata may report lower limits. Archived old failures remain byte-exact,
+source-qualified records under their earlier schema/policy; they are not rewritten
+as current-policy evidence. Basic legacy failure records remain supported.
+First-failure precedence, POSIX descendant cleanup, 204,800-byte raw/display
+bounds, 512-byte progress, all existing test deadlines/overrides and serial
+selection remain. Seventeen normal payload schemas, 2MiB/file, 10MiB total,
+sanitization/private logs and the 25-minute CI job cap remain unchanged.
+
+Six new public runner witnesses retain all 46 existing infrastructure cases:
+all 15 nonempty scope selections, startup/last-scope ownership, real short-clock
+child/parent termination, first failure, forged budget/selection metadata and
+stale/unordered/nonmonotonic events. Focused runner/progress checks pass 24/24.
+The single official suite attempt passes 51/52 in 8.430s: its special-character
+artifact CLI copy fixture omits the new budget dependency. Adding that module to
+the fixture preserves its assertions; only the failed case reruns and passes
+1/1 in 0.280s. No second aggregate infrastructure run hides the genuine failure.
+The ignored `apps/web/coverage/t38-workspace-forms-budget/` packet preserves
+commands, safe deadline witnesses, both CI failures and exact bindings.
+
+One normal **`pnpm unit:coverage -- --built` passes 1,425 tests / 206 inputs** in
+**72.701s**, with real completion for API384/62, web943/99, contracts79/29 and
+prototype19/16. All **840 current ratio-and-uncovered contexts / 16 original
+floors** pass; the 832 prior contexts and adopted web baseline `2a499904…` remain
+protected. Frozen build `MhZWFVio3F4u_HxJ83UPW` is reused without rebuilding.
+The digest stays
+`e8da1d03b4429a11110ec13568ded33b2c67b38f4117cc1680943511313885ff`.
+Fifteen of 17 payloads match the sealed prior normal bytes; two web reports have
+34 positive-only counter differences across the same four unrelated project
+owners, with zero gained/lost covered slots. Maps, masks, summaries, manifests
+and all four positive-normalized LCOV reports remain exact. Cause is UNVERIFIED;
+there is no equality-forcing replay or new numerical adoption.
+
+One **local `pnpm unit:artifacts` passes** in **0.085s**: **17 payloads /
+3,431,544 bytes**, largest1,912,114 bytes, all exact to the real normal run,
+within existing 2MiB/file and 10MiB total limits. **No upload**. Both earlier
+sealed packets, all app/test/provider hashes, seven other baselines, six graph
+inputs and frozen build/static hashes remain exact. No install, aggregate
+standard check, rebuild, extra measure, PG/Docker/audit or CI retry occurs.
+
+This increases bounded capacity, without claiming faster code or a Linux
+root-cause repair. The original F01–F03 app/test/build inputs, all eight numerical
+baselines and six graph inputs remain frozen. PR75/PR79 testing debts, remaining
+14 form templates, T38.5/6 and native/device/AT/provider/authority/provenance/
+user-omitted Cancel/Leave debts remain open. Current-head CI/native review,
+publication, merge and bounded acceptance remain root-owned; full T38 is open.
+The dated uniform-budget receipts below are historical and superseded by this
+explicit capacity decision.
+
 ## 2026-12-04 workspace forms — exact web adoption and normal validation
 
 Root adopts only the exact **53,336-byte** web baseline, SHA-256
@@ -1204,7 +1280,8 @@ LCOV. `coverage/artifacts/` contains only the validated upload allowlist.
 
 Pure files default to a five-second test deadline; DOM cases declare thirty seconds.
 Files execute serially with isolated Node processes; the command's parent enforces
-a 120-second POSIX process-group deadline. Failed private scratch logs/maps stay
+the [current selected-scope and absolute POSIX deadlines](#2026-12-04-pr80-web-capacity--current-deadline-policy).
+Failed private scratch logs/maps stay
 under ignored `coverage/.unit-*` for local diagnosis. They are never uploaded.
 
 The six real loopback HTTP cases have an explicit `test:web:integration` entrypoint

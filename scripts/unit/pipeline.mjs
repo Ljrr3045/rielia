@@ -32,6 +32,7 @@ import {
   assertComparable,
 } from './report.mjs';
 import { runProcess } from './process.mjs';
+import { childDeadlineMs } from './budgets.mjs';
 import { boundedText, privateLog, processMetadata, validateFailure } from './diagnostics.mjs';
 import { progressFiles } from './progress.mjs';
 
@@ -122,7 +123,12 @@ async function run(command, argv, cwd = root, env = process.env) {
   notify('start');
   let result;
   try {
-    result = await runProcess(command, argv, { cwd, env, deadline: 110000, onOutput: log.append });
+    result = await runProcess(command, argv, {
+      cwd,
+      env,
+      deadline: childDeadlineMs(phase),
+      onOutput: log.append,
+    });
   } catch (error) {
     if (error.result) {
       diagnostics.push({ phase, ordinal, ...processMetadata(error.result) });

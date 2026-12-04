@@ -455,6 +455,7 @@ test(
       'artifacts.mjs',
       'files.mjs',
       'config.mjs',
+      'budgets.mjs',
       'diagnostics.mjs',
       'process.mjs',
       'progress.mjs',

@@ -6,6 +6,7 @@ import { Buffer } from 'node:buffer';
 import { types } from 'node:util';
 import { utf8Prefix, utf16Window } from './process.mjs';
 import { scopes } from './config.mjs';
+import { childDeadlineMs, selectedScopeBudgets } from './budgets.mjs';
 import { validateProgress } from './progress.mjs';
 
 const reasons = [
@@ -48,7 +49,7 @@ export function processMetadata(result) {
   );
 }
 
-function validProcess(item, outer = false) {
+function validProcess(item, outer = false, deadlineCap = 120000) {
   return (
     (item.exit === null || (integer(item.exit) && item.exit <= 255)) &&
     (item.signal === null || Object.hasOwn(constants.signals, item.signal)) &&
@@ -56,7 +57,7 @@ function validProcess(item, outer = false) {
     (outer || !['scope-timeout', 'absolute-timeout'].includes(item.reason)) &&
     numbers.every((key) => integer(item[key])) &&
     item.maxBytes <= 204800 &&
-    item.deadlineMs <= (outer ? 480000 : 120000) &&
+    item.deadlineMs <= deadlineCap &&
     item.retainedBytes <= item.maxBytes &&
     Number.isSafeInteger(item.stdoutBytes + item.stderrBytes) &&
     item.capturedRawBytes <= item.stdoutBytes + item.stderrBytes &&
@@ -83,7 +84,7 @@ export function validateStage(item) {
       phaseValid(item.phase) &&
       integer(item.ordinal) &&
       integer(item.totalElapsedMs) &&
-      (item.event !== 'end' || (validProcess(item) && item.deadlineMs <= 110000)),
+      (item.event !== 'end' || validProcess(item, false, childDeadlineMs(item.phase))),
     'Invalid unit stage schema',
   );
   return item;
@@ -108,20 +109,31 @@ export function validateFailure(failure) {
       failure.diagnostics.length <= 64,
     'Invalid artifact failure schema',
   );
+  let selectedBudgets;
+  if (scoped) {
+    try {
+      selectedBudgets = selectedScopeBudgets(failure.watchdog?.selectedScopes);
+    } catch {
+      assert.fail('Invalid artifact watchdog metadata');
+    }
+  }
   for (const item of failure.diagnostics) {
     assert.ok(
       phaseValid(item?.phase) &&
         ((exact(item, ['phase', 'exit']) && integer(item.exit) && item.exit <= 255) ||
           (exact(item, ['phase', 'ordinal', ...processKeys]) &&
             integer(item.ordinal) &&
-            validProcess(item) &&
-            item.deadlineMs <= 110000)),
+            validProcess(item, false, childDeadlineMs(item.phase)))),
       'Invalid artifact diagnostic schema',
     );
   }
   if (Object.hasOwn(failure, 'reason'))
     assert.ok(
-      validProcess(failure, scoped) &&
+      validProcess(
+        failure,
+        scoped,
+        scoped ? Object.values(selectedBudgets).reduce((sum, limit) => sum + limit, 0) : 120000,
+      ) &&
         integer(failure.ordinal) &&
         integer(failure.totalElapsedMs) &&
         integer(failure.stageElapsedMs) &&
@@ -134,6 +146,7 @@ export function validateFailure(failure) {
       exact(budget, [
         'activeScope',
         'activeScopeIndex',
+        'selectedScopes',
         'selectedScopeCount',
         'scopeLimitMs',
         'scopeElapsedMs',
@@ -144,19 +157,24 @@ export function validateFailure(failure) {
         integer(budget.selectedScopeCount) &&
         budget.selectedScopeCount > 0 &&
         budget.selectedScopeCount <= 4 &&
+        budget.selectedScopeCount === budget.selectedScopes.length &&
         integer(budget.activeScopeIndex) &&
         budget.activeScopeIndex > 0 &&
         budget.activeScopeIndex <= budget.selectedScopeCount &&
+        budget.activeScope === budget.selectedScopes[budget.activeScopeIndex - 1] &&
         integer(budget.scopeLimitMs) &&
         budget.scopeLimitMs > 0 &&
-        budget.scopeLimitMs <= 120000 &&
+        budget.scopeLimitMs <= selectedBudgets[budget.activeScope] &&
         integer(budget.scopeElapsedMs) &&
         integer(budget.absoluteLimitMs) &&
         budget.absoluteLimitMs > 0 &&
-        budget.absoluteLimitMs <= budget.scopeLimitMs * budget.selectedScopeCount &&
+        budget.absoluteLimitMs <=
+          Object.values(selectedBudgets).reduce((sum, limit) => sum + limit, 0) &&
         integer(budget.absoluteElapsedMs) &&
         budget.scopeElapsedMs <= budget.absoluteElapsedMs &&
         failure.deadlineMs === budget.absoluteLimitMs &&
+        (!['startup', 'build'].includes(failure.phase) || budget.activeScopeIndex === 1) &&
+        (failure.phase !== 'artifacts' || budget.activeScopeIndex === budget.selectedScopeCount) &&
         (!failure.phase.includes(':') || failure.phase.startsWith(`${budget.activeScope}:`)) &&
         (failure.reason !== 'scope-timeout' || budget.scopeElapsedMs >= budget.scopeLimitMs) &&
         (failure.reason !== 'absolute-timeout' ||

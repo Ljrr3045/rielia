@@ -10,6 +10,9 @@ PR80's first CI at `94ca050bfde56308cf5f79871b0ed51ec31e6648` passed the
 standard check but failed the web NYC child deadline; its web report and
 all-scope completion are missing. The bounded investigation below does not
 establish a correction or CI acceptance. PR80 remains Draft without Kilo review.
+Root subsequently expands this draft with the separately released
+[T38.5/T38.6 capacity correction](unit-coverage.md#2026-12-04-pr80-web-capacity--current-deadline-policy);
+the F01–F03 app, application tests and frozen build remain unchanged.
 
 The coordinator released F01 create workspace, F02 invite member and F03 register
 autonomous agent from accepted PR79 merge `471e80751aa221f3fce33e209db315bed0dc1026`.
@@ -23,8 +26,8 @@ numerical candidate on 2026-12-04; this is neither feature nor full T38 acceptan
 Final normal all-scope coverage, infrastructure and local packaging are complete. Root retains publication, Draft/Ready, current-head CI/Kilo,
 review threads, merge and acceptance. The worker does not write baseline files.
 
-F04 and RHF 7.92.0 are already accepted through PR76/PR77. This batch uses the
-existing package without a resolver, direct web Zod, generated transport,
+F04 and RHF 7.92.0 are already accepted through PR76/PR77. The original forms
+batch uses the existing package without a resolver, direct web Zod, generated transport,
 backend policy, runner or dependency change. Node24.22.1/pnpm12.15.0/React19.3.1/
 Next16.4.6/TS6.0.3 and all three installation graphs remain fixed.
 
@@ -181,6 +184,36 @@ unchanged. This tests whether the observed timing repeats; it does not establish
 a root cause or accept the failed run. A second timeout requires an explicit
 capacity decision instead of further blind retries. Kilo remains deferred until
 complete current-head CI passes.
+
+## Current bounded web capacity correction
+
+The later confirmation CI47437709687 at `c1c9fbfd` also passes the standard
+check and API384/62. All 943 web cases finish without failure/cancellation/skip
+at reporter110,078ms, but the NYC child is killed after its 110,000ms deadline
+at 114,185ms; web scope118,190ms is still below the former outer limit. This
+second failure stays preserved separately from the first and from successful
+local evidence. Finalization, scheduling/cleanup and Linux/CPU cause remain
+UNVERIFIED; the ignored query experiment remains unadopted.
+
+Root now ratifies **220s only for the web:tests child** and **240s only for the
+parent web scope**. Other children stay 110s and other scopes 120s; the absolute
+budget is the fixed selected sum, at most 600s for all four or 240s for web alone.
+Startup/build and finalization retain first/last ownership. Ordered selection
+identity and phase-specific metadata validation reject forged budget combinations;
+progress/events cannot renew time. Five-second individual defaults and explicit
+overrides, isolation/concurrency, process-tree cleanup, numerical/output/progress/
+artifact bounds and the CI job cap remain. The
+[unit receipt](unit-coverage.md#2026-12-04-pr80-web-capacity--current-deadline-policy)
+records six new witnesses, retained 46, focused 24/24 and the official 51/52 fixture
+dependency omission followed by its isolated 1/1 correction, without a second
+aggregate infrastructure replay. The separate ignored
+`apps/web/coverage/t38-workspace-forms-budget/` packet preserves all receipts and
+frozen app/test/build/graph/baseline bindings. One real normal built run passes
+1,425/206 and 840 contexts/16 floors in 72.701s. One local package passes with
+17 exact payloads/3,431,544 bytes and no upload. Fifteen prior payloads match bytes;
+the two web reports retain exact maps/masks/summaries/manifests/normalized LCOV
+with 34 positive-only differences, cause UNVERIFIED. This is a bounded capacity increase,
+not a root-cause repair, faster-code claim or full T38 acceptance.
 
 ## Exact root numerical adoption
 

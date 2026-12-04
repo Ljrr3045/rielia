@@ -4,6 +4,20 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Increase bounded PR80 web coverage capacity under root's T38.5/T38.6 decision:
+  only the web:tests NYC child gets 220s and its parent scope 240s; other children
+  retain 110s and scopes 120s. The absolute limit sums the ordered selected budgets,
+  at most 600s. Bind strict failure metadata to selected identities and phase caps,
+  preserving all test, process-tree, output/progress/artifact and CI job guards.
+  Six new witnesses retain 46; focused 24/24 and the isolated CLI fixture correction
+  pass, while the official 51/52 dependency-omission failure stays preserved.
+  Normal built coverage passes 1,425/206 and 840 contexts/16 floors; 17 exact local
+  payloads pass packaging without upload, with qualified positive-only variation.
+  The [receipt](docs/development/unit-coverage.md#2026-12-04-pr80-web-capacity--current-deadline-policy)
+  retains both genuine CI child timeouts, frozen app/test/build/graph/baseline
+  bindings and existing debts. This is a capacity increase, without a demonstrated
+  root cause, faster-code claim, numerical waiver or full T38 acceptance.
+
 - Implement bounded T38.4b F01 create workspace, F02 invite member and F03 register
   autonomous agent with RHF-only field ownership, fieldless lifetime/context intent
   and immutable exact-key recovery. Preserve presentation, bilingual copy, original
