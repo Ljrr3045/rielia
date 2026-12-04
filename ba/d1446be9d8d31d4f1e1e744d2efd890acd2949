@@ -1,0 +1,64 @@
+scripts/unit/tools/pnpm-workspace.yaml
+  s_617627ec73eb36::t_32a3a1a24b596d 6-7
+  s_617627ec73eb36::t_2807e033b0f9ce 8
+docs/development/t38-workspace-forms.md
+  s_617627ec73eb36::t_457191b9061a22 6-12,21-22
+  s_617627ec73eb36::t_aecf791cab7dcc 5,13-20
+docs/development/unit-coverage.md
+  s_617627ec73eb36::t_457191b9061a22 4-16,21-27,30-39,43,48-50,53,82-84
+  s_617627ec73eb36::t_72f189a47333ed 70
+  s_617627ec73eb36::t_bfb7848a41676f 3,17-20,40-41,44-47,51-52,54-69,71-81
+  s_617627ec73eb36::t_0574d84b8c61e3 28-29,42
+pnpm-workspace.yaml
+  s_617627ec73eb36::t_32a3a1a24b596d 16-17
+  s_617627ec73eb36::t_2807e033b0f9ce 18
+docs/development/progress.md
+  s_617627ec73eb36::t_72f189a47333ed 11
+  s_617627ec73eb36::t_aecf791cab7dcc 3,8,12-19
+  s_617627ec73eb36::t_0574d84b8c61e3 5,9
+  s_617627ec73eb36::t_457191b9061a22 4,6-7,10,20-22
+docs/development/t38-tooling-plan.md
+  s_617627ec73eb36::t_0574d84b8c61e3 5,8,11
+  s_617627ec73eb36::t_aecf791cab7dcc 3,7,13-19,21
+  s_617627ec73eb36::t_457191b9061a22 4,6,9-10,12,20,22-24
+CHANGELOG.md
+  s_617627ec73eb36::t_457191b9061a22 8-9,19-20
+  s_617627ec73eb36::t_aecf791cab7dcc 7,12-18
+  s_617627ec73eb36::t_0574d84b8c61e3 10-11
+pnpm-lock.yaml
+  s_617627ec73eb36::t_e16dd48ae78d3c 168,1756-1757,3740,3750,4691,4849,4981
+scripts/unit/baselines/api.json
+  s_3eaafd3639f963::t_847cb047ff3d82 1242
+scripts/unit/baselines/contracts.json
+  s_3eaafd3639f963::t_1ccc93591b319f 601
+scripts/unit/baselines/prototype.json
+  s_3eaafd3639f963::t_3c41aaef2768bc 346
+scripts/unit/baselines/web.json
+  s_3eaafd3639f963::t_1295341240a0f1 1965
+scripts/unit/tools/pnpm-lock.yaml
+  s_617627ec73eb36::t_ef35f59d85e314 166,877-878,2672,2917,2922,3217,3636
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bad1446be9d8d31d4f1e1e744d2efd890acd2949",
+  "prompts": {},
+  "sessions": {
+    "s_3eaafd3639f963": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b404-75a6-7420-b1c8-5faf969954de",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    },
+    "s_617627ec73eb36": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a242a5-5f59-7c02-81b0-46492e3efffe",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
