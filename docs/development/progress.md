@@ -1,5 +1,25 @@
 # Delivery progress and decisions
 
+## 2026-12-04 PR80 — targeted cross-spawn security patch validated
+
+CI47441954092 at `2938de6` passes standard, normal 1,425/206, infrastructure 52,
+PostgreSQL and Docker, then fails root audit for the newly recorded high Windows
+cross-spawn advisory; later tooling audits are skipped and whole CI is incomplete.
+The [security receipt](unit-coverage.md#2026-12-04-pr80-cross-spawn-711--adopted-and-validated)
+records only root/unit override/lock changes 7.1.0→7.1.1, strict age/frozen installs,
+registry/tarball/closure verification and one passing high audit per graph. Root
+retains 1 low/8 moderate, unit 6 moderate and OpenAPI 0 findings. Four exact
+current-baseline substitutions change only the unit-tools lock digest and are
+adopted by root; four historical baselines stay untouched. The single released
+normal built run passes 1,425/206 and 840 contexts/16 floors in 70.767s, including
+the generated compiler witness binding. One local 17-report package passes without
+upload: 11 prior raw matches, four approved manifest changes and two web reports
+with qualified positive-only variation/maps/masks/summaries/normalized LCOV exact.
+App/tests/build and three earlier packets stay unchanged; full changed-head
+CI/feature acceptance remains pending. Capacity passed the prior-graph CI with
+its root cause UNVERIFIED; lower-severity and all existing T38/form/product/native
+and user-omitted Cancel/Leave debts stay open. Draft/review/CI/merge remain root-owned.
+
 ## 2026-12-04 PR80 — explicit bounded web capacity increase
 
 After CI47432839088 and CI47437709687 both pass the standard check and all 943

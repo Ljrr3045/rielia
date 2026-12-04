@@ -1,5 +1,27 @@
 # T38 tool decisions and compatibility pilot
 
+## 2026-12-04 PR80 cross-spawn patch — adopted and validated
+
+CI47441954092 passes standard, normal 1,425/206, infrastructure 52, PG and Docker before
+root audit flags the newly recorded Windows cross-spawn advisory. The bounded
+[security receipt](unit-coverage.md#2026-12-04-pr80-cross-spawn-711--adopted-and-validated)
+updates only existing root/unit overrides and lock resolutions to exact 7.1.1,
+without other pin, importer, peer, engine, lifecycle or OpenAPI change. Both
+strict frozen installs and all three high-threshold audits pass; root retains
+1 low/8 moderate and unit 6 moderate findings, with OpenAPI 0. Registry integrity,
+age and both installed closures are verified on Darwin without a Windows test.
+Root adopts four exact current-baseline substitutions, preserving every other
+byte; all four historical baselines stay untouched. One released normal built
+run passes 1,425/206 and 840 contexts/16 floors in 70.767s, with generated compiler
+witness binding confirmed. One local 17-report package passes without upload.
+Eleven prior CI payloads match raw bytes, four differ only by approved lock metadata,
+and two retain qualified positive-only web variation with maps/masks/summaries/
+normalized LCOV exact. No numerical waiver or equality-forcing replay.
+App/test/compiler/provider/build bindings and prior sealed packets stay exact;
+current local gates pass without new full CI/feature acceptance. Lower-severity
+and all named PR75/PR79, form/template, T38.5/6/product/native/provider/authority/
+provenance/Cancel-Leave debts remain; root owns publication/review/merge/acceptance.
+
 ## 2026-12-04 PR80 web capacity correction
 
 Root expands Draft PR80 with a bounded T38.5/T38.6 runner correction after two

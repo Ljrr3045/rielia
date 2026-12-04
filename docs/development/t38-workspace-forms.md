@@ -2,6 +2,24 @@
 
 ## Scope and delivery state
 
+The [current security receipt](unit-coverage.md#2026-12-04-pr80-cross-spawn-711--adopted-and-validated)
+records CI47441954092 at `2938de6`: standard, 1,425/206 normal coverage, all 52
+infrastructure cases, PostgreSQL and Docker pass, then the new cross-spawn high
+advisory fails root audit; later tooling audits are skipped. Capacity passes CI,
+with its prior runtime cause still UNVERIFIED. The bounded root/unit override and
+lock patch to exact 7.1.1 now passes strict frozen installs, registry/tarball/closure
+verification and three high-threshold audits. Root retains 1 low/8 moderate and
+unit 6 moderate findings; OpenAPI reports none and stays unchanged. Four
+metadata-only baseline substitutions are adopted by root; four historical
+baselines, app/tests/build and prior evidence remain exact. One released normal
+built run passes 1,425/206 and 840 contexts/16 floors in 70.767s; the ephemeral
+compiler witness binding is confirmed. One 17-report local package passes without
+upload. Relative to prior CI, 11 raw reports match, four manifests change only
+toolsLock, and two web reports retain 34 positive-only slots with exact maps/masks/
+summaries/normalized LCOV, cause UNVERIFIED. No numerical waiver or complete
+changed-head CI/feature acceptance is claimed. Existing
+form/template/testing/native/provider and Cancel/Leave debts remain open.
+
 Published as [Draft PR80](https://github.com/Ljrr3045/rielia/pull/80), with
 implementation commit `c433269f941228120ac7de02e6694bbe6d771135`. Final-head CI,
 native Kilo review and coordinator acceptance remain pending.

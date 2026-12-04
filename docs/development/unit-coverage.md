@@ -1,5 +1,87 @@
 # T36 first unit and coverage delivery
 
+## 2026-12-04 PR80 cross-spawn 7.1.1 — adopted and validated
+
+CI47441954092 / validate145421684049 at `2938de6228e50f5be3957eb3d2bb8a7bf785dd62`
+passes the standard check, normal 1,425/206 coverage (103s), all 52 infrastructure
+cases, real PostgreSQL integration and Docker runtime. It fails the root audit
+after [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f)
+enters the GitHub database at 2026-12-04T19:52:52Z; later unit/OpenAPI audit stages
+are skipped. The advisory covers certain Windows command parsing/injection paths
+in cross-spawn 7.x before 7.1.1. This Darwin verification makes no Windows
+execution/exploit claim. Capacity passes that CI, while its Linux/NYC/CPU cause
+remains UNVERIFIED; the whole CI and PR80 acceptance remain incomplete.
+
+The released security patch changes only the existing `cross-spawn@^7.0.0`
+overrides to exact **7.1.1** in root/unit and the two corresponding lockfiles.
+An exact byte comparison permits only those version references, the new registry
+integrity and the released explanatory comment refresh to the current advisory;
+all other pins/importers/engines/peers/lifecycle settings stay unchanged.
+OpenAPI has no cross-spawn and is neither installed nor changed.
+One lock-only resolution and one frozen install per changed graph pass under
+1440-minute strict age, verify-deps error and concurrency1, with native Git and
+CI/HUSKY unset. No exception or lifecycle-policy relaxation.
+
+Fresh registry metadata/tarball verification matches the lockfile SHA-512,
+SHA-1 and all nine installed package files in each separate graph. The release
+was published 2026-11-28T23:09:49.985Z and is approximately 8,646 minutes old at
+verification, above 1440. Node>=8/MIT/no peers and existing which 2.0.2,
+path-key 3.1.1/shebang-command 2.0.0 closure remain. All four active parent aliases
+per graph resolve 7.1.1; unreferenced old 7.1.0 store payloads remain distinguished
+from those aliases, without pruning/reinstalling. Core runtime/compiler/provider
+versions are unchanged. One post-patch high-threshold audit per graph passes:
+root **1 low/8 moderate/0 high/0 critical**, unit **6 moderate/0 high/0 critical**,
+OpenAPI **0 findings**. Raw threshold JSON and lower-severity counts are retained;
+the root/unit graphs are not called audit-clean.
+
+The new unit lock SHA-256 is
+`47e2ac53aafa960f8bfdd01d8d228e524fa36c821499f028db4632221055ba9e`, replacing
+`883fad8697e5a39b1351ac21c0ac1126090dafa3f693be10b8b1a6e08d7b3f3d`.
+Root adopts the four exact current-baseline candidates, changing only
+`manifest.toolsLock` by one 64-character substitution, preserving lengths and every other byte:
+API 33,092/web 53,336/contracts 16,435/prototype 9,181 bytes. Counts/per-file totals,
+floors and source/test/provider/runtime/compiler/config fields remain exact.
+The worker writes no baseline; root applies these four substitutions and the
+four historical pre-unit files remain untouched. The adoption receipt and sealed
+prepared proposal are preserved separately; metadata adoption alone does not
+revalidate numerical evidence.
+
+The ignored `apps/web/coverage/t38-workspace-forms-audit/` packet contains graph
+diffs, installs/audits, bounded primary metadata, tarball/file integrity, closure,
+four candidates, root adoption, final reports and complete frozen bindings/manifest.
+All 206 source inputs,
+application test/helper/config hashes and build `MhZWFVio3F4u_HxJ83UPW`/36 static
+files remain exact, as do three earlier sealed packets and archived old local reports.
+The prepared manifest/all 63 original packet inputs remain hash-exact, with the
+original manifest archived before final sealing.
+
+After root release, **one normal `pnpm unit:coverage -- --built` passes
+1,425 tests / 206 inputs in 70.767s**, with all four real scopes complete and
+**840 ratio-and-absolute-uncovered contexts / 16 original floors** unchanged.
+The previous 832 comparisons remain protected. The selected ephemeral compiler
+metadata witness has its exact resulting manifest/test hash and passes within
+API384; its absent source-checkout path is by design, not a missing tracked input.
+No runner/test/provider/compiler change or fixture-debt closure is implied.
+The changed-manifest digest is
+`a7fed2e8659e9dc60405c68917fa3d8eb97aac30954a8bd16b3321f3bb0accfd`;
+all numerical counts remain exact.
+
+**One local sanitized package passes in 0.083s**, with **17 payloads /
+3,431,544 bytes**, largest 1,912,114 bytes, every byte exact to the new normal
+reports and within existing caps; **no upload**. Compared with CI47441954092's
+source-qualified successful unit artifact, 11 raw payloads match. Exactly four
+manifests change only their approved toolsLock digest; normalizing that field
+gives 15/17 raw matches. The two web reports have 34 positive-only hit differences
+across four unrelated project owners, with maps/zero masks/summaries and all
+normalized LCOV exact, cause UNVERIFIED. There is no equality-forcing replay,
+numerical waiver or whole-CI acceptance claim.
+
+Affected link/immutable-handoff and whitespace checks plus real commit hooks
+complete the local batch. No duplicate install/audit/standard/build/infrastructure/
+PG/Docker/measure/CI run occurs. Lower-severity, PR75/PR79 testing, 14 remaining
+forms, T38.5/6, native/device/AT/provider/authority/provenance and user-omitted
+Cancel/Leave debts remain open; publication/review/merge/acceptance stay root-owned.
+
 ## 2026-12-04 PR80 web capacity — current deadline policy
 
 Root ratifies a bounded T38.5/T38.6 capacity increase in Draft PR80 after

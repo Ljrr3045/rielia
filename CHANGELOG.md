@@ -4,6 +4,20 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Apply the bounded cross-spawn 7.1.1 security patch for GHSA-w3gc-668g-rf8f in
+  existing root/unit overrides and lockfiles, preserving all other pins and policy.
+  Strict frozen installs, registry/tarball/closure checks and root/unit/OpenAPI
+  high-threshold audits pass; root 1 low/8 moderate and unit 6 moderate remain,
+  OpenAPI 0. CI47441954092 passed standard/coverage 1,425/206/infrastructure 52/PG/
+  Docker before root audit failed; whole CI remains incomplete. Root adopts only
+  four exact tools-lock metadata substitutions, with historical baselines untouched.
+  One released normal built run passes 1,425/206 and 840 contexts/16 floors;
+  one exact local 17-report package passes without upload. Prior comparison retains
+  11 raw matches, four approved manifest changes and qualified positive-only web
+  variation; no numerical waiver or full CI acceptance. The
+  [receipt](docs/development/unit-coverage.md#2026-12-04-pr80-cross-spawn-711--adopted-and-validated)
+  preserves evidence, capacity/root-cause limits and all existing debts.
+
 - Increase bounded PR80 web coverage capacity under root's T38.5/T38.6 decision:
   only the web:tests NYC child gets 220s and its parent scope 240s; other children
   retain 110s and scopes 120s. The absolute limit sums the ordered selected budgets,
