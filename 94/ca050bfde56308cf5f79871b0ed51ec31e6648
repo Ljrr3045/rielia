@@ -1,0 +1,21 @@
+docs/development/progress.md
+  s_25af2564bb8f62::t_8e30093522eec4 5-8
+docs/development/t38-workspace-forms.md
+  s_25af2564bb8f62::t_0f3ad8c18922d5 5-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "94ca050bfde56308cf5f79871b0ed51ec31e6648",
+  "prompts": {},
+  "sessions": {
+    "s_25af2564bb8f62": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a242a1-fb35-7180-ae90-2687721a0e10",
+        "model": "unknown"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
