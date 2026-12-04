@@ -6,6 +6,11 @@ Published as [Draft PR80](https://github.com/Ljrr3045/rielia/pull/80), with
 implementation commit `c433269f941228120ac7de02e6694bbe6d771135`. Final-head CI,
 native Kilo review and coordinator acceptance remain pending.
 
+PR80's first CI at `94ca050bfde56308cf5f79871b0ed51ec31e6648` passed the
+standard check but failed the web NYC child deadline; its web report and
+all-scope completion are missing. The bounded investigation below does not
+establish a correction or CI acceptance. PR80 remains Draft without Kilo review.
+
 The coordinator released F01 create workspace, F02 invite member and F03 register
 autonomous agent from accepted PR79 merge `471e80751aa221f3fce33e209db315bed0dc1026`.
 This is bounded T38.4b/A38.4 implementation supporting existing T05/T07/T35,
@@ -135,6 +140,47 @@ total bounds. Every packaged byte equals the real normal report; all four scopes
 are complete. **No upload**. The normal payload set, exact comparisons, command
 receipts and preserved earlier failures remain in the ignored packet. Final
 source/test/build bindings, seven other baselines and six graphs stay exact.
+
+## PR80 child deadline investigation
+
+CI47432839088 / validate145390456632 passed `pnpm check`. API completed 384/62;
+the web reporter completed all 943 tests / 34 selected files with no failed,
+cancelled or skipped tests at 105,753ms. Its NYC child reached 110,033ms against
+the existing 110,000ms guard and received SIGKILL. Web scope time was
+113,849/120,000ms and total time 136,141/480,000ms. This is a child deadline
+failure; the time after reporter completion is not yet attributed to reporting
+or cleanup. Linux/local CPU cause remains UNVERIFIED. The failed report/status
+receipts and earlier successful local normal run retain their distinct status.
+
+The ignored `apps/web/coverage/t38-workspace-forms-ci/` packet records a bounded
+30-case profile using the existing source seam and a private copy of the retained
+instrumented mirror. Three stale diagnostic emitted modules were refreshed from
+unchanged current source; no application rebuild or maintained runner change.
+The original fixture passes 30/30 in 2.545s at the source seam, and its
+instrumented diagnostic command takes 5.127s with 1,702.736ms summed test time.
+The source and instrumented profiles each record 2,397 computed-style calls,
+taking approximately 5ms. Existing unmount timer/listener assertions pass;
+process-exit resource observations contain pipes and no timer. These bounded
+observations do not prove the absence of every lifecycle leak.
+
+An ignored candidate resolves each current label, then retains the visible
+role/name check inside its semantic form. All 30 cases pass without changing
+their names, bodies, assertions or remount lookup behavior. In the same local
+environment it records 1,947 computed-style calls and 1,668.244ms summed test
+time (34.492ms, approximately 2%, lower in this pair); its diagnostic command
+takes 4.870s. This pair does not demonstrate a material capacity correction or
+predict Linux timing. The maintained fixture remains unchanged. Production,
+build, runner, all eight baselines and dependency graphs remain frozen; no new
+canonical measure, CI retry or publication occurred. Further diagnosis of the
+actual CI child capacity remains a coordinator decision, with the existing
+deadline and complete test/coverage requirements intact.
+
+The coordinator authorizes one new CI execution on the documentation checkpoint
+with production, tests, runner, dependencies, all eight baselines and budgets
+unchanged. This tests whether the observed timing repeats; it does not establish
+a root cause or accept the failed run. A second timeout requires an explicit
+capacity decision instead of further blind retries. Kilo remains deferred until
+complete current-head CI passes.
 
 ## Exact root numerical adoption
 

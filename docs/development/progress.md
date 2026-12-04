@@ -1,5 +1,26 @@
 # Delivery progress and decisions
 
+## 2026-12-04 PR80 child deadline — bounded diagnostic result
+
+CI47432839088 passes the standard check, then the web NYC child hits its existing
+110,000ms limit after the reporter completes all 943 cases; web/all-scope reports
+remain missing. The [investigation](t38-workspace-forms.md#pr80-child-deadline-investigation)
+profiles all 30 new cases and an ignored narrower-query candidate locally, retaining
+the same role/name checks. The observed 34.492ms summed-test difference (about 2%)
+does not establish a material correction or Linux cause, so maintained tests,
+production, frozen build, runner, graphs and all eight baselines remain unchanged.
+No canonical measure or CI retry occurs. The separate ignored
+`apps/web/coverage/t38-workspace-forms-ci/` packet retains diagnostics and setup
+failures; actual CI child capacity needs a coordinator decision. Draft PR80,
+Kilo/current-head CI/acceptance and all existing T38/product/native debts stay open.
+
+The coordinator authorizes one new CI execution on the documentation checkpoint
+with production, tests, runner, dependencies, all eight baselines and budgets
+unchanged. This tests whether the observed timing repeats; it does not establish
+a root cause or accept the failed run. A second timeout requires an explicit
+capacity decision instead of further blind retries. Kilo remains deferred until
+complete current-head CI passes.
+
 ## 2026-12-04 workspace forms F01–F03 — local validation complete
 
 Published as [Draft PR80](https://github.com/Ljrr3045/rielia/pull/80), with

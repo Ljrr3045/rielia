@@ -14,6 +14,10 @@ This records repository changes. No application version has been released.
   standard/native/failure evidence, 34 positive-only hit variations, PR79 acceptance
   and owned T38.5/6 testing debt. Current-head CI/review/acceptance remain due;
   F04 is accepted, 14 other templates and full T38 stay open.
+  First PR80 CI passes the standard check but times out the web NYC child after
+  all 943 cases report completion. Bounded fixture profiling finds no material
+  supported correction; maintained tests, production, runner and baselines stay
+  unchanged, with the child-capacity issue and Linux cause unresolved.
 
 - Correct both PR79 round-1 progress-helper suggestions: return a fixed bounded
   unknown/not-selected result without filesystem/user-code work or invented
