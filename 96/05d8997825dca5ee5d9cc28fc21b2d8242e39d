@@ -1,0 +1,34 @@
+scripts/unit/tools/pnpm-workspace.yaml
+  s_95af8248d61396::t_5ffb7087204b6f 9-10
+  s_95af8248d61396::t_c7d25ffabc27f2 5-8
+docs/development/t38-tooling-plan.md
+  s_95af8248d61396::t_302ae8c0be32b9 34-42
+docs/development/progress.md
+  s_95af8248d61396::t_302ae8c0be32b9 43-52
+CHANGELOG.md
+  s_95af8248d61396::t_302ae8c0be32b9 27-33
+docs/development/unit-coverage.md
+  s_95af8248d61396::t_302ae8c0be32b9 82-94
+pnpm-workspace.yaml
+  s_95af8248d61396::t_c7d25ffabc27f2 16-20
+pnpm-lock.yaml
+  s_95af8248d61396::t_4348380521bbe0 168-169,1756-1757,3288-3289,3740,3750,4691,4849,4981,5116,5967
+scripts/unit/tools/pnpm-lock.yaml
+  s_95af8248d61396::t_09d7abc99972c8 165-168,877-878,1410-1411,1748,2672,2917,2922,2995,3217,3321,3636
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9605d8997825dca5ee5d9cc28fc21b2d8242e39d",
+  "prompts": {},
+  "sessions": {
+    "s_95af8248d61396": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22552-527a-76f0-9714-ab94a294fb7d",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
