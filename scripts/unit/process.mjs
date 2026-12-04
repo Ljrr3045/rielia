@@ -51,6 +51,7 @@ export function runProcess(
     group = false,
     onOutput,
     onMessage,
+    watchdog,
   } = {},
 ) {
   if (process.platform === 'win32')
@@ -90,7 +91,10 @@ export function runProcess(
       cause ??= error;
       kill();
     }
-    const timer = setTimeout(() => stop('timeout'), deadline);
+    // A maintained parent policy may own scope/absolute timers instead of the
+    // fixed subprocess timer. It receives only the first-failure-preserving stop.
+    const timer = watchdog ? undefined : setTimeout(() => stop('timeout'), deadline);
+    const retireWatchdog = watchdog?.attach(stop);
     function display(stream, text) {
       const size = Buffer.byteLength(text);
       decoded += size;
@@ -123,6 +127,8 @@ export function runProcess(
     child.stderr.once('end', () => end('stderr'));
     if (onMessage)
       child.on('message', (message) => {
+        // No later child event can supersede an already observed parent failure.
+        if (failure) return;
         try {
           onMessage(message);
         } catch (error) {
@@ -136,6 +142,8 @@ export function runProcess(
     });
     child.once('close', (code, signal) => {
       clearTimeout(timer);
+      watchdog?.check();
+      retireWatchdog?.();
       if (group) kill();
       end('stdout');
       end('stderr');
@@ -157,6 +165,8 @@ export function runProcess(
       if (!failure) return resolve(result);
       const messages = {
         timeout: 'Process-tree deadline exceeded',
+        'scope-timeout': 'Unit active-scope deadline exceeded',
+        'absolute-timeout': 'Unit absolute process-tree deadline exceeded',
         cap: 'Bounded process log exceeded',
         'display-cap': 'Bounded decoded process log exceeded',
         spawn: 'Unit process spawn failed',
