@@ -1,0 +1,31 @@
+docs/development/unit-coverage.md
+  s_a0f9f2f5061f53::t_b8941f6da12e4a 3-39
+scripts/unit/progress.mjs
+  s_a0f9f2f5061f53::t_01cedc38739ae6 18-19,72-74,78-81,85-87,164-165
+  s_a0f9f2f5061f53::t_5631b4f6942b0b 8,13-17,40,42,54,69,77,82-83,166
+docs/development/progress.md
+  s_a0f9f2f5061f53::t_b8941f6da12e4a 3-18
+docs/development/t38-tooling-plan.md
+  s_a0f9f2f5061f53::t_b8941f6da12e4a 3-16
+scripts/unit/progress.test.mjs
+  s_a0f9f2f5061f53::t_01cedc38739ae6 216-219,221-223,225-246,249-252,261-269,273-275,280-283,288-292,296-299,306-335,340-389,398-403,405-406,411-414
+  s_a0f9f2f5061f53::t_e42c035b505130 7-8,211-215,220,224,247-248,253-260,270-272,276-279,284-287,293-295,300-305,336-339,390-397,404,407-410,415-419
+CHANGELOG.md
+  s_a0f9f2f5061f53::t_b8941f6da12e4a 7-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2e26eadd5e5af08261a3e3c1f6de293c43b4ac96",
+  "prompts": {},
+  "sessions": {
+    "s_a0f9f2f5061f53": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24217-30f7-7a03-83dc-aabc5093ac61",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
