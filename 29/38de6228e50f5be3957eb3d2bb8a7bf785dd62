@@ -1,0 +1,52 @@
+scripts/unit/pipeline.mjs
+  s_617627ec73eb36::t_18e32b2b0f7d91 35,126-131
+scripts/unit/run.mjs
+  s_617627ec73eb36::t_18e32b2b0f7d91 20
+docs/development/t38-tooling-plan.md
+  s_617627ec73eb36::t_3dcb2f23e3e021 3-7,10-13,16,22-27
+  s_617627ec73eb36::t_ef5e3e08f0085f 8-9,14-15,17-21
+CHANGELOG.md
+  s_617627ec73eb36::t_78def5ebd5956a 8-10,12-15
+  s_617627ec73eb36::t_611b70c1cc20db 7,11,16-20
+docs/development/t38-workspace-forms.md
+  s_617627ec73eb36::t_5df452216f453f 13-15,188-198,201-206,209-210,216
+  s_617627ec73eb36::t_06ea5a2b235b05 29-30,199-200,207-208,211-215
+  s_617627ec73eb36::t_7631283ba9d0f4 217
+scripts/unit/diagnostics.mjs
+  s_617627ec73eb36::t_fdcc5a43490fa5 9,52,60,87,112-119,126,132-136,149,160,164,167,171-172,176-177
+scripts/unit/progress.test.mjs
+  s_617627ec73eb36::t_7f64ff1cd7f031 328
+docs/development/unit-coverage.md
+  s_617627ec73eb36::t_284ff020250e85 50-69
+  s_617627ec73eb36::t_6874a7b1d63a52 3-49,70-78,1283-1284
+scripts/unit/watchdog.test.mjs
+  s_617627ec73eb36::t_055a28e4a84758 471-472,493
+  s_617627ec73eb36::t_d9fb80173c1d8b 289-292,351-359,361,365-372,389-408,429-432,439-462,473-476,479-483,495-497,512-515,517-518,528-531
+  s_617627ec73eb36::t_e7ecd133f26818 7-9,14,281-288,293-350,360,362-364,373-388,409-428,433-438,463-470,477-478,484-492,494,498-511,516,519-527,532-535
+docs/development/progress.md
+  s_617627ec73eb36::t_63612bf8dc36d3 3-4,6-7,10-11,19-21
+  s_617627ec73eb36::t_c70b0d39f237fa 5,8-9,12-18
+scripts/unit/budgets.mjs
+  s_617627ec73eb36::t_18e32b2b0f7d91 1-38
+scripts/unit/infrastructure.test.mjs
+  s_617627ec73eb36::t_508fa5b84f49ae 458
+scripts/unit/watchdog.mjs
+  s_617627ec73eb36::t_d9fb80173c1d8b 16
+  s_617627ec73eb36::t_18e32b2b0f7d91 3,10,12-15,38,54-57,112,114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2938de6228e50f5be3957eb3d2bb8a7bf785dd62",
+  "prompts": {},
+  "sessions": {
+    "s_617627ec73eb36": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a242a5-5f59-7c02-81b0-46492e3efffe",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
