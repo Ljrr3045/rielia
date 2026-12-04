@@ -1,5 +1,29 @@
 # Delivery progress and decisions
 
+## 2026-12-04 workspace forms F01–F03 — local validation complete
+
+The [workspace form receipt](t38-workspace-forms.md) records root-only exact web
+adoption: 53,336 bytes/SHA `2a499904…`, seven other baselines/six graphs/original
+floors unchanged. The current normal built gate passes **1,425/206**, all 840
+current contexts / 16 floors and real all-scope completion; original 832 comparisons
+remain protected. Infrastructure 46/46 and one sanitized local 17-payload package
+(3,431,544 bytes) pass without upload. The 14/17 raw match, 34 positive-only web hit
+variation, preserved failures and predecessor standard/native qualifications stay
+explicit. No source/test/build/measure/full standard/install/audit/PG/Docker repeat
+in this final release. Publication/current-head CI/Kilo/acceptance remain root gates.
+F04/RHF 7.92.0 are accepted; 14 other templates remain temporary exclusions and full
+T38.4b/T38 remains open.
+
+PR79 bounded scope and PR78 integration repair are accepted at reviewed
+`2e26eadd5e5af08261a3e3c1f6de293c43b4ac96`, merge
+`471e80751aa221f3fce33e209db315bed0dc1026`: CI47403927074 and CI47409559962
+passed 26/26, all 17 payloads byte-identical, native Kilo145297393967 completed.
+Round 2 was 0 critical/0 warnings/2 suggestions, not zero issues/formal approval.
+Both resolved threads retain root-owned T38.5 named-import/readdir mutation-witness
+and malformed path-bearing snapshot assertion debt, alongside PR75's fixture nit.
+Earlier PR78 failures remain historical; full T38.5/6/T38 and all named native,
+provider, authority/provenance and user-omitted Cancel/Leave debts remain open.
+
 ## 2026-12-04 PR79 round 1 — local corrective batch
 
 Both accepted Kilo145268659172 suggestions are corrected together: missing

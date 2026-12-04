@@ -4,6 +4,17 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Implement bounded T38.4b F01 create workspace, F02 invite member and F03 register
+  autonomous agent with RHF-only field ownership, fieldless lifetime/context intent
+  and immutable exact-key recovery. Preserve presentation, bilingual copy, original
+  focus and non-form controls; add 30 behavioral regressions. Root adopts only the
+  exact web numerical baseline. Normal coverage 1,425/206, infrastructure 46/46 and
+  17 exact local sanitized payloads pass without upload. The
+  [receipt](docs/development/t38-workspace-forms.md) preserves source-qualified
+  standard/native/failure evidence, 34 positive-only hit variations, PR79 acceptance
+  and owned T38.5/6 testing debt. Current-head CI/review/acceptance remain due;
+  F04 is accepted, 14 other templates and full T38 stay open.
+
 - Correct both PR79 round-1 progress-helper suggestions: return a fixed bounded
   unknown/not-selected result without filesystem/user-code work or invented
   inventory, and derive per-scope file ceilings from maintained tree limits plus

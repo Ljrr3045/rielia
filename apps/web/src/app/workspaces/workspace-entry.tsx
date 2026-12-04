@@ -1,59 +1,42 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useId } from 'react';
 import type { FormEvent } from 'react';
 import type { Page, WorkspaceCommand, WorkspaceMember, WorkspaceSummary } from '@rielia/contracts';
 import { copy, roleName } from './strings';
 import { BilingualText, cx } from './workspace-ui';
 import type { CommandType } from './strings';
+import type { WorkspaceForms } from './use-workspace-forms';
 import styles from './workspace.module.css';
 export function CreateWorkspaceForm({
   empty,
   disabled,
-  draft,
-  onStage,
+  form,
   onCommand,
 }: {
   empty: boolean;
   disabled: boolean;
-  draft: WorkspaceCommand | null;
-  onStage: (command: WorkspaceCommand) => void;
+  form: WorkspaceForms['workspace'];
   onCommand: (command: WorkspaceCommand) => void;
 }) {
-  const [name, setName] = useState('');
-  const [error, setError] = useState(false);
+  const error = Boolean(form.errors.name);
   const inputId = useId();
   const hintId = useId();
   const errorId = useId();
 
-  useEffect(() => {
-    if (draft?.type === 'create-workspace') {
-      setName(draft.name);
-      setError(false);
-    } else if (draft === null) {
-      setName('');
-      setError(false);
-    }
-  }, [draft]);
-
-  function change(value: string) {
-    setName(value);
-    if (error) setError(false);
-    onStage({ type: 'create-workspace', name: value });
-  }
-
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = name.trim();
-    if (!value) {
-      setError(true);
+    const fields = form.read();
+    if (fields === null) return;
+    const name = fields.name.trim();
+    if (!name) {
+      form.invalid('name');
       return;
     }
-    setError(false);
-    onCommand({ type: 'create-workspace', name: value });
+    onCommand({ type: 'create-workspace', name });
   }
 
-  const form = (
+  const fields = (
     <>
       <p className={styles.sectionBody}>
         <BilingualText value={copy.workspace.createBody} />
@@ -67,14 +50,14 @@ export function CreateWorkspaceForm({
             id={inputId}
             name="workspace-name"
             type="text"
-            value={name}
+            value={form.value.name}
             maxLength={200}
             autoComplete="off"
             required
             disabled={disabled}
             aria-invalid={error}
             aria-describedby={cx(hintId, error ? errorId : null)}
-            onChange={(event) => change(event.currentTarget.value)}
+            {...form.field('name')}
           />
           <p id={hintId} className={styles.fieldHint}>
             <BilingualText value={copy.workspace.nameHint} />
@@ -100,7 +83,7 @@ export function CreateWorkspaceForm({
         <h3 className={styles.subheading}>
           <BilingualText value={copy.workspace.createTitle} />
         </h3>
-        {form}
+        {fields}
       </div>
     );
   }
@@ -114,7 +97,7 @@ export function CreateWorkspaceForm({
         <h2 className={styles.sectionTitle}>
           <BilingualText value={copy.workspace.createTitle} />
         </h2>
-        {form}
+        {fields}
       </div>
     </details>
   );

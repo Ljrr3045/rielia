@@ -1,5 +1,36 @@
 # T36 first unit and coverage delivery
 
+## 2026-12-04 workspace forms — exact web adoption and normal validation
+
+Root adopts only the exact **53,336-byte** web baseline, SHA-256
+`2a4999043b891f9a3e1fd5c5011e7d8306f15c35fdfa652552c744b01966fa0c`, from the
+52,250-byte `5bd67bdc…` baseline. Seven other baselines, six graph inputs and all
+16 original floors remain exact; web L/S/F/B stays 7544/7349/6550/6887. Root
+independently verifies all 832 prior ratio AND absolute-uncovered comparisons,
+79 retained test/helper inputs and 12 byte-exact non-web reports. No omission,
+cohort waiver, floor reduction or feature/full T38 acceptance.
+
+The [workspace form receipt](t38-workspace-forms.md) records F01–F03 ownership,
+source-qualified failures/corrections and the exact five→seven extraction map.
+All original per-file comparisons pass independently. New intent-helper S2/B3
+guard debt remains explicit. Existing F04 is accepted; 14 other templates and all
+T38.5/6/product/native/provider/user-omitted debts remain open.
+
+ONE real normal `pnpm unit:coverage -- --built` passes **1,425/206** in 74.292s,
+all **840 current contexts / 16 floors**, with all four scopes complete and frozen
+build `MhZWFVio3F4u_HxJ83UPW` reused. Digest:
+`e8da1d03b4429a11110ec13568ded33b2c67b38f4117cc1680943511313885ff`.
+Fourteen of 17 outputs equal the captured proposal. Status now comes from the real
+all-scope run; web JSON/LCOV have 34 strictly-positive counter differences across
+four unrelated project owners, cause UNVERIFIED, while maps/masks/summaries/
+manifests/positive-normalized LCOV remain exact. No equality-forcing replay.
+Official infrastructure **46/46** and ONE local sanitized package pass:
+**17 payloads / 3,431,544 bytes**, largest 1,912,114 bytes, exact to normal reports,
+within existing 2MiB/file and 10MiB total bounds; **no upload**. No source/test/build/
+measure/full standard/install/audit/PG/Docker repetition in this final release.
+Publication/current-head CI/native review and acceptance remain root-owned.
+
+
 ## 2026-12-04 PR79 round 1 — bounded progress corrections
 
 This batch addresses both accepted suggestions from completed Kilo145268659172

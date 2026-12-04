@@ -1,5 +1,24 @@
 # T38 tool decisions and compatibility pilot
 
+## 2026-12-04 workspace forms F01–F03 — local validation complete
+
+The [workspace form receipt](t38-workspace-forms.md) records root-only exact web
+adoption: 53,336 bytes/SHA `2a499904…`, seven other baselines/six graphs/original
+floors unchanged. The current normal built gate passes **1,425/206**, all 840
+current contexts / 16 floors and real all-scope completion; original 832 comparisons
+remain protected. Infrastructure 46/46 and one sanitized local 17-payload package
+(3,431,544 bytes) pass without upload. The 14/17 raw match, 34 positive-only web hit
+variation, preserved failures and predecessor standard/native qualifications stay
+explicit. No source/test/build/measure/full standard/install/audit/PG/Docker repeat
+in this final release. Publication/current-head CI/Kilo/acceptance remain root gates.
+F04/RHF 7.92.0 are accepted; 14 other templates remain temporary exclusions and full
+T38.4b/T38 remains open.
+
+The same receipt preserves accepted PR79/PR78 integration facts, both PR79 round 2
+suggestions as owned T38.5 testing debt, PR75's fixture nit and all remaining
+T38.5/6, authority/provenance, native/provider and Cancel/Leave debts.
+Earlier dated checkpoints below retain their source qualifications.
+
 ## 2026-12-04 PR79 round 1 — bounded helper corrections
 
 The [unit receipt](unit-coverage.md#2026-12-04-pr79-round-1--bounded-progress-corrections)

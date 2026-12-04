@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type {
-  LimitedRole,
   Page,
   WorkspaceCommand,
   WorkspaceInvitation,
@@ -20,56 +19,36 @@ import {
   memberName,
   BilingualOption,
 } from './workspace-ui';
+import type { WorkspaceForms } from './use-workspace-forms';
 import styles from './workspace.module.css';
 function InviteForm({
   workspaceId,
   disabled,
-  draft,
-  onStage,
+  form,
   onCommand,
 }: {
   workspaceId: string;
   disabled: boolean;
-  draft: WorkspaceCommand | null;
-  onStage: (command: WorkspaceCommand) => void;
+  form: WorkspaceForms['invitation'];
   onCommand: (command: WorkspaceCommand) => void;
 }) {
-  const [email, setEmail] = useState('');
-  const [role, setRole] = useState<LimitedRole>('member');
-  const [error, setError] = useState(false);
+  const { role } = form.value;
+  const error = Boolean(form.errors.email);
   const emailId = useId();
   const roleId = useId();
   const hintId = useId();
   const errorId = useId();
 
-  useEffect(() => {
-    if (draft?.type === 'invite' && draft.workspaceId === workspaceId) {
-      setEmail(draft.recipientEmail);
-      setRole(draft.role);
-      setError(false);
-    } else if (draft === null) {
-      setEmail('');
-      setRole('member');
-      setError(false);
-    }
-  }, [draft, workspaceId]);
-
-  function change(next: { email: string; role: LimitedRole }) {
-    setEmail(next.email);
-    setRole(next.role);
-    if (error) setError(false);
-    onStage({ type: 'invite', workspaceId, recipientEmail: next.email, role: next.role });
-  }
-
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = email.trim();
-    if (!value) {
-      setError(true);
+    const fields = form.read();
+    if (fields === null) return;
+    const email = fields.email.trim();
+    if (!email) {
+      form.invalid('email');
       return;
     }
-    setError(false);
-    onCommand({ type: 'invite', workspaceId, recipientEmail: value, role });
+    onCommand({ type: 'invite', workspaceId, recipientEmail: email, role: fields.role });
   }
 
   return (
@@ -83,14 +62,14 @@ function InviteForm({
             id={emailId}
             name="invitation-email"
             type="email"
-            value={email}
+            value={form.value.email}
             maxLength={254}
             autoComplete="email"
             required
             disabled={disabled}
             aria-invalid={error}
             aria-describedby={cx(hintId, error ? errorId : null)}
-            onChange={(event) => change({ email: event.currentTarget.value, role })}
+            {...form.field('email')}
           />
           <p id={hintId} className={styles.fieldHint}>
             <BilingualText value={copy.invitations.emailHint} />
@@ -110,7 +89,7 @@ function InviteForm({
             name="invitation-role"
             value={role}
             disabled={disabled}
-            onChange={(event) => change({ email, role: event.currentTarget.value as LimitedRole })}
+            {...form.field('role')}
           >
             {limitedRoles.map((value) => (
               <option key={value} value={value}>
@@ -313,10 +292,10 @@ export function InvitationsSection({
   canAdminister,
   disabled,
   busy,
-  draft,
+  form,
   loadingMore,
-  onStage,
   onCommand,
+  onFormCommand,
   onLoadMore,
 }: {
   workspaceId: string;
@@ -325,10 +304,10 @@ export function InvitationsSection({
   canAdminister: boolean;
   disabled: boolean;
   busy: boolean;
-  draft: WorkspaceCommand | null;
+  form: WorkspaceForms['invitation'];
   loadingMore: boolean;
-  onStage: (command: WorkspaceCommand) => void;
   onCommand: (command: WorkspaceCommand) => void;
+  onFormCommand: (command: WorkspaceCommand) => void;
   onLoadMore: () => void;
 }) {
   if (!canAdminister) return null;
@@ -365,9 +344,8 @@ export function InvitationsSection({
         <InviteForm
           workspaceId={workspaceId}
           disabled={disabled}
-          draft={draft}
-          onStage={onStage}
-          onCommand={onCommand}
+          form={form}
+          onCommand={onFormCommand}
         />
       </div>
 

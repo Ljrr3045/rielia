@@ -13,6 +13,8 @@ import {
   memberName,
   BilingualOption,
 } from './workspace-ui';
+import type { WorkspaceForms } from './use-workspace-forms';
+import type { WorkspaceDraftIntent } from '../../lib/workspace-form-intent';
 import styles from './workspace.module.css';
 type AgentAction =
   { kind: 'state'; state: MemberState } | { kind: 'custodian'; custodianPrincipalId: string };
@@ -21,69 +23,37 @@ function AgentRegistrationForm({
   workspaceId,
   custodians,
   disabled,
-  draft,
-  onStage,
+  form,
   onCommand,
 }: {
   workspaceId: string;
   custodians: readonly WorkspaceMember[];
   disabled: boolean;
-  draft: WorkspaceCommand | null;
-  onStage: (command: WorkspaceCommand) => void;
+  form: WorkspaceForms['agent'];
   onCommand: (command: WorkspaceCommand) => void;
 }) {
-  const [name, setName] = useState('');
-  const [role, setRole] = useState<'member' | 'viewer'>('member');
-  const [custodian, setCustodian] = useState('');
-  const [error, setError] = useState(false);
+  const error = Boolean(form.errors.name || form.errors.custodian);
   const nameId = useId();
   const roleId = useId();
   const custodianId = useId();
   const hintId = useId();
   const errorId = useId();
 
-  useEffect(() => {
-    if (draft?.type === 'register-agent' && draft.workspaceId === workspaceId) {
-      setName(draft.name);
-      setRole(draft.role);
-      setCustodian(draft.custodianPrincipalId);
-      setError(false);
-    } else if (draft === null) {
-      setName('');
-      setRole('member');
-      setCustodian('');
-      setError(false);
-    }
-  }, [draft, workspaceId]);
-
-  function change(next: { name: string; role: 'member' | 'viewer'; custodian: string }) {
-    setName(next.name);
-    setRole(next.role);
-    setCustodian(next.custodian);
-    if (error) setError(false);
-    onStage({
-      type: 'register-agent',
-      workspaceId,
-      name: next.name,
-      role: next.role,
-      custodianPrincipalId: next.custodian,
-    });
-  }
-
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = name.trim();
-    if (!value || !custodian) {
-      setError(true);
+    const fields = form.read();
+    if (fields === null) return;
+    const name = fields.name.trim();
+    if (!name || !fields.custodian) {
+      form.invalid(!name ? 'name' : 'custodian');
       return;
     }
-    setError(false);
     onCommand({
       type: 'register-agent',
       workspaceId,
-      name: value,
-      role,
-      custodianPrincipalId: custodian,
+      name,
+      role: fields.role,
+      custodianPrincipalId: fields.custodian,
     });
   }
 
@@ -109,14 +79,14 @@ function AgentRegistrationForm({
               <input
                 id={nameId}
                 type="text"
-                value={name}
+                value={form.value.name}
                 maxLength={200}
                 autoComplete="off"
                 required
                 disabled={disabled}
                 aria-invalid={error}
                 aria-describedby={cx(hintId, error ? errorId : null)}
-                onChange={(event) => change({ name: event.currentTarget.value, role, custodian })}
+                {...form.field('name')}
               />
               <p id={hintId} className={styles.fieldHint}>
                 <BilingualText value={copy.agents.nameHint} />
@@ -124,7 +94,11 @@ function AgentRegistrationForm({
               {error && (
                 <p id={errorId} className={styles.fieldError} role="alert">
                   <BilingualText
-                    value={name.trim() ? copy.agents.custodianRequired : copy.agents.nameRequired}
+                    value={
+                      form.errors.custodian
+                        ? copy.agents.custodianRequired
+                        : copy.agents.nameRequired
+                    }
                   />
                 </p>
               )}
@@ -135,15 +109,9 @@ function AgentRegistrationForm({
               </label>
               <select
                 id={roleId}
-                value={role}
+                value={form.value.role}
                 disabled={disabled}
-                onChange={(event) =>
-                  change({
-                    name,
-                    role: event.currentTarget.value as 'member' | 'viewer',
-                    custodian,
-                  })
-                }
+                {...form.field('role')}
               >
                 <option value="member">
                   <BilingualOption value={agentRoleName.member} />
@@ -162,10 +130,10 @@ function AgentRegistrationForm({
               </label>
               <select
                 id={custodianId}
-                value={custodian}
+                value={form.value.custodian}
                 disabled={disabled}
                 required
-                onChange={(event) => change({ name, role, custodian: event.currentTarget.value })}
+                {...form.field('custodian')}
               >
                 <option value="">
                   <BilingualOption value={copy.agents.custodianPlaceholder} />
@@ -209,7 +177,7 @@ function AgentCard({
   custodians: readonly WorkspaceMember[];
   canAdminister: boolean;
   disabled: boolean;
-  draft: WorkspaceCommand | null;
+  draft: WorkspaceDraftIntent | null;
   onStage: (command: WorkspaceCommand) => void;
   onCommand: (command: WorkspaceCommand) => void;
 }) {
@@ -485,9 +453,11 @@ export function AgentsSection({
   disabled,
   busy,
   draft,
+  form,
   loadingMore,
   onStage,
   onCommand,
+  onFormCommand,
   onLoadMore,
 }: {
   workspaceId: string;
@@ -496,10 +466,12 @@ export function AgentsSection({
   canAdminister: boolean;
   disabled: boolean;
   busy: boolean;
-  draft: WorkspaceCommand | null;
+  draft: WorkspaceDraftIntent | null;
+  form: WorkspaceForms['agent'];
   loadingMore: boolean;
   onStage: (command: WorkspaceCommand) => void;
   onCommand: (command: WorkspaceCommand) => void;
+  onFormCommand: (command: WorkspaceCommand) => void;
   onLoadMore: () => void;
 }) {
   if (!canAdminister) return null;
@@ -527,9 +499,8 @@ export function AgentsSection({
         workspaceId={workspaceId}
         custodians={custodians}
         disabled={disabled || custodians.length === 0}
-        draft={draft}
-        onStage={onStage}
-        onCommand={onCommand}
+        form={form}
+        onCommand={onFormCommand}
       />
 
       {members.nextCursor !== null && (

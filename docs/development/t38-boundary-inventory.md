@@ -1,5 +1,24 @@
 # T38 maintained-boundary inventory
 
+## 2026-12-04 workspace forms F01–F03 — local validation complete
+
+The [workspace form receipt](t38-workspace-forms.md) records root-only exact web
+adoption: 53,336 bytes/SHA `2a499904…`, seven other baselines/six graphs/original
+floors unchanged. The current normal built gate passes **1,425/206**, all 840
+current contexts / 16 floors and real all-scope completion; original 832 comparisons
+remain protected. Infrastructure 46/46 and one sanitized local 17-payload package
+(3,431,544 bytes) pass without upload. The 14/17 raw match, 34 positive-only web hit
+variation, preserved failures and predecessor standard/native qualifications stay
+explicit. No source/test/build/measure/full standard/install/audit/PG/Docker repeat
+in this final release. Publication/current-head CI/Kilo/acceptance remain root gates.
+F04/RHF 7.92.0 are accepted; 14 other templates remain temporary exclusions and full
+T38.4b/T38 remains open.
+
+The same receipt preserves accepted PR79/PR78 integration facts, both PR79 round 2
+suggestions as owned T38.5 testing debt, PR75's fixture nit and all remaining
+T38.5/6, authority/provenance, native/provider and Cancel/Leave debts.
+Earlier dated checkpoints below retain their source qualifications.
+
 ## 2026-11-28 F04 corrective local gates — coordinator publication gate
 
 The [F04 receipt](t38-project-forms.md#corrective-adoption-and-complete-local-validation)
@@ -706,10 +725,10 @@ presentation remains unchanged unless separately coordinated.
 
 | ID / owner under `apps/web/src/app/` | Templates | Values / draft owner |
 | --- | ---: | --- |
-| F01 `workspaces/workspace-entry.tsx` | 1 | Workspace name; `workspace-controller`/`use-workspace-screen-actions` |
-| F02 `workspaces/workspace-invitations.tsx` | 1 | Recipient/role; same workspace owner |
-| F03 `workspaces/workspace-agents.tsx` | 1 | Agent name/role/custodian; same workspace owner |
-| F04 `projects/project-forms.tsx` | 1 | Local trial: sole RHF `use-project-form-owner.ts`; content hook retains modal/target orchestration, controller retains fieldless intent/immutable commands; current authority [receipt](t38-project-forms.md) has root exact web numerical adoption, normal1,373/204, infrastructure20/20 and17 exact bounded local artifacts; source/F04 acceptance and publication pending |
+| F01 `workspaces/workspace-entry.tsx` | 1 | Local F01 batch: sole RHF field owner; fieldless intent and immutable command/recovery; [receipt](t38-workspace-forms.md), root numerical/delivery gates pending |
+| F02 `workspaces/workspace-invitations.tsx` | 1 | Local F02 batch: recipient/role in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
+| F03 `workspaces/workspace-agents.tsx` | 1 | Local F03 batch: name/role/custodian in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
+| F04 `projects/project-forms.tsx` | 1 | Accepted through PR76/PR77: sole RHF `use-project-form-owner.ts`; content hook retains modal/target orchestration, controller retains fieldless intent/immutable commands; dated [receipts](t38-project-forms.md) retain their source-qualified checks and debt |
 | F05 `projects/task-forms.tsx` | 2 | Task edit and quick capture; same content-form owner |
 | F06 `projects/task-board.tsx` | 1 | Status-column capture; same content-form/controller owner |
 | F07 `projects/task-checklist.tsx` | 2 | Add/edit checklist item; collaboration draft/controller |
