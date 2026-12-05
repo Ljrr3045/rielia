@@ -343,7 +343,7 @@
       "scripts/task-prototype.test.mjs": "1774e77d1cd9382f08b1fdc8585a3b42c533d22ba58a976afd7e4b72a61247ce",
       "scripts/unit/mirror-loader.mjs": "b3ef9e50e56ee2fa0079c794c044efbc6b953d75890b97889bc635e233d93115"
     },
-    "toolsLock": "47e2ac53aafa960f8bfdd01d8d228e524fa36c821499f028db4632221055ba9e"
+    "toolsLock": "4234c32d80843094fc926a954b06575182139393ed4f656b3ff8b7ce1c2b2099"
   },
   "scope": "prototype",
   "total": {

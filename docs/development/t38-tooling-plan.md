@@ -1,5 +1,15 @@
 # T38 tool decisions and compatibility pilot
 
+## 2026-12-05 T38.5 bounded testing batch
+
+The [testing receipt](t38-testing-tooling.md) records exact fast-check adoption in
+the isolated unit graph, four fixed-seed contract properties and the three owned
+PR75/PR79 assertion repairs. RTL remains deferred; a separate one-case browser/axe
+follow-up passes, without maintained browser adoption. Root adopts four current
+provenance-only baselines; normal1,593/208 and local17-report packaging pass with
+measure-exact bytes. Historical pre-unit files stay exact; publication remains gated. PR83 final
+acceptance governs all18 form templates, while full T38 and named debts stay OPEN.
+
 ## 2026-12-05 F10–F12 six-template local migration
 
 The [discovery/sprint form receipt](t38-discovery-sprint-forms.md) records sole RHF

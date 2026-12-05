@@ -588,6 +588,7 @@
     "runtime": "24.22.1",
     "tests": {
       "packages/contracts/test/guards.test.mjs": "647efd493eac3dc6d0fcda7656978b92051f0767b2af36b7940cb04e03d3100c",
+      "packages/contracts/test/input-properties.test.mjs": "efbc523c1d4f81d3f1ed43c9cb5893d4933259927ab3508cae69428c3c89538f",
       "packages/contracts/test/openapi.test.mjs": "2e34951e2fe2f528bbfca863ad601fbe176ed16038c3b986203a77246b6d82be",
       "packages/contracts/test/project-task-schemas.test.mjs": "1986c18a8a6ae02575cac63047602c9e15a74c68bd4422270e589592acef0876",
       "packages/contracts/test/sprint-closure.test.mjs": "bc738150ec626444ccf89f3e5cacb733453328493e6ef3c823722e4c66b50aa1",
@@ -598,7 +599,7 @@
       "packages/contracts/test/workspace-schemas.test.mjs": "d1c7264e7971e91ecd91e9d00606e84eca53239caf0d0ce842c2e0d8595b4671",
       "scripts/unit/mirror-loader.mjs": "b3ef9e50e56ee2fa0079c794c044efbc6b953d75890b97889bc635e233d93115"
     },
-    "toolsLock": "47e2ac53aafa960f8bfdd01d8d228e524fa36c821499f028db4632221055ba9e"
+    "toolsLock": "4234c32d80843094fc926a954b06575182139393ed4f656b3ff8b7ce1c2b2099"
   },
   "scope": "contracts",
   "total": {

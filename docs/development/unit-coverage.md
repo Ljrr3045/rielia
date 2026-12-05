@@ -1,5 +1,16 @@
 # T36 first unit and coverage delivery
 
+## 2026-12-05 T38.5 properties and assertion quality
+
+The [testing receipt](t38-testing-tooling.md) adds exact fast-check4.11.0/pure-rand8.4.2
+only to the isolated unit graph and one four-property contracts file. PR75/PR79
+assertions gain discriminating retained/malformed-filesystem evidence. All208
+source owners/provider/floors stay fixed; four historical pre-unit files stay exact.
+Root independently adopts four current toolsLock/test-provenance proposals with
+zero numerical/floor changes, retaining848 current/840 original comparisons and16
+floors. Normal1,593/208 and17 local reports/3,602,522bytes match measure exactly;
+no upload. All four historical files stay exact; current audit retains1 low/7 moderate.
+
 ## 2026-12-05 F10–F12 exact adoption and local gates
 
 The [six-template receipt](t38-discovery-sprint-forms.md) records RHF adoption and

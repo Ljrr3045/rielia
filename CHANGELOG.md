@@ -4,6 +4,17 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Add exact fast-check4.11.0/pure-rand8.4.2 to isolated unit tooling and four
+  fixed-seed contract properties; repair the three owned PR75/PR79 assertions.
+  [Testing evidence](docs/development/t38-testing-tooling.md) records compatible
+  deferred RTL/browser candidates and the passing corrected browser follow-up.
+  Root adopts exactly four current provenance-only baselines; normal1,593/208
+  and17 local reports/3,602,522bytes match measure exactly, without upload. Four
+  historical pre-unit baselines and production behavior stay unchanged.
+  [Draft PR84](https://github.com/Ljrr3045/rielia/pull/84) publishes the batch;
+  current-head CI/review and acceptance remain pending. PR83
+  accepts all18 form templates under the linked bounded decisions; full T38 stays open.
+
 - Migrate the remaining six F10–F12 discovery/sprint form templates to RHF:
   search/chooser, settings/shared create-edit and estimate/participation. Preserve
   canonical Query/URL ownership, open-time versions and exact submitted/retry
