@@ -10,6 +10,8 @@ export function beginProjectViewObservation() {
     hook: null,
     content: null,
     panel: null,
+    collaboration: null,
+    recovery: null,
     stages: [],
     submits: [],
     closed: false,
@@ -25,6 +27,12 @@ export function beginProjectViewObservation() {
     get panel() {
       return observation.panel;
     },
+    get collaboration() {
+      return observation.collaboration;
+    },
+    get recovery() {
+      return observation.recovery;
+    },
     stages: observation.stages,
     submits: observation.submits,
     stop() {
@@ -33,6 +41,8 @@ export function beginProjectViewObservation() {
       observation.hook = null;
       observation.content = null;
       observation.panel = null;
+      observation.collaboration = null;
+      observation.recovery = null;
       observation.stages.length = 0;
       observation.submits.length = 0;
     },
@@ -66,6 +76,17 @@ export function observeProjectAccessPanel(Component, props) {
   return createElement(Component, props);
 }
 
+/** The actual collaboration component and recovery adapter still handle every intent. */
+export function observeTaskCollaboration(Component, props) {
+  if (active !== null) active.collaboration = props;
+  return createElement(Component, props);
+}
+
+export function observeProjectRecovery(createView, ports) {
+  if (active !== null) active.recovery = ports;
+  return createView(ports);
+}
+
 /** Use the existing native test module boundary, including the normal mirror resolver. */
 export function registerProjectViewObservation() {
   const helper = import.meta.url;
@@ -93,7 +114,13 @@ export function registerProjectViewObservation() {
       const content = /\/src\/app\/projects\/use-project-content-forms\.(?:ts|js)$/.test(
         location.pathname,
       );
-      if (!hook && !panel && !content) return next(url, context);
+      const collaboration = /\/src\/app\/projects\/task-collaboration\.(?:tsx|js)$/.test(
+        location.pathname,
+      );
+      const recovery = /\/src\/app\/projects\/project-recovery\.(?:tsx|js)$/.test(
+        location.pathname,
+      );
+      if (!hook && !panel && !content && !collaboration && !recovery) return next(url, context);
       const original = new URL(url);
       original.searchParams.set(originalTag, '1');
       const real = JSON.stringify(original.href);
@@ -108,7 +135,17 @@ export function registerProjectViewObservation() {
              import { observeProjectContent } from ${observer};
              export * from ${real};
              export function useProjectContentForms(...args) { return observeProjectContent(real(...args)); }`
-          : `import { ProjectAccessPanel as Real } from ${real};
+          : collaboration
+            ? `import { TaskCollaboration as Real } from ${real};
+           import { observeTaskCollaboration } from ${observer};
+           export * from ${real};
+           export function TaskCollaboration(props) { return observeTaskCollaboration(Real, props); }`
+            : recovery
+              ? `import { createProjectRecoveryView as real } from ${real};
+           import { observeProjectRecovery } from ${observer};
+           export * from ${real};
+           export function createProjectRecoveryView(ports) { return observeProjectRecovery(real, ports); }`
+              : `import { ProjectAccessPanel as Real } from ${real};
            import { observeProjectAccessPanel } from ${observer};
            export * from ${real};
            export function ProjectAccessPanel(props) { return observeProjectAccessPanel(Real, props); }`;

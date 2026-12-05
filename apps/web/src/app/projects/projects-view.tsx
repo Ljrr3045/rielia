@@ -414,6 +414,8 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
     confirmClose,
     formAuthorized,
     formAwaitingAuthority,
+    collaborationForm,
+    stageCollaborationCommand,
   } = useProjectContentForms({
     acknowledgeClose,
     privateLifetime: projectTasks.privateLifetime,
@@ -441,6 +443,7 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
     canRestoreProject,
     captureRef,
     collaborationDraft,
+    collaboration: projectTasks.collaboration,
     discardDraft,
     dismissOutcome,
     draft,
@@ -572,12 +575,20 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
     });
   }
 
+  const collaborationReceipt = projectTasks.getTaskFormReceipt();
+  let collaborationStaged = false;
   function stageCollaboration(command: ProjectCommand) {
+    if (
+      !projectTasks.taskFormCallbackCurrent(collaborationReceipt, projectTasks.taskForm, selection)
+    )
+      return;
     lastOutcomeSourceRef.current = 'collaboration';
-    stage(command);
+    collaborationStaged = stageCollaborationCommand(command);
   }
 
   function submitCollaboration() {
+    if (!collaborationStaged) return;
+    collaborationStaged = false;
     lastOutcomeSourceRef.current = 'collaboration';
     void submit();
   }
@@ -594,7 +605,7 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
 
   function discardCollaboration() {
     lastOutcomeSourceRef.current = 'collaboration';
-    discardDraft();
+    discardCurrentDraft();
   }
 
   function collabCommandLabel(command: ProjectCommand | null): string | null {
@@ -801,7 +812,11 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
       <div>
         <TaskDetail
           actionsDisabled={
-            blocked || policyDraft !== null || moveDraft !== null || collaborationDraft !== null
+            blocked ||
+            policyDraft !== null ||
+            moveDraft !== null ||
+            collaborationDraft !== null ||
+            projectTasks.taskForm?.kind === 'collaboration'
           }
           backLabel={
             taskScope === 'mine'
@@ -814,6 +829,7 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
             <>
               <SprintIntegrationTask integration={sprintIntegration} />
               <TaskCollaboration
+                forms={collaborationForm}
                 collaborationSource={lastOutcomeSourceRef.current === 'collaboration'}
                 hook={{
                   collaboration: projectTasks.collaboration,

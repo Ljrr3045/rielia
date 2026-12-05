@@ -518,3 +518,277 @@ test('Owner begin refusal', async (t) => {
   assert.deepEqual(latest.owner.state, fields);
   assert.equal(b.posts().length, 0);
 });
+
+// Released numerical-gap follow-up: exercise the real owner's public ports below
+// the content wrapper, including a retired callback delivered to a successor.
+test('Collab owner retired ports', async (t) => {
+  const b = projectBrowser(t, '?workspace=a&project=p&task=t1');
+  let latest;
+  function Harness() {
+    const canonical = useProjectTasks();
+    const owner = useTaskFormOwner(canonical);
+    latest = { canonical, owner };
+    return null;
+  }
+  await b.render(createElement(Harness));
+  const target = {
+    kind: 'collaboration',
+    form: 'comment-add',
+    workspaceId: 'a',
+    projectId: 'p',
+    taskId: 't1',
+    version: 1,
+  };
+  const pristineTarget = { ...target, form: 'checklist-add' };
+  await act(async () => latest.owner.beginCollaboration(pristineTarget));
+  const pristine = latest.owner.getEditor();
+  assert.equal(latest.canonical.privateLifetime.verified, true);
+  assert.equal(latest.canonical.taskFormPristine(pristine), true);
+  assert.equal(latest.owner.collaboration.state.dirty, false);
+  const captured = latest.owner;
+  const handoffFocus = b.document.createElement('button');
+  b.container.append(handoffFocus);
+  handoffFocus.focus();
+  let opened;
+  let validated;
+  await act(async () => {
+    opened = captured.beginCollaboration(target);
+    captured.changeCollaboration(target, '  Origin **raw**\nbody  ');
+    validated = captured.validateCollaboration(target);
+  });
+  const original = latest.owner.getEditor();
+  assert.equal(original, opened);
+  assert.notEqual(original.generation, pristine.generation);
+  assert.deepEqual(
+    Object.fromEntries(Object.keys(target).map((key) => [key, original[key]])),
+    target,
+  );
+  assert.deepEqual(validated, { editor: original, value: '  Origin **raw**\nbody  ' });
+  assert.equal(latest.owner.collaboration.state.defaults.value, '');
+  assert.equal(
+    latest.owner.collaboration.state.dirty,
+    true,
+    JSON.stringify({
+      value: latest.owner.collaboration.value,
+      state: latest.owner.collaboration.state,
+      validated,
+    }),
+  );
+  assert.deepEqual(latest.owner.collaboration.state.dirtyFields, { value: true });
+  assert.deepEqual(latest.owner.collaboration.state.errors, {});
+  assert.equal(b.document.activeElement, handoffFocus);
+  assert.equal(latest.canonical.draft, null);
+  assert.equal(b.posts().length, 0);
+  const retired = latest.owner;
+  assert.equal(latest.owner.collaboration.value, '  Origin **raw**\nbody  ');
+  await act(async () => latest.owner.changeCollaboration(target, ''));
+  assert.equal(latest.owner.collaboration.value, '');
+  assert.equal(latest.owner.collaboration.state.dirty, false);
+  assert.deepEqual(latest.owner.collaboration.state.dirtyFields, {});
+  assert.deepEqual(latest.owner.collaboration.state.defaults, { value: '' });
+  assert.equal(
+    latest.canonical.taskFormPristine(original),
+    false,
+    'reverting fields keeps the deliberate lifetime intent',
+  );
+  await act(async () => latest.owner.changeCollaboration(target, '  Origin **raw**\nbody  '));
+  assert.equal(latest.owner.collaboration.state.dirty, true);
+  assert.deepEqual(latest.owner.collaboration.state.dirtyFields, { value: true });
+  assert.deepEqual(latest.owner.collaboration.state.defaults, { value: '' });
+  assert.equal(b.document.activeElement, handoffFocus);
+  assert.equal(b.posts().length, 0);
+  await act(async () => latest.canonical.selectTask('t2'));
+  await act(async () => {
+    latest.owner.changeCollaboration({ ...target, taskId: 't2' }, 'Foreign');
+    assert.equal(latest.owner.validateCollaboration(target), null);
+  });
+  assert.equal(latest.owner.collaboration, null, 'foreign selection masks the retained raw fields');
+  assert.equal(latest.canonical.taskForm.taskId, 't1');
+  await act(async () => latest.canonical.returnToDraft());
+  assert.equal(latest.owner.collaboration.value, '  Origin **raw**\nbody  ');
+  await act(async () => latest.canonical.discardDraft());
+  const successor = { ...target, form: 'child' };
+  await act(async () => latest.owner.changeCollaboration(successor, ' '));
+  await act(async () => latest.owner.collaborationBlur());
+  await act(async () => assert.equal(latest.owner.validateCollaboration(successor), null));
+  const owner = latest.owner.getEditor();
+  const fields = globalThis.structuredClone(latest.owner.collaboration.state);
+  assert.notEqual(owner.generation, original.generation);
+  assert.equal(fields.errors.value.type, 'required');
+  const focus = b.document.createElement('button');
+  b.container.append(focus);
+  focus.focus();
+  await act(async () => {
+    retired.changeCollaboration(successor, 'Obsolete overwrite');
+    assert.equal(retired.validateCollaboration(successor), null);
+    latest.owner.blur('title');
+  });
+  assert.equal(latest.owner.getEditor(), owner);
+  assert.equal(latest.owner.collaboration.value, ' ');
+  assert.deepEqual(latest.owner.collaboration.state, fields);
+  assert.equal(b.document.activeElement, focus);
+  assert.equal(latest.canonical.draft, null);
+  assert.equal(b.posts().length, 0);
+});
+
+// A deliberate valid submit can race a real selection change at the existing
+// stage boundary. The immutable candidate must be refused before any transport.
+test('Collab stage selection fence', async (t) => {
+  let changeSelection = false;
+  const b = await mountProjectInteractions(t, {
+    search: '?workspace=a&project=p&task=t1',
+    beforeStage(canonical) {
+      if (changeSelection) void canonical.selectTask('t2');
+    },
+  });
+  const target = {
+    kind: 'collaboration',
+    form: 'comment-add',
+    workspaceId: 'a',
+    projectId: 'p',
+    taskId: 't1',
+    version: 1,
+  };
+  await act(async () =>
+    b.state.content.collaborationForm.change(target, '  Kept **raw**\nMarkdown  '),
+  );
+  await act(async () => b.state.content.collaborationForm.blur());
+  const fields = globalThis.structuredClone(b.state.content.collaborationFormState);
+  const owner = b.state.canonical.taskForm;
+  changeSelection = true;
+  await act(async () => b.state.content.collaborationForm.submit(target));
+  assert.equal(b.state.canonical.selection.taskId, 't2');
+  assert.equal(b.state.canonical.taskForm, owner);
+  assert.equal(b.state.canonical.draft, null);
+  assert.equal(b.state.lastCommandRef.current, null);
+  assert.deepEqual(b.stagedCommands, [
+    {
+      type: 'add-comment',
+      workspaceId: 'a',
+      projectId: 'p',
+      taskId: 't1',
+      expectedVersion: 1,
+      body: '  Kept **raw**\nMarkdown  ',
+    },
+  ]);
+  assert.equal(b.posts().length, 0);
+  changeSelection = false;
+  await act(async () => b.state.content.resumeCurrentDraft());
+  await b.framesUntilIdle();
+  assert.equal(b.state.canonical.selection.taskId, 't1');
+  assert.equal(b.state.content.collaborationForm.value, '  Kept **raw**\nMarkdown  ');
+  assert.deepEqual(b.state.content.collaborationFormState, fields);
+  assert.equal(b.posts().length, 0);
+});
+
+// Current authority must agree at the controller command port as well as at the
+// visible form port; a failed section read or an archived task cannot submit it.
+for (const unavailable of ['section', 'archive'])
+  test(`Collab command eligibility ${unavailable}`, async (t) => {
+    const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p&task=t1' });
+    const target = {
+      kind: 'collaboration',
+      form: 'comment-add',
+      workspaceId: 'a',
+      projectId: 'p',
+      taskId: 't1',
+      version: 1,
+    };
+    const body = '  Retained **body**\nwith spaces  ';
+    await act(async () => b.state.content.collaborationForm.change(target, body));
+    await act(async () => b.state.content.collaborationForm.blur());
+    const owner = b.state.canonical.taskForm;
+    const fields = globalThis.structuredClone(b.state.content.collaborationFormState);
+    assert.equal(b.state.canonical.taskFormCurrent(owner, true), true);
+    if (unavailable === 'archive') {
+      const archived = task(1, 'a', 'p', 2);
+      archived.archivedAt = '2026-11-06T11:59:00.000Z';
+      archived.capabilities = { canEdit: false, canArchive: false, canRestore: true };
+      b.server.responses.set('/api/v1/workspaces/a/projects/p/tasks/t1', archived);
+      await act(async () => b.state.canonical.refresh());
+      assert.equal(b.state.canonical.task.archivedAt, archived.archivedAt);
+    } else {
+      const failed = b.server.holdNext('/api/v1/workspaces/a/projects/p/tasks/t1/comments');
+      let refresh;
+      await act(async () => {
+        refresh = b.state.canonical.refresh();
+      });
+      await act(async () => {
+        failed.resolve(Response.json({ code: 'UNAVAILABLE' }, { status: 503 }));
+        await refresh;
+      });
+      assert.equal(b.state.canonical.collaboration.comments.status, 'error');
+    }
+    assert.equal(b.state.content.canResumeDraft, false);
+    assert.equal(b.state.canonical.taskFormCurrent(owner, true), false);
+    await act(async () => {
+      b.state.content.collaborationForm.submit(target);
+      assert.equal(
+        b.state.canonical.stage(
+          {
+            type: 'add-comment',
+            workspaceId: 'a',
+            projectId: 'p',
+            taskId: 't1',
+            expectedVersion: 1,
+            body,
+          },
+          owner,
+        ),
+        false,
+      );
+    });
+    assert.equal(b.state.canonical.taskForm, owner);
+    assert.equal(b.state.content.collaborationForm.value, body);
+    assert.deepEqual(b.state.content.collaborationFormState, fields);
+    assert.equal(b.state.canonical.draft, null);
+    assert.equal(b.posts().length, 0);
+  });
+
+// A form command retained after the real registered field owner is replaced is
+// not a controller-only action. Its body cannot authorize reconstruction/discard.
+test('Collab form command missing owner', async (t) => {
+  const b = await mountProjectInteractions(t, { search: '?workspace=a&project=p&task=t1' });
+  const target = {
+    kind: 'collaboration',
+    form: 'comment-add',
+    workspaceId: 'a',
+    projectId: 'p',
+    taskId: 't1',
+    version: 1,
+  };
+  await act(async () => b.state.content.collaborationForm.change(target, '  Captured **body**  '));
+  b.server.mutate = () => Response.json({ code: 'INVALID_INPUT' }, { status: 400 });
+  await act(async () => b.state.content.collaborationForm.submit(target));
+  const command = b.state.canonical.collaborationDraft;
+  const first = b.posts()[0];
+  const old = b.state.content;
+  let release;
+  await act(async () => {
+    release = b.state.canonical.registerTaskForm({ current: () => null, retire() {} });
+  });
+  assert.equal(b.state.canonical.taskForm, null);
+  assert.equal(b.state.content.collaborationFormState, null);
+  assert.equal(
+    b.state.canonical.taskFormCallbackCurrent(
+      b.state.canonical.getTaskFormReceipt(),
+      null,
+      b.state.canonical.selection,
+      command,
+    ),
+    false,
+  );
+  await act(async () => {
+    b.state.content.discardCurrentDraft();
+    b.state.content.collaborationForm.begin(target);
+    b.state.content.collaborationForm.submit(target);
+    old.collaborationForm.discard();
+    old.collaborationForm.submit(target);
+  });
+  assert.equal(b.state.canonical.collaborationDraft, command);
+  assert.equal(b.state.content.collaborationForm.editor, null);
+  assert.equal(b.posts().length, 1);
+  assert.equal(first.options.body, b.posts()[0].options.body);
+  assert.equal(JSON.parse(first.options.body).body, '  Captured **body**  ');
+  await act(async () => release());
+});

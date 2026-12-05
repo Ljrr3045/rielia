@@ -434,7 +434,12 @@ export function createProjectTaskController(options: {
     command?.type === 'create-project' || command?.type === 'edit-project' ? command : null;
   let taskFormReceipt: ProjectCommandReceipt = Object.freeze({});
   const taskFormCommand = (command: ProjectCommand | null) =>
-    command?.type === 'edit-task' || command?.type === 'create-task' ? command : null;
+    command &&
+    (command.type === 'edit-task' ||
+      command.type === 'create-task' ||
+      isCollaborationCommand(command))
+      ? command
+      : null;
   function retireTaskForm() {
     taskFormReceipt = Object.freeze({});
     taskEditor.retire();
@@ -586,7 +591,10 @@ export function createProjectTaskController(options: {
         (!('projectId' in command) || command.projectId === next.selection.projectId) &&
         (!('taskId' in command) ||
           command.taskId === next.selection.taskId ||
-          (command.type === 'move-task' && next.selection.taskId === null))
+          (command.type === 'move-task' && next.selection.taskId === null)) &&
+        (command.type !== 'create-task' ||
+          command.fields.parentTaskId === undefined ||
+          command.fields.parentTaskId === next.selection.taskId)
       : !contentEditor ||
         (contentEditor.kind === 'project-create' || contentEditor.kind === 'project-edit'
           ? projectEditorMatches(contentEditor, next.selection)
@@ -722,8 +730,52 @@ export function createProjectTaskController(options: {
           !control.pending &&
           !retry &&
           taskFormMatches(value, control.selection) &&
+          (value.kind !== 'collaboration' || collaborationFormReady(value)) &&
           !editor.get() &&
           (!navigationBlocker || navigationBlocker.getGuard() === 'none')))
+    );
+  }
+  function collaborationFormReady(value: Extract<TaskFormIntent, { kind: 'collaboration' }>) {
+    const resources = query.resources();
+    const project = resources.project;
+    const task = resources.task;
+    if (
+      project.status !== 'ready' ||
+      project.stale ||
+      project.data?.archivedAt !== null ||
+      task.status !== 'ready' ||
+      task.stale ||
+      task.data?.id !== value.taskId ||
+      task.data.archivedAt !== null
+    )
+      return false;
+    const slot =
+      value.form === 'child'
+        ? resources.relations
+        : value.form.startsWith('checklist')
+          ? resources.checklist
+          : resources.comments;
+    if (slot.status !== 'ready' || slot.stale || !slot.data) return false;
+    if (value.form === 'child')
+      return (
+        resources.relations.data?.capabilities.canCreate === true &&
+        resources.relations.data.parent === null
+      );
+    if (value.form === 'checklist-add')
+      return resources.checklist.data?.capabilities.canCreate === true;
+    if (value.form === 'checklist-edit')
+      return (
+        resources.checklist.data?.capabilities.canEdit === true &&
+        resources.checklist.data.items.some(
+          (item) => item.id === value.itemId && item.capabilities.canEdit,
+        )
+      );
+    if (value.form === 'comment-add')
+      return resources.comments.data?.capabilities.canCreate === true;
+    return (
+      resources.comments.data?.items.some(
+        (item) => item.id === value.commentId && item.capabilities.canEdit,
+      ) === true
     );
   }
   function taskFormCallbackCurrent(
@@ -732,15 +784,29 @@ export function createProjectTaskController(options: {
     selection?: ProjectTaskSelection,
     command?: ProjectCommand,
   ) {
+    const currentCommand = taskFormCommand(control.draft);
+    const controllerOnlyCommand =
+      command !== undefined &&
+      (command.type === 'set-task-parent' ||
+        command.type === 'move-checklist-item' ||
+        command.type === 'remove-checklist-item' ||
+        (command.type === 'edit-checklist-item' &&
+          command.text === undefined &&
+          command.completed !== undefined));
     return (
       !disposed &&
       receipt === taskFormReceipt &&
-      (command === undefined || taskFormCommand(control.draft) === command) &&
+      (command === undefined || currentCommand === command) &&
       (!selection ||
         (selection.workspaceId === control.selection.workspaceId &&
           selection.projectId === control.selection.projectId &&
           selection.taskId === control.selection.taskId)) &&
-      (value ? taskFormCurrent(value) : !taskEditor.get() && !taskFormCommand(control.draft))
+      (value
+        ? taskFormCurrent(value)
+        : !taskEditor.get() &&
+          (currentCommand === null ||
+            // A form-backed command cannot stand in for its missing field owner.
+            (controllerOnlyCommand && fresh() && !scopeVerifying)))
     );
   }
   function taskFormPristine(value: TaskFormIntent) {
@@ -1039,7 +1105,8 @@ export function createProjectTaskController(options: {
   ) {
     if (!fresh() || !state.selection.taskId) return;
     bindResources();
-    await query.read(collection, append && query.resources()[collection].data !== null);
+    if (append) await query.readNext(collection);
+    else await query.read(collection);
     if (current(request)) publish(control);
   }
   async function load(request: { generation: number; signal: AbortSignal }) {
@@ -1504,7 +1571,10 @@ export function createProjectTaskController(options: {
       (!('projectId' in command) || command.projectId === state.selection.projectId) &&
       (!('taskId' in command) ||
         command.taskId === state.selection.taskId ||
-        (command.type === 'move-task' && state.selection.taskId === null))
+        (command.type === 'move-task' && state.selection.taskId === null)) &&
+      (command.type !== 'create-task' ||
+        command.fields.parentTaskId === undefined ||
+        command.fields.parentTaskId === state.selection.taskId)
     );
   }
   function actionReady(command: ProjectCommand, recovery = false) {
@@ -1562,7 +1632,9 @@ export function createProjectTaskController(options: {
     capturedEditor?: ProjectEditorIntent | TaskFormIntent,
   ): boolean {
     const taskOwner =
-      capturedEditor?.kind === 'task-edit' || capturedEditor?.kind === 'task-capture'
+      capturedEditor &&
+      capturedEditor.kind !== 'project-create' &&
+      capturedEditor.kind !== 'project-edit'
         ? capturedEditor
         : null;
     if (taskOwner) {
@@ -1821,7 +1893,12 @@ export function createProjectTaskController(options: {
       resultLease = receiptLease(command, request);
       if (command.type === 'create-project' || command.type === 'edit-project')
         retireProjectEditor();
-      if (command.type === 'create-task' || command.type === 'edit-task') retireTaskForm();
+      if (
+        command.type === 'create-task' ||
+        command.type === 'edit-task' ||
+        isCollaborationCommand(command)
+      )
+        retireTaskForm();
       publish({
         ...control,
         pending: null,
@@ -2102,7 +2179,12 @@ export function createProjectTaskController(options: {
     )
       return;
     editor.rebase(conflict.version);
-    taskEditor.rebase(conflict.version);
+    taskEditor.rebase(
+      conflict.version,
+      draft.type === 'edit-comment'
+        ? { commentVersion: state.commentConflict!.version }
+        : undefined,
+    );
     publish({
       ...control,
       draft: {
@@ -2633,7 +2715,12 @@ export function createProjectTaskController(options: {
         {
           workspaceId: command.workspaceId,
           projectId: 'projectId' in command ? command.projectId : null,
-          taskId: 'taskId' in command ? command.taskId : null,
+          taskId:
+            'taskId' in command
+              ? command.taskId
+              : command.type === 'create-task'
+                ? (command.fields.parentTaskId ?? null)
+                : null,
         },
         metadata,
       );

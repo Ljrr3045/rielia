@@ -778,3 +778,106 @@ for (const replacement of ['selection', 'epoch'])
     assert.equal(f.owner.resources().project.data, null);
     assert.equal(f.calls.find((call) => call.name === 'task').args.at(-1).aborted, false);
   });
+
+test('Collaboration explicit root and tail recovery', async (t) => {
+  let rootFailure = false;
+  let tailFailure = false;
+  const cursors = [];
+  const f = fixture(t, {
+    collaboration: async (w, p, id, name, _signal, cursor) => {
+      cursors.push(cursor ?? null);
+      if ((!cursor && rootFailure) || (cursor && tailFailure)) throw new ProjectTaskFailure(503);
+      return {
+        workspaceId: w,
+        projectId: p,
+        taskId: id,
+        revision: 1,
+        capabilities: { canCreate: true },
+        total: 2,
+        nextCursor: cursor ? null : 'tail',
+        items: [{ id: cursor ? 'tail-comment' : 'root-comment' }],
+      };
+    },
+  });
+  await f.owner.read('workspace');
+  await f.owner.read('project');
+  await f.owner.read('task');
+  await f.owner.read('comments');
+  rootFailure = true;
+  await f.owner.read('comments');
+  assert.equal(f.owner.resources().comments.status, 'error');
+  assert.deepEqual(
+    f.owner.resources().comments.data.items.map((item) => item.id),
+    ['root-comment'],
+  );
+  rootFailure = false;
+  await f.owner.readNext('comments');
+  assert.equal(f.owner.resources().comments.status, 'ready');
+  assert.deepEqual(
+    cursors,
+    [null, null, null],
+    'root failure retries the root even with a retained tail cursor',
+  );
+  tailFailure = true;
+  await f.owner.readNext('comments');
+  assert.equal(f.owner.resources().comments.stale, true);
+  tailFailure = false;
+  await f.owner.readNext('comments');
+  assert.deepEqual(cursors, [null, null, null, 'tail', 'tail']);
+  assert.deepEqual(
+    f.owner.resources().comments.data.items.map((item) => item.id),
+    ['root-comment', 'tail-comment'],
+  );
+  assert.equal(f.owner.resources().comments.stale, false);
+});
+
+test('Collaboration next preserves changed and replacement fences', async (t) => {
+  let changed = false;
+  let delayed = null;
+  const f = fixture(t, {
+    collaboration: async (w, p, id, _name, _signal, cursor) => {
+      if (delayed) return delayed.promise;
+      if (changed) throw new ProjectTaskFailure(409, 'page-changed');
+      return {
+        workspaceId: w,
+        projectId: p,
+        taskId: id,
+        revision: 1,
+        capabilities: { canCreate: true },
+        total: 2,
+        nextCursor: cursor ? null : 'tail',
+        items: [{ id: cursor ? 'tail-comment' : 'root-comment' }],
+      };
+    },
+  });
+  await f.owner.read('workspace');
+  await f.owner.read('project');
+  await f.owner.read('task');
+  await f.owner.read('comments');
+  changed = true;
+  await f.owner.readNext('comments');
+  const count = f.calls.length;
+  assert.equal(f.owner.resources().comments.status, 'changed');
+  await f.owner.readNext('comments');
+  assert.equal(f.calls.length, count);
+  changed = false;
+  await f.owner.read('comments');
+  delayed = held();
+  const pending = f.owner.readNext('comments');
+  f.owner.cancel();
+  f.owner.select(selection({ taskId: 'replacement' }));
+  delayed.resolve({
+    workspaceId: 'w',
+    projectId: 'p',
+    taskId: 't',
+    revision: 1,
+    capabilities: { canCreate: true },
+    items: [{ id: 'obsolete' }],
+    total: 2,
+    nextCursor: null,
+  });
+  await pending;
+  assert.equal(f.owner.resources().comments.data, null);
+  assert.equal(f.owner.resources().comments.status, 'idle');
+  assert.deepEqual(f.denials, []);
+});

@@ -1,5 +1,51 @@
 # T38 maintained-boundary inventory
 
+## 2026-12-05 collaboration field ownership
+
+[PR81 final acceptance](https://github.com/Ljrr3045/rielia/pull/81#issuecomment-7434627141)
+accepts F05/F06 at reviewed `f8bf8c3e`, merged `0ae3b02e`, identical reviewed tree,
+reviewed-head CI47494419381 and exact-merge CI47496069467 each26/26, native
+Kilo145597624858 No Issues Found / Merge with eight findings resolved. No formal
+GitHub APPROVED is claimed; the own-PR ownership exception remains qualified.
+
+The [new collaboration receipt](t38-collaboration-forms.md) bounds exactly five
+F07–F09 templates: sole RHF values/defaults/dirty/touched/errors, shared fieldless
+lifetime and immutable submitted commands. A coordinator-released inherited
+section-retry dispatch correction reuses existing Query `readNext` guards, with
+accepted-base RED and focused GREEN evidence. Local implementation and bounded verification are complete: affected447/450 plus
+three EPERM-only cases retried3/3, final composition/Query121/121 and appended
+child control1/1, resumed standard stages, final build and five-control EN/ES
+native evidence are recorded with their failures and fixture limits. The first
+canonical measure passes1,547/208 and16 floors but fails13/848 published and1/840
+original owner comparisons. Its sealed proposal is NOT ADOPTABLE; the linked
+receipt records each miss. The released test-only follow-up adds nine public-seam
+cases:7/9 initially pass, then two real-control RED witnesses justify a separately
+released two-owner Discard repair. Ten focused cases, the complete461 affected
+cases, two discriminator cases and one project-authority extension pass. Affected
+checks, one replacement web build and bounded EN1440/ES390 native recovery with
+two exact rejected writes pass; resources are stopped. The changed-input measure
+passes1,559/208,840/840 original comparisons and16 floors, but847/848 published
+comparisons leave one added same-event pristine-handoff branch unexecuted. Its
+54,538-byte candidate is NOT ADOPTABLE. Its released real-hook extension reproduces
+same-event successor `dirty:false` despite changed raw/default fields. The owner
+suite passes42/43 and a focused RED confirms it. The subsequently released minimal
+RHF subscription repair passes127 owner/composition cases, affected checks, one
+replacement build and bounded first-input/raw recovery native checks. Both REDs,
+failed measurements and native limits remain preserved. The final built measure
+passes1,559/208, all848 published/840 original ratio-and-uncovered comparisons and
+16 floors. Root independently adopts only the exact54,538-byte `fd2f3c7f…` web
+baseline; seven other files/floors stay exact. Released normal1,559/208,
+infrastructure55/55 and local17-report/3,568,814-byte packaging pass, without upload.
+Fifteen normal outputs are measure-exact; web raw JSON/LCOV have ten positive-only
+slots in one owner, with exact maps/masks/summaries/manifests/normalized LCOV and
+cause UNVERIFIED. Source/test/build/graph identities, the unchanged Prisma audit
+supplement and generated-fixture identity are reconciled. The complete local batch
+uses both real Git hooks; coordinator publication/current-head CI/review/acceptance
+remain separate. No adoption, final local gate or publication/
+review/acceptance is claimed.
+Six F10–F12 templates, full T38 and all named testing/toolchain/dependency/
+provider/native/authority/provenance/product/Cancel-Leave debts stay open.
+
 ## 2026-12-05 PR81 round1 corrective batch — local gates complete
 
 [PR81](https://github.com/Ljrr3045/rielia/pull/81) is Draft after completed native
@@ -783,11 +829,11 @@ presentation remains unchanged unless separately coordinated.
 | F02 `workspaces/workspace-invitations.tsx` | 1 | Accepted PR80 F02: recipient/role in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
 | F03 `workspaces/workspace-agents.tsx` | 1 | Accepted PR80 F03: name/role/custodian in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
 | F04 `projects/project-forms.tsx` | 1 | Accepted through PR76/PR77: sole RHF `use-project-form-owner.ts`; content hook retains modal/target orchestration, controller retains fieldless intent/immutable commands; dated [receipts](t38-project-forms.md) retain their source-qualified checks and debt |
-| F05 `projects/task-forms.tsx` | 2 | Task edit and quick capture; sole RHF task-form owner, fieldless controller intent; [current receipt](t38-task-forms.md), PR81 round1 seven-finding corrective batch locally verified; root exact-byte adoption, normal1,509/208, infrastructure55 and local17-report package pass; [corrective receipt](t38-task-forms.md#pr81-round1-corrective-batch); changed-head publication/CI/review/acceptance pending |
-| F06 `projects/task-board.tsx` | 1 | Status-column capture; independent RHF capture identity, fieldless controller intent; [current receipt](t38-task-forms.md), PR81 round1 seven-finding corrective batch locally verified; root exact-byte adoption, normal1,509/208, infrastructure55 and local17-report package pass; [corrective receipt](t38-task-forms.md#pr81-round1-corrective-batch); changed-head publication/CI/review/acceptance pending |
-| F07 `projects/task-checklist.tsx` | 2 | Add/edit checklist item; collaboration draft/controller |
-| F08 `projects/task-comments.tsx` | 2 | Add/edit own comment; collaboration draft/controller |
-| F09 `projects/task-relations.tsx` | 1 | Child-task capture; collaboration draft/controller. Parent picker uses separate non-form controls/local selected ID |
+| F05 `projects/task-forms.tsx` | 2 | Accepted PR81: sole RHF task edit/quick owner, fieldless lifetime and immutable command/recovery; [final acceptance and dated receipts](t38-task-forms.md) |
+| F06 `projects/task-board.tsx` | 1 | Accepted PR81: independent RHF status-column owner and captured surface/status; [final acceptance and dated receipts](t38-task-forms.md) |
+| F07 `projects/task-checklist.tsx` | 2 | Local bounded migration; root numerical adoption and local gates complete, coordinator delivery/review pending: independent RHF add/edit stores, fieldless task-form lifetime and explicit submitted commands; [receipt](t38-collaboration-forms.md) |
+| F08 `projects/task-comments.tsx` | 2 | Local bounded migration; root numerical adoption and local gates complete, coordinator delivery/review pending: independent RHF add/edit stores, captured task/comment versions and raw Markdown; [receipt](t38-collaboration-forms.md) |
+| F09 `projects/task-relations.tsx` | 1 | Local bounded migration; root numerical adoption and local gates complete, coordinator delivery/review pending: independent RHF child title, captured parent/scope/version; parent picker remains separate non-form controls; [receipt](t38-collaboration-forms.md) |
 | F10 `projects/task-discovery.tsx` | 2 | Search and create-task project chooser; project controller/location. Filter controls are non-form |
 | F11 `projects/sprints/sprint-forms.tsx` | 2 | Settings and create/edit sprint; `lib/sprint-form-state.ts` + integration hook |
 | F12 `projects/sprints/sprint-task-planning.tsx` | 2 | Estimate and participation; same sprint form/integration owner |

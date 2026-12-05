@@ -5,7 +5,7 @@ import type { ProjectCommand, Task, TaskReference } from '@rielia/contracts';
 import { FeedbackPanel } from './feedback';
 import { Badge, ConfirmBox, IconArrowLeft, StatusMark, useLocale } from './project-ui';
 import { copy, statusName } from './strings';
-import type { TaskRelationsPort } from './task-collaboration-view';
+import type { TaskRelationsPort, CollaborationFormBindings } from './task-collaboration-view';
 import styles from './projects.module.css';
 
 function referenceLink(
@@ -44,13 +44,14 @@ function referenceLink(
 
 export function TaskRelations({
   hook,
-  onDiscard,
+  forms,
   onStage,
   onSubmit,
   projectArchived,
   task,
 }: {
   hook: TaskRelationsPort;
+  forms: CollaborationFormBindings;
   onDiscard: () => void;
   onStage: (command: ProjectCommand) => void;
   onSubmit: () => void;
@@ -65,10 +66,8 @@ export function TaskRelations({
   const archived = projectArchived || task.archivedAt !== null;
   const ownDraft = hook.collaborationDraft?.taskId === task.id ? hook.collaborationDraft : null;
   const childDraft =
-    hook.draft?.type === 'create-task' &&
-    hook.draft.projectId === task.projectId &&
-    hook.draft.fields.parentTaskId === task.id
-      ? hook.draft
+    forms.editor?.form === 'child' && forms.editor.taskId === task.id
+      ? { ...forms.editor, fields: { title: forms.value } }
       : null;
   const retrying =
     hook.collaborationRetryTarget !== null ||
@@ -77,7 +76,7 @@ export function TaskRelations({
   const otherDraft = hook.draftGuard.kind !== 'none' && !childDraft && !ownDraft;
   const stale = slot.stale || slot.status !== 'ready';
   const disabled = archived || pending || retrying || stale || otherDraft;
-  const draftLocked = ownDraft !== null || childDraft !== null;
+  const draftLocked = ownDraft !== null || (childDraft !== null && forms.active);
   const readOnly =
     archived ||
     (relations !== null &&
@@ -149,28 +148,14 @@ export function TaskRelations({
     onSubmit();
   }
 
-  function stageChild(title: string) {
-    if (!relations?.capabilities.canCreate || disabled || ownDraft !== null) return;
-    if (title.trim().length === 0) {
-      if (childDraft !== null) onDiscard();
-      return;
-    }
-    onStage({
-      type: 'create-task',
-      workspaceId: task.workspaceId,
-      projectId: task.projectId,
-      fields: {
-        title,
-        parentTaskId: task.id,
-        expectedParentVersion: task.version,
-      },
-    });
-  }
-
-  function submitChild() {
-    if (childDraft === null || childDraft.fields.title.trim().length === 0 || disabled) return;
-    onSubmit();
-  }
+  const childTarget = {
+    kind: 'collaboration' as const,
+    form: 'child' as const,
+    workspaceId: task.workspaceId,
+    projectId: task.projectId,
+    taskId: task.id,
+    version: task.version,
+  };
 
   if (relations === null) {
     return (
@@ -299,10 +284,11 @@ export function TaskRelations({
 
       {!readOnly && !archived && parent === null && relations.capabilities.canCreate && (
         <form
+          tabIndex={-1}
           className={styles.collabInlineForm}
           onSubmit={(event) => {
             event.preventDefault();
-            submitChild();
+            if (!disabled) forms.submit(childTarget);
           }}
         >
           <label className={styles.srOnly} htmlFor="collab-child-title">
@@ -312,14 +298,23 @@ export function TaskRelations({
             disabled={disabled}
             id="collab-child-title"
             maxLength={300}
-            onChange={(event) => stageChild(event.currentTarget.value)}
+            aria-invalid={childDraft !== null && forms.invalid}
+            onFocus={() => {
+              if (!disabled) forms.begin(childTarget);
+            }}
+            onBlur={forms.blur}
+            onChange={(event) => {
+              if (!disabled) forms.change(childTarget, event.currentTarget.value);
+            }}
             placeholder={copy.collaboration.addChildPlaceholder[lang]}
             type="text"
             value={childDraft?.fields.title ?? ''}
           />
           <button
             className={styles.secondary}
-            disabled={disabled || childDraft === null}
+            disabled={
+              disabled || childDraft === null || childDraft.fields.title.trim().length === 0
+            }
             type="submit"
           >
             {childDraft !== null && pending

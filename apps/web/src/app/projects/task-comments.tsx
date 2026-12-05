@@ -6,18 +6,17 @@ import { AgentBadge, IconEdit, useLocale } from './project-ui';
 import { TaskDescription } from './task-description';
 import { copy } from './strings';
 import { formatTimestamp, provenanceLabel } from './task-collaboration-shared';
-import type { TaskCommentsPort } from './task-collaboration-view';
+import type { TaskCommentsPort, CollaborationFormBindings } from './task-collaboration-view';
 import styles from './projects.module.css';
 
 export function TaskComments({
   hook,
-  onDiscard,
-  onStage,
-  onSubmit,
+  forms,
   projectArchived,
   task,
 }: {
   hook: TaskCommentsPort;
+  forms: CollaborationFormBindings;
   onDiscard: () => void;
   onStage: (command: ProjectCommand) => void;
   onSubmit: () => void;
@@ -31,66 +30,34 @@ export function TaskComments({
   const archived = projectArchived || task.archivedAt !== null;
   const stale = slot.stale || slot.status !== 'ready';
   const retrying = hook.collaborationRetryTarget !== null;
-  const collaborationDraft =
-    hook.collaborationDraft?.taskId === task.id ? hook.collaborationDraft : null;
-  const addDraft = collaborationDraft?.type === 'add-comment' ? collaborationDraft : null;
-  const editDraft = collaborationDraft?.type === 'edit-comment' ? collaborationDraft : null;
+  const editor = forms.editor?.taskId === task.id ? forms.editor : null;
+  const addDraft = editor?.form === 'comment-add' ? { ...editor, body: forms.value } : null;
+  const editDraft = editor?.form === 'comment-edit' ? { ...editor, body: forms.value } : null;
   const otherDraft = hook.draftGuard.kind !== 'none' && addDraft === null && editDraft === null;
-  const disabled = archived || pending || retrying || stale || otherDraft;
+  const disabled =
+    archived ||
+    pending ||
+    retrying ||
+    stale ||
+    otherDraft ||
+    (editDraft !== null &&
+      data?.items.some(
+        (comment) => comment.id === editDraft.commentId && comment.capabilities.canEdit,
+      ) !== true) ||
+    (addDraft !== null && data?.capabilities.canCreate !== true);
   const canCreate = data?.capabilities.canCreate === true && !archived;
 
-  function stageAdd(body: string) {
-    if (!canCreate || disabled) return;
-    if (body.trim().length === 0) {
-      if (addDraft !== null) onDiscard();
-      return;
-    }
-    onStage({
-      type: 'add-comment',
-      workspaceId: task.workspaceId,
-      projectId: task.projectId,
-      taskId: task.id,
-      expectedVersion: task.version,
-      body,
-    });
-  }
-
-  function startEdit(commentId: string, body: string) {
-    if (archived || pending || stale || otherDraft || editDraft !== null || addDraft !== null)
-      return;
-    onStage({
-      type: 'edit-comment',
-      workspaceId: task.workspaceId,
-      projectId: task.projectId,
-      taskId: task.id,
-      expectedVersion: task.version,
-      commentId,
-      expectedCommentVersion: data?.items.find((comment) => comment.id === commentId)?.version ?? 1,
-      body,
-    });
-  }
-
-  function stageEdit(commentId: string, body: string) {
-    if (archived || pending || stale || addDraft !== null) return;
-    if (editDraft?.commentId !== commentId) return;
-    onStage({
-      type: 'edit-comment',
-      workspaceId: task.workspaceId,
-      projectId: task.projectId,
-      taskId: task.id,
-      expectedVersion: task.version,
-      commentId,
-      expectedCommentVersion: editDraft.expectedCommentVersion,
-      body,
-    });
-  }
+  const target = {
+    kind: 'collaboration' as const,
+    workspaceId: task.workspaceId,
+    projectId: task.projectId,
+    taskId: task.id,
+    version: task.version,
+  };
+  const addTarget = { ...target, form: 'comment-add' as const };
 
   function cancelEdit(commentId: string) {
-    onDiscard();
-    requestAnimationFrame(() => {
-      const opener = document.querySelector<HTMLElement>(`[data-comment-edit="${commentId}"]`);
-      (opener ?? document.getElementById('collab-comments-heading'))?.focus();
-    });
+    if (editDraft?.commentId === commentId) forms.discard();
   }
 
   if (data === null) {
@@ -178,20 +145,28 @@ export function TaskComments({
 
       {canCreate && editDraft === null && (
         <form
+          tabIndex={-1}
           className={styles.collabCommentForm}
           onSubmit={(event) => {
             event.preventDefault();
-            if (addDraft !== null && addDraft.body.trim().length > 0) onSubmit();
+            if (!disabled) forms.submit(addTarget);
           }}
         >
           <label className={styles.collabLabel} htmlFor="collab-comment-body">
             {copy.collaboration.commentPlaceholder[lang]}
           </label>
           <textarea
-            disabled={disabled}
+            disabled={disabled || editDraft !== null}
             id="collab-comment-body"
             maxLength={10000}
-            onChange={(event) => stageAdd(event.currentTarget.value)}
+            aria-invalid={addDraft !== null && forms.invalid}
+            onFocus={() => {
+              if (!disabled) forms.begin(addTarget);
+            }}
+            onBlur={forms.blur}
+            onChange={(event) => {
+              if (!disabled) forms.change(addTarget, event.currentTarget.value);
+            }}
             placeholder={copy.collaboration.commentPlaceholder[lang]}
             rows={3}
             value={addDraft?.body ?? ''}
@@ -199,18 +174,18 @@ export function TaskComments({
           <div className={styles.collabRowActions}>
             <button
               className={styles.primary}
-              disabled={pending || addDraft === null || addDraft.body.trim().length === 0}
+              disabled={disabled || addDraft === null || addDraft.body.trim().length === 0}
               type="submit"
             >
               {pending && addDraft !== null
                 ? copy.collaboration.commentAdding[lang]
                 : copy.collaboration.commentAdd[lang]}
             </button>
-            {addDraft !== null && (
+            {addDraft !== null && forms.active && (
               <button
                 className={styles.ghostButton}
                 disabled={pending}
-                onClick={onDiscard}
+                onClick={forms.discard}
                 type="button"
               >
                 {copy.common.cancel[lang]}
@@ -260,8 +235,20 @@ export function TaskComments({
                         aria-label={`${copy.collaboration.editComment[lang]}: ${comment.author.name}`}
                         className={styles.ghostButton}
                         data-comment-edit={comment.id}
-                        disabled={disabled || addDraft !== null || editDraft !== null}
-                        onClick={() => startEdit(comment.id, comment.body)}
+                        disabled={
+                          disabled || (addDraft !== null && forms.active) || editDraft !== null
+                        }
+                        onClick={() =>
+                          forms.begin(
+                            {
+                              ...target,
+                              form: 'comment-edit',
+                              commentId: comment.id,
+                              commentVersion: comment.version,
+                            },
+                            comment.body,
+                          )
+                        }
                         type="button"
                       >
                         <IconEdit size={14} />
@@ -271,10 +258,17 @@ export function TaskComments({
                   </div>
                   {editing ? (
                     <form
+                      tabIndex={-1}
                       className={styles.collabCommentForm}
                       onSubmit={(event) => {
                         event.preventDefault();
-                        if ((editDraft?.body ?? '').trim().length > 0) onSubmit();
+                        if (!disabled)
+                          forms.submit({
+                            ...target,
+                            form: 'comment-edit',
+                            commentId: comment.id,
+                            commentVersion: comment.version,
+                          });
                       }}
                     >
                       <label className={styles.collabLabel} htmlFor={`comment-edit-${comment.id}`}>
@@ -285,14 +279,26 @@ export function TaskComments({
                         disabled={disabled}
                         id={`comment-edit-${comment.id}`}
                         maxLength={10000}
-                        onChange={(event) => stageEdit(comment.id, event.currentTarget.value)}
+                        aria-invalid={forms.invalid}
+                        onBlur={forms.blur}
+                        onChange={(event) =>
+                          forms.change(
+                            {
+                              ...target,
+                              form: 'comment-edit',
+                              commentId: comment.id,
+                              commentVersion: comment.version,
+                            },
+                            event.currentTarget.value,
+                          )
+                        }
                         rows={4}
                         value={editDraft?.body ?? ''}
                       />
                       <div className={styles.collabRowActions}>
                         <button
                           className={styles.primary}
-                          disabled={pending || (editDraft?.body ?? '').trim().length === 0}
+                          disabled={disabled || (editDraft?.body ?? '').trim().length === 0}
                           type="submit"
                         >
                           {copy.collaboration.saveComment[lang]}

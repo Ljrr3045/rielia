@@ -1,5 +1,51 @@
 # Delivery progress and decisions
 
+## 2026-12-05 F07–F09 collaboration forms — local gates complete
+
+[PR81 final acceptance](https://github.com/Ljrr3045/rielia/pull/81#issuecomment-7434627141)
+accepts F05/F06 at reviewed `f8bf8c3e`, merged `0ae3b02e`, identical reviewed tree,
+reviewed-head CI47494419381 and exact-merge CI47496069467 each26/26, native
+Kilo145597624858 No Issues Found / Merge with eight findings resolved. No formal
+GitHub APPROVED is claimed; the own-PR ownership exception remains qualified.
+
+The [new collaboration receipt](t38-collaboration-forms.md) bounds exactly five
+F07–F09 templates: sole RHF values/defaults/dirty/touched/errors, shared fieldless
+lifetime and immutable submitted commands. A coordinator-released inherited
+section-retry dispatch correction reuses existing Query `readNext` guards, with
+accepted-base RED and focused GREEN evidence. Local implementation and bounded verification are complete: affected447/450 plus
+three EPERM-only cases retried3/3, final composition/Query121/121 and appended
+child control1/1, resumed standard stages, final build and five-control EN/ES
+native evidence are recorded with their failures and fixture limits. The first
+canonical measure passes1,547/208 and16 floors but fails13/848 published and1/840
+original owner comparisons. Its sealed proposal is NOT ADOPTABLE; the linked
+receipt records each miss. The released test-only follow-up adds nine public-seam
+cases:7/9 initially pass, then two real-control RED witnesses justify a separately
+released two-owner Discard repair. Ten focused cases, the complete461 affected
+cases, two discriminator cases and one project-authority extension pass. Affected
+checks, one replacement web build and bounded EN1440/ES390 native recovery with
+two exact rejected writes pass; resources are stopped. The changed-input measure
+passes1,559/208,840/840 original comparisons and16 floors, but847/848 published
+comparisons leave one added same-event pristine-handoff branch unexecuted. Its
+54,538-byte candidate is NOT ADOPTABLE. Its released real-hook extension reproduces
+same-event successor `dirty:false` despite changed raw/default fields. The owner
+suite passes42/43 and a focused RED confirms it. The subsequently released minimal
+RHF subscription repair passes127 owner/composition cases, affected checks, one
+replacement build and bounded first-input/raw recovery native checks. Both REDs,
+failed measurements and native limits remain preserved. The final built measure
+passes1,559/208, all848 published/840 original ratio-and-uncovered comparisons and
+16 floors. Root independently adopts only the exact54,538-byte `fd2f3c7f…` web
+baseline; seven other files/floors stay exact. Released normal1,559/208,
+infrastructure55/55 and local17-report/3,568,814-byte packaging pass, without upload.
+Fifteen normal outputs are measure-exact; web raw JSON/LCOV have ten positive-only
+slots in one owner, with exact maps/masks/summaries/manifests/normalized LCOV and
+cause UNVERIFIED. Source/test/build/graph identities, the unchanged Prisma audit
+supplement and generated-fixture identity are reconciled. The complete local batch
+uses both real Git hooks; coordinator publication/current-head CI/review/acceptance
+remain separate. No adoption, final local gate or publication/
+review/acceptance is claimed.
+Six F10–F12 templates, full T38 and all named testing/toolchain/dependency/
+provider/native/authority/provenance/product/Cancel-Leave debts stay open.
+
 ## 2026-12-05 PR81 round2 — local corrective gates complete
 
 [PR81](https://github.com/Ljrr3045/rielia/pull/81) is Draft after completed

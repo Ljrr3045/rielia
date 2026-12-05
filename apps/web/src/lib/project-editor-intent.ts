@@ -58,8 +58,9 @@ export function createProjectEditorIntent<T extends EditorLifetime = ProjectEdit
       // Reversion still represents an outstanding edit intent, as staging did.
       intent = Object.freeze({ ...value });
     },
-    rebase(version: number) {
-      if (intent && 'version' in intent) intent = Object.freeze({ ...intent, version });
+    rebase(version: number, metadata?: Partial<T>) {
+      if (intent && 'version' in intent)
+        intent = Object.freeze({ ...intent, ...metadata, version });
     },
     retire() {
       intent = null;

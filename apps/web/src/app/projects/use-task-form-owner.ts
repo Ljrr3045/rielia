@@ -8,6 +8,7 @@ import type {
   TaskFormIntent,
   TaskFormRegistration,
   TaskFormTarget,
+  CollaborationFormTarget,
 } from '../../lib/task-form-intent';
 import { emptyTask } from './project-content-model';
 
@@ -47,7 +48,18 @@ function useTaskFields() {
   };
 }
 
-/** Three independent RHF stores, one fieldless current intent and no command hydration. */
+function useCollaborationField() {
+  const form = useForm<{ value: string }>({
+    defaultValues: { value: '' },
+    shouldFocusError: false,
+  });
+  const field = useController({ control: form.control, name: 'value' });
+  // Subscribe before opening so same-event handoffs track their first edit.
+  const dirty = form.formState.isDirty;
+  return { form, value: field.field.value, dirty };
+}
+
+/** Independent RHF stores share one fieldless intent; commands never hydrate fields. */
 export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
   const edit = useTaskFields();
   const quick = useForm<{ title: string }>({
@@ -60,6 +72,18 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
   });
   const quickTitle = useController({ control: quick.control, name: 'title' });
   const columnTitle = useController({ control: column.control, name: 'title' });
+  const checklistAdd = useCollaborationField();
+  const checklistEdit = useCollaborationField();
+  const commentAdd = useCollaborationField();
+  const commentEdit = useCollaborationField();
+  const child = useCollaborationField();
+  const collaboration = {
+    'checklist-add': checklistAdd,
+    'checklist-edit': checklistEdit,
+    'comment-add': commentAdd,
+    'comment-edit': commentEdit,
+    child,
+  };
   const identity = useId();
   const sequence = useRef(0);
   const current = useRef<TaskFormIntent | null>(null);
@@ -72,6 +96,7 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
     edit.form.reset({ ...emptyTask });
     quick.reset({ title: '' });
     column.reset({ title: '' });
+    for (const field of Object.values(collaboration)) field.form.reset({ value: '' });
   }
   const registration = useRef<TaskFormRegistration>({ current: () => current.current, retire });
   registration.current.retire = retire;
@@ -82,6 +107,8 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
   const captured = current.current;
   const capturedBoundary = boundary.current;
   const lifetime = ports.privateLifetime;
+  let opened: TaskFormIntent | null = null;
+  let openedBoundary: object | null = null;
   function allowed(owner: TaskFormIntent | null, editable = false): owner is TaskFormIntent {
     return (
       owner !== null && current.current === owner && latest.current.taskFormCurrent(owner, editable)
@@ -89,12 +116,13 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
   }
   function callbackCurrent() {
     return (
-      boundary.current === capturedBoundary &&
+      (boundary.current === capturedBoundary ||
+        (opened !== null && current.current === opened && boundary.current === openedBoundary)) &&
       lifetime !== null &&
       latest.current.privateLifetime?.epoch === lifetime.epoch &&
       latest.current.privateLifetime.expiresAt === lifetime.expiresAt &&
       Date.parse(lifetime.expiresAt) > Date.now() &&
-      (captured === null || allowed(captured))
+      (captured === null || allowed(captured) || allowed(opened))
     );
   }
   function captureForm(owner: TaskFormIntent) {
@@ -106,10 +134,16 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
       latest.current.privateLifetime?.verified === true &&
       allowed(captured) &&
       latest.current.taskFormPristine(captured) &&
-      !(captured.kind === 'task-edit' ? edit.form : captureForm(captured)).formState.isDirty
+      !(
+        captured.kind === 'collaboration'
+          ? collaboration[captured.form].form
+          : captured.kind === 'task-edit'
+            ? edit.form
+            : captureForm(captured)
+      ).formState.isDirty
     );
   }
-  function begin(target: TaskFormTarget, value: TaskFields = emptyTask) {
+  function begin(target: TaskFormTarget, value: TaskFields = emptyTask, raw = '') {
     if (!callbackCurrent() || !latest.current.privateLifetime?.verified) return null;
     if (captured && !pristine()) return null;
     const next = Object.freeze({
@@ -127,6 +161,14 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
     edit.form.reset(target.kind === 'task-edit' ? { ...value } : { ...emptyTask });
     quick.reset({ title: '' });
     column.reset({ title: '' });
+    for (const [name, field] of Object.entries(collaboration))
+      field.form.reset({
+        value: target.kind === 'collaboration' && target.form === name ? raw : '',
+      });
+    if (target.kind === 'collaboration') {
+      opened = next;
+      openedBoundary = boundary.current;
+    }
     return next;
   }
   function change(fields: Partial<TaskFields>) {
@@ -169,7 +211,7 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
         : target
           ? begin(target)
           : null;
-    if (!allowed(owner, true)) return null;
+    if (!allowed(owner, true) || owner.kind === 'collaboration') return null;
     const value =
       owner.kind === 'task-edit'
         ? { ...edit.form.getValues() }
@@ -184,6 +226,7 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
   }
   function blur(field: keyof TaskFields) {
     if (!allowed(captured, true)) return;
+    if (captured.kind === 'collaboration') return;
     if (captured.kind === 'task-edit')
       edit.form.setValue(field, edit.form.getValues(field), { shouldTouch: true });
     else if (field === 'title') {
@@ -197,11 +240,13 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
   const quickState = quick.formState;
   const columnState = column.formState;
   const state =
-    captured?.kind === 'task-edit'
-      ? taskState
-      : captured?.surface === 'column'
-        ? columnState
-        : quickState;
+    captured?.kind === 'collaboration'
+      ? collaboration[captured.form].form.formState
+      : captured?.kind === 'task-edit'
+        ? taskState
+        : captured?.surface === 'column'
+          ? columnState
+          : quickState;
   const fields = {
     dirty: state.isDirty,
     dirtyFields: state.dirtyFields,
@@ -209,6 +254,61 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
     errors: state.errors,
     defaults: state.defaultValues,
   };
+  function collaborationTargetMatches(
+    owner: TaskFormIntent | null,
+    target: CollaborationFormTarget,
+  ) {
+    return (
+      owner?.kind === 'collaboration' &&
+      owner.form === target.form &&
+      taskFormMatches(owner, target) &&
+      (owner.form !== 'checklist-edit' ||
+        (target.form === 'checklist-edit' && owner.itemId === target.itemId)) &&
+      (owner.form !== 'comment-edit' ||
+        (target.form === 'comment-edit' && owner.commentId === target.commentId))
+    );
+  }
+  function beginCollaboration(target: CollaborationFormTarget, raw = '') {
+    const active = opened ?? captured;
+    if (collaborationTargetMatches(active, target)) return allowed(active, true) ? active : null;
+    return begin(target, emptyTask, raw);
+  }
+  function changeCollaboration(target: CollaborationFormTarget, value: string) {
+    if (!callbackCurrent()) return;
+    const owner = beginCollaboration(target);
+    if (
+      !allowed(owner, true) ||
+      owner.kind !== 'collaboration' ||
+      !latest.current.taskFormChanged(owner)
+    )
+      return;
+    const field = collaboration[owner.form].form;
+    field.clearErrors();
+    field.setValue('value', value, { shouldDirty: true });
+  }
+  function validateCollaboration(target: CollaborationFormTarget) {
+    if (!callbackCurrent()) return null;
+    const owner = beginCollaboration(target);
+    if (!allowed(owner, true) || owner.kind !== 'collaboration') return null;
+    const field = collaboration[owner.form].form;
+    const value = field.getValues('value');
+    field.clearErrors();
+    const type = !value.trim()
+      ? 'required'
+      : value.length >
+          (owner.form === 'child' ? 300 : owner.form.startsWith('checklist') ? 500 : 10000)
+        ? 'maxLength'
+        : owner.form.startsWith('checklist') && /[\r\n\t\0]/.test(value)
+          ? 'singleLine'
+          : owner.form.startsWith('comment') && value.includes('\0')
+            ? 'invalid'
+            : null;
+    if (type) {
+      field.setError('value', { type });
+      return null;
+    }
+    return { editor: owner, value };
+  }
   return {
     callbackCurrent,
     begin,
@@ -216,6 +316,28 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
     changeCapture,
     validate,
     blur,
+    beginCollaboration,
+    changeCollaboration,
+    validateCollaboration,
+    collaborationBlur() {
+      if (!allowed(captured, true) || captured.kind !== 'collaboration') return;
+      const field = collaboration[captured.form].form;
+      field.setValue('value', field.getValues('value'), { shouldTouch: true });
+    },
+    collaboration:
+      visible && captured?.kind === 'collaboration'
+        ? {
+            editor: captured,
+            value: collaboration[captured.form].value,
+            state: {
+              dirty: collaboration[captured.form].dirty,
+              dirtyFields: collaboration[captured.form].form.formState.dirtyFields,
+              touchedFields: collaboration[captured.form].form.formState.touchedFields,
+              errors: collaboration[captured.form].form.formState.errors,
+              defaults: collaboration[captured.form].form.formState.defaultValues,
+            },
+          }
+        : null,
     releasePristine() {
       if (!pristine()) return false;
       retire();
@@ -235,7 +357,7 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
           ? columnTitle.field.value
           : quickTitle.field.value
         : '',
-    error: visible && !!state.errors.title,
+    error: visible && 'title' in state.errors && !!state.errors.title,
     state: visible ? fields : null,
   };
 }

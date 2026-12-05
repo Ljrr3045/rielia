@@ -447,6 +447,8 @@ export function useProjectInteractionEffects({
       (taskSummary.status === 'loading' || taskSummary.status === 'changed')
     )
       return;
+    // The actual inline target may mount after the selected task becomes ready.
+    if (taskForm?.kind === 'collaboration' && !canResumeDraft) return;
     setResumeDraftOnReady(false);
     if (draft) resumeDraft(draft);
     else resumeCurrentDraft();

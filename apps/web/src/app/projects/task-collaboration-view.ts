@@ -6,6 +6,22 @@ import type {
 } from '@rielia/contracts';
 import type { ProjectTaskState } from '../../lib/project-task-controller';
 import type { CollaborationState } from '../../lib/task-collaboration-state';
+import type { CollaborationFormTarget, TaskFormIntent } from '../../lib/task-form-intent';
+
+export interface CollaborationFormBindings {
+  retained: boolean;
+  active: boolean;
+  editor: Extract<TaskFormIntent, { kind: 'collaboration' }> | null;
+  value: string;
+  invalid: boolean;
+  begin: (target: CollaborationFormTarget, value?: string) => void;
+  change: (target: CollaborationFormTarget, value: string) => void;
+  blur: () => void;
+  submit: (target: CollaborationFormTarget) => void;
+  discard: () => void;
+  returnToForm: () => void;
+  rebase: () => void;
+}
 
 export interface CollaborationMutationView {
   mutationPending: ProjectCommand['type'] | null;
