@@ -198,6 +198,10 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
 
   const canCapture =
     projectTasks.projectEditor === null &&
+    (projectTasks.taskForm === null ||
+      (projectTasks.taskForm.kind === 'task-capture' &&
+        projectTasks.taskForm.workspaceId === selection.workspaceId &&
+        projectTasks.taskForm.projectId === selection.projectId)) &&
     taskSummary.canCreate &&
     project !== null &&
     !projectArchived &&
@@ -362,16 +366,15 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
   const {
     form,
     setForm,
+    taskFieldBlur,
+    taskError,
     projectValue,
     projectErrorField,
     projectFieldBlur,
     taskValue,
     captureTitle,
-    setCaptureTitle,
     captureStatus,
-    setCaptureStatus,
     columnCaptureOpen,
-    setColumnCaptureOpen,
     resumeDraftOnReady,
     setResumeDraftOnReady,
     resumeAccessOnReady,
@@ -408,8 +411,14 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
     formAwaitingAuthority,
   } = useProjectContentForms({
     privateLifetime: projectTasks.privateLifetime,
+    taskForm: projectTasks.taskForm,
     projectEditor: projectTasks.projectEditor,
     registerProjectEditor: projectTasks.registerProjectEditor,
+    registerTaskForm: projectTasks.registerTaskForm,
+    taskFormCurrent: projectTasks.taskFormCurrent,
+    taskFormChanged: projectTasks.taskFormChanged,
+    getTaskFormReceipt: projectTasks.getTaskFormReceipt,
+    taskFormCallbackCurrent: projectTasks.taskFormCallbackCurrent,
     projectEditorCurrent: projectTasks.projectEditorCurrent,
     getProjectCommandReceipt: projectTasks.getProjectCommandReceipt,
     projectCommandCurrent: projectTasks.projectCommandCurrent,
@@ -707,6 +716,7 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
     dismissOutcome,
     dismissPageError,
     draft,
+    taskForm: projectTasks.taskForm,
     projectEditor: projectTasks.projectEditor,
     draftGuard,
     findTaskById,
@@ -922,14 +932,14 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
     resumeAccessOnReady,
     resumeDraft,
     resumeCurrentDraft,
+    taskForm: projectTasks.taskForm,
     projectEditor: projectTasks.projectEditor,
     resumeDraftOnReady,
+    canResumeDraft,
+    taskSummary,
     returnFocusRef,
     selection,
     setCaptureFocusProjectId,
-    setCaptureStatus,
-    setCaptureTitle,
-    setColumnCaptureOpen,
     setCreateFocusId,
     setDrawerOpen,
     setForm,
@@ -1009,6 +1019,8 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
       captureRef,
       captureStatus,
       captureTitle,
+      taskError,
+      taskFieldBlur,
       changeDiscoveryScope,
       chooseProjectForCapture,
       clearDiscoveryFilters,
@@ -1137,6 +1149,8 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
             submitProjectForm,
             submitTaskForm,
             taskValue,
+            taskError,
+            taskFieldBlur,
             workspaceNavigation,
             workspaces,
           })}

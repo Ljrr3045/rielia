@@ -1,5 +1,35 @@
 # T38 maintained-boundary inventory
 
+## 2026-12-04 F05/F06 task forms — complete local batch, root publication pending
+
+[PR80](https://github.com/Ljrr3045/rielia/pull/80) is ACCEPTED for F01–F03 and its
+bounded runner/security corrections: reviewed `9aa7b7e`, merged `49a0d107`, final
+native Kilo145480651660 reports no new issues; reviewed-head CI47457719539 and
+exact-merge CI47459758526 pass26/26. No formal approval is fabricated. Dated
+pending source evidence remains historical; F04 stays accepted through PR76/77.
+
+The [task form receipt](t38-task-forms.md) delivers exactly three existing F05/F06
+templates locally with RHF7.92.0 as sole field owner and fieldless controller
+intent/exact submitted commands. The native project-switch Return defect is
+corrected through verified matching-owner cleanup and captured surface/status
+restoration. All224 affected regressions and final canonical1,478/208 pass;
+final-build1440 EN/390 ES actual Return/raw/status/focus/Cancel smoke passes before
+measurement. Finite APIs/emulated touch do not prove real persistence/device/AT.
+
+Root independently adopts ONLY the54,516-byte web baseline `c51eca61…`, replacing
+`c2fa63e4…`; seven other baselines/graphs/floors stay exact. All848 current ratio
+AND absolute-uncovered contexts, original840 contexts and16 floors pass. The final
+normal1,478/208 gate, official55/55 infrastructure and local sanitized17 reports /
+3,493,483bytes pass without upload. Fifteen reports match measure6; two web reports
+have29 positive-only slots across4owners, maps/masks/summaries/manifests/normalized
+LCOV exact, cause UNVERIFIED. Historical failures/qualified evidence stay sealed.
+
+Root publication/current-head CI/review/acceptance remain pending; no PR URL or
+feature/full T38 acceptance is invented. F07–F12 eleven templates, full T38,
+PR75/PR79 testing, lower dependencies, T38.6 Node20/action pins, native/provider/
+authority/provenance and user-omitted cross-document Cancel/Leave debts remain OPEN.
+
+
 ## 2026-12-04 workspace forms F01–F03 — local validation complete
 
 The [workspace form receipt](t38-workspace-forms.md) records root-only exact web
@@ -725,12 +755,12 @@ presentation remains unchanged unless separately coordinated.
 
 | ID / owner under `apps/web/src/app/` | Templates | Values / draft owner |
 | --- | ---: | --- |
-| F01 `workspaces/workspace-entry.tsx` | 1 | Local F01 batch: sole RHF field owner; fieldless intent and immutable command/recovery; [receipt](t38-workspace-forms.md), root numerical/delivery gates pending |
-| F02 `workspaces/workspace-invitations.tsx` | 1 | Local F02 batch: recipient/role in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
-| F03 `workspaces/workspace-agents.tsx` | 1 | Local F03 batch: name/role/custodian in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
+| F01 `workspaces/workspace-entry.tsx` | 1 | Accepted PR80: sole RHF field owner; fieldless intent and immutable command/recovery; [receipt](t38-workspace-forms.md), dated evidence remains qualified |
+| F02 `workspaces/workspace-invitations.tsx` | 1 | Accepted PR80 F02: recipient/role in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
+| F03 `workspaces/workspace-agents.tsx` | 1 | Accepted PR80 F03: name/role/custodian in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
 | F04 `projects/project-forms.tsx` | 1 | Accepted through PR76/PR77: sole RHF `use-project-form-owner.ts`; content hook retains modal/target orchestration, controller retains fieldless intent/immutable commands; dated [receipts](t38-project-forms.md) retain their source-qualified checks and debt |
-| F05 `projects/task-forms.tsx` | 2 | Task edit and quick capture; same content-form owner |
-| F06 `projects/task-board.tsx` | 1 | Status-column capture; same content-form/controller owner |
+| F05 `projects/task-forms.tsx` | 2 | Task edit and quick capture; sole RHF task-form owner, fieldless controller intent; [current receipt](t38-task-forms.md), locally delivered/numerical adoption complete; root publication/CI/review/acceptance pending |
+| F06 `projects/task-board.tsx` | 1 | Status-column capture; independent RHF capture identity, fieldless controller intent; [current receipt](t38-task-forms.md), locally delivered/numerical adoption complete; root publication/CI/review/acceptance pending |
 | F07 `projects/task-checklist.tsx` | 2 | Add/edit checklist item; collaboration draft/controller |
 | F08 `projects/task-comments.tsx` | 2 | Add/edit own comment; collaboration draft/controller |
 | F09 `projects/task-relations.tsx` | 1 | Child-task capture; collaboration draft/controller. Parent picker uses separate non-form controls/local selected ID |

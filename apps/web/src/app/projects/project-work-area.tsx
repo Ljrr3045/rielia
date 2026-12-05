@@ -60,6 +60,8 @@ export interface ProjectWorkAreaPorts {
   captureRef: RefObject<HTMLInputElement | null>;
   captureStatus: TaskStatus;
   captureTitle: string;
+  taskError: boolean;
+  taskFieldBlur: (field: 'title') => void;
   changeDiscoveryScope: (scope: 'mine' | 'search') => void;
   chooseProjectForCapture: (projectId: string) => void;
   clearDiscoveryFilters: () => void;
@@ -168,6 +170,8 @@ export function renderProjectWorkArea({
   captureRef,
   captureStatus,
   captureTitle,
+  taskError,
+  taskFieldBlur,
   changeDiscoveryScope,
   chooseProjectForCapture,
   clearDiscoveryFilters,
@@ -793,6 +797,8 @@ export function renderProjectWorkArea({
                     <TaskCaptureForm
                       disabled={!canCapture}
                       inputRef={captureRef}
+                      error={taskError}
+                      onBlur={taskFieldBlur}
                       onChange={stageCapture}
                       onSubmit={submitCapture}
                       pending={pending === 'create-task'}
@@ -844,9 +850,12 @@ export function renderProjectWorkArea({
                         : null
                     }
                     capturePending={pending === 'create-task'}
+                    captureRef={captureRef}
                     filtersActive={filtersActive}
                     onBeginCapture={beginColumnCapture}
                     onCancelCapture={cancelColumnCapture}
+                    captureError={taskError}
+                    onCaptureBlur={taskFieldBlur}
                     onCaptureChange={stageCapture}
                     onClearFilters={() => {
                       void setTaskFilters({});

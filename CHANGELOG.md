@@ -4,6 +4,20 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Implement bounded T38.4b F05/F06 task edit, quick capture and status-column
+  capture with RHF7.92.0 as sole editable field owner; preserve raw/default/error
+  state, immutable submitted commands and existing recovery/navigation contracts.
+  [Current receipt](docs/development/t38-task-forms.md) records the scope and local
+  verification, captured surface/status Return recovery and native EN/ES focus
+  parity; root adopts the corrected exact web baseline, and final normal coverage,
+  infrastructure55/55 and local17-report packaging pass without upload.
+  Publication/current-head CI/review/acceptance remain root-owned and pending.
+  PR80 F01–F03 and runner/security corrections
+  are accepted at merge `49a0d107`, with final native Kilo and both CI runs passed.
+  F04 remains accepted; eleven F07–F12 templates and full T38 remain open with all
+  named testing, dependency, native/provider/authority/provenance and Cancel/Leave debt.
+
+
 - Correct PR80's valid Kilo suggestion: failure metadata now bounds absolute time
   by its declared active scope plus production maxima for other selected scopes.
   Runtime deadlines, order, schema, cleanup and failure precedence stay unchanged.

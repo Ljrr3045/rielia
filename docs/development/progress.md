@@ -1,5 +1,35 @@
 # Delivery progress and decisions
 
+## 2026-12-04 F05/F06 task forms — complete local batch, root publication pending
+
+[PR80](https://github.com/Ljrr3045/rielia/pull/80) is ACCEPTED for F01–F03 and its
+bounded runner/security corrections: reviewed `9aa7b7e`, merged `49a0d107`, final
+native Kilo145480651660 reports no new issues; reviewed-head CI47457719539 and
+exact-merge CI47459758526 pass26/26. No formal approval is fabricated. Dated
+pending source evidence remains historical; F04 stays accepted through PR76/77.
+
+The [task form receipt](t38-task-forms.md) delivers exactly three existing F05/F06
+templates locally with RHF7.92.0 as sole field owner and fieldless controller
+intent/exact submitted commands. The native project-switch Return defect is
+corrected through verified matching-owner cleanup and captured surface/status
+restoration. All224 affected regressions and final canonical1,478/208 pass;
+final-build1440 EN/390 ES actual Return/raw/status/focus/Cancel smoke passes before
+measurement. Finite APIs/emulated touch do not prove real persistence/device/AT.
+
+Root independently adopts ONLY the54,516-byte web baseline `c51eca61…`, replacing
+`c2fa63e4…`; seven other baselines/graphs/floors stay exact. All848 current ratio
+AND absolute-uncovered contexts, original840 contexts and16 floors pass. The final
+normal1,478/208 gate, official55/55 infrastructure and local sanitized17 reports /
+3,493,483bytes pass without upload. Fifteen reports match measure6; two web reports
+have29 positive-only slots across4owners, maps/masks/summaries/manifests/normalized
+LCOV exact, cause UNVERIFIED. Historical failures/qualified evidence stay sealed.
+
+Root publication/current-head CI/review/acceptance remain pending; no PR URL or
+feature/full T38 acceptance is invented. F07–F12 eleven templates, full T38,
+PR75/PR79 testing, lower dependencies, T38.6 Node20/action pins, native/provider/
+authority/provenance and user-omitted cross-document Cancel/Leave debts remain OPEN.
+
+
 ## 2026-12-04 PR80 — valid review suggestion corrected locally
 
 CI47448524763 passes 26/26 at `bad1446`; native Kilo145449436496 completes

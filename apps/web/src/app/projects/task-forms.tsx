@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import type { FormEvent, RefObject } from 'react';
 import {
   taskPriorities,
@@ -29,6 +29,7 @@ export function TaskEditForm({
   disabled = false,
   errorField = null,
   errorMessage = null,
+  onBlur,
   onChange,
   onSubmit,
   onCancel,
@@ -46,6 +47,7 @@ export function TaskEditForm({
   disabled?: boolean;
   errorField?: string | null;
   errorMessage?: string | null;
+  onBlur?: (field: keyof TaskFields) => void;
   onChange: (fields: Partial<TaskFields>) => void;
   onSubmit: () => void;
   onCancel: () => void;
@@ -60,8 +62,7 @@ export function TaskEditForm({
   const assigneeId = useId();
   const dueId = useId();
   const titleErrorId = useId();
-  const [localError, setLocalError] = useState<'title' | null>(null);
-  const titleError = errorField === 'title' || localError === 'title';
+  const titleError = errorField === 'title';
   const titleMessage =
     errorField === 'title' && errorMessage !== null ? errorMessage : copy.task.titleRequired[lang];
   const blocked = pending || disabled;
@@ -69,11 +70,6 @@ export function TaskEditForm({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (value.title.trim().length === 0) {
-      setLocalError('title');
-      return;
-    }
-    setLocalError(null);
     onSubmit();
   }
 
@@ -99,10 +95,10 @@ export function TaskEditForm({
             id={titleId}
             maxLength={300}
             onChange={(event) => {
-              if (localError === 'title') setLocalError(null);
               onChange({ title: event.currentTarget.value });
             }}
             required
+            onBlur={() => onBlur?.('title')}
             type="text"
             value={value.title}
           />
@@ -124,6 +120,7 @@ export function TaskEditForm({
             maxLength={20000}
             onChange={(event) => onChange({ description: event.currentTarget.value })}
             placeholder={copy.task.descriptionPlaceholder[lang]}
+            onBlur={() => onBlur?.('description')}
             rows={6}
             value={value.description}
           />
@@ -137,6 +134,7 @@ export function TaskEditForm({
           <select
             disabled={blocked}
             id={statusId}
+            onBlur={() => onBlur?.('status')}
             onChange={(event) => onChange({ status: event.currentTarget.value as TaskStatus })}
             value={value.status}
           >
@@ -155,6 +153,7 @@ export function TaskEditForm({
           <select
             disabled={blocked}
             id={typeId}
+            onBlur={() => onBlur?.('type')}
             onChange={(event) => onChange({ type: event.currentTarget.value as TaskType })}
             value={value.type}
           >
@@ -173,6 +172,7 @@ export function TaskEditForm({
           <select
             disabled={blocked}
             id={priorityId}
+            onBlur={() => onBlur?.('priority')}
             onChange={(event) => onChange({ priority: event.currentTarget.value as TaskPriority })}
             value={value.priority}
           >
@@ -196,6 +196,7 @@ export function TaskEditForm({
                 dueDate: event.currentTarget.value.length === 0 ? null : event.currentTarget.value,
               })
             }
+            onBlur={() => onBlur?.('dueDate')}
             type="date"
             value={value.dueDate ?? ''}
           />
@@ -209,6 +210,7 @@ export function TaskEditForm({
           <select
             disabled={blocked || assigneeUnavailable}
             id={assigneeId}
+            onBlur={() => onBlur?.('assigneePrincipalId')}
             onChange={(event) =>
               onChange({
                 assigneePrincipalId:
@@ -276,6 +278,7 @@ export function TaskCaptureForm({
   disabled = false,
   error = false,
   inputRef,
+  onBlur,
   onChange,
   onSubmit,
 }: {
@@ -284,6 +287,7 @@ export function TaskCaptureForm({
   disabled?: boolean;
   error?: boolean;
   inputRef?: RefObject<HTMLInputElement | null>;
+  onBlur?: (field: 'title') => void;
   onChange: (title: string) => void;
   onSubmit: () => void;
 }) {
@@ -291,17 +295,11 @@ export function TaskCaptureForm({
   const inputId = useId();
   const hintId = useId();
   const errorId = useId();
-  const [localError, setLocalError] = useState(false);
-  const showError = error || localError;
+  const showError = error;
   const blocked = pending || disabled;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (value.trim().length === 0) {
-      setLocalError(true);
-      return;
-    }
-    setLocalError(false);
     onSubmit();
   }
 
@@ -321,10 +319,10 @@ export function TaskCaptureForm({
             id={inputId}
             maxLength={300}
             onChange={(event) => {
-              if (localError) setLocalError(false);
               onChange(event.currentTarget.value);
             }}
             placeholder={copy.task.capturePlaceholder[lang]}
+            onBlur={() => onBlur?.('title')}
             ref={inputRef}
             type="text"
             value={value}
