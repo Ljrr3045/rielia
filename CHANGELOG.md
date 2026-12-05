@@ -4,6 +4,19 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- [PR85](https://github.com/Ljrr3045/rielia/pull/85) consolidates the
+  [current T38 ownership/acceptance inventory](docs/development/t38-acceptance.md)
+  and qualified [safe-diagnostics deferral](docs/development/t38-safe-diagnostics.md).
+  Persist the agreed strict age/missing-time/verify-error policy in all three
+  pnpm graphs; add real local-registry, installed-state and cleanup witnesses to
+  existing quality CI. Characterize pnpm12.15.0's accepted malformed-time limitation
+  separately from supported rejection proofs. Pin official pnpm/action-setup
+  v6.1.1 to its full Node24 commit, preserving all product pins/stages/permissions.
+  No logging feature, production dependency, product behavior or baseline change;
+  local policy5/5 and the single complete standard check pass, with canonical
+  inputs/eight baselines exact. READY FOR COORDINATOR REVIEW; current-head
+  CI/Kilo/merge/exact-merge and full T38 acceptance remain pending.
+
 - Add exact fast-check4.11.0/pure-rand8.4.2 to isolated unit tooling and four
   fixed-seed contract properties; repair the three owned PR75/PR79 assertions.
   [Testing evidence](docs/development/t38-testing-tooling.md) records compatible

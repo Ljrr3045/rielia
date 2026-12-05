@@ -1,5 +1,9 @@
 # T38.5 testing-tooling evaluation and bounded adoption
 
+Current status and later maintenance are in the [T38 acceptance guide](t38-acceptance.md).
+[PR84 final acceptance](https://github.com/Ljrr3045/rielia/pull/84#issuecomment-7443252325)
+governs its bounded testing scope; dated local/pending snapshots below are preserved.
+
 The coordinator released this test-only batch after the isolated pilot. It adds
 exact fast-check **4.11.0** and pure-rand **8.4.2** only to the existing isolated
 unit-tool graph, four contract properties, and three previously deferred assertion

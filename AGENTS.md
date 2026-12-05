@@ -30,6 +30,13 @@ or an Orca installation.
 
 ## Current scope and protected material
 
+Current T38 ownership, accepted scopes, examples, package-policy controls and
+explicit evaluated deferrals are consolidated in
+[the current acceptance guide](docs/development/t38-acceptance.md). It supersedes
+older pending labels only for linked explicit final decisions. Preserve dated
+receipts and the owned pnpm12.15 malformed-timestamp limitation; full T38 remains
+subject to the coordinator's final current-head gates.
+
 - The user's 2026-11-05 reprioritization added T36 engineering quality/tooling/
   structure and T37 UI quality redesign. The 2026-11-20 decision adds planned
   [T38](https://github.com/Ljrr3045/rielia/issues/53) after **full T11 acceptance**:

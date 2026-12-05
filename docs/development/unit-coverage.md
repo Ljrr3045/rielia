@@ -1,5 +1,9 @@
 # T36 first unit and coverage delivery
 
+Current status and later maintenance are in the [T38 acceptance guide](t38-acceptance.md).
+[PR84 final acceptance](https://github.com/Ljrr3045/rielia/pull/84#issuecomment-7443252325)
+governs its bounded testing scope; dated local/pending snapshots below are preserved.
+
 ## 2026-12-05 T38.5 properties and assertion quality
 
 The [testing receipt](t38-testing-tooling.md) adds exact fast-check4.11.0/pure-rand8.4.2

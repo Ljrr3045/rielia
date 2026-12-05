@@ -5,6 +5,10 @@ packages:
 saveExact: true
 strictPeerDependencies: true
 autoInstallPeers: false
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+minimumReleaseAgeIgnoreMissingTime: false
+verifyDepsBeforeRun: error
 
 # NodeAdapter 12.3.2 pins vulnerable qs 6.16.0. Preserve the former backend's
 # patched 6.16.1 floor for GHSA-6pq8-jhm2-2vcw until the adapter updates its pin.

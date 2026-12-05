@@ -2,6 +2,8 @@ packages: []
 saveExact: true
 strictPeerDependencies: true
 autoInstallPeers: false
+verifyDepsBeforeRun: error
 minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true
+minimumReleaseAgeIgnoreMissingTime: false
 allowBuilds: {}
