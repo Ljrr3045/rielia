@@ -1147,9 +1147,10 @@ for (const strict of [false, true]) {
       await act(async () => b.state.canonical.refresh());
       assert.equal(b.state.canonical.task.version, 2);
       await act(async () => b.state.content.stageTask({ title: '  Captured version  ' }));
-      assert.equal(b.state.canonical.draft.expectedVersion, 1);
-      assert.equal(b.state.canonical.draft.taskId, 't1');
-      assert.equal(b.state.canonical.draft.fields.title, '  Captured version  ');
+      assert.equal(b.state.canonical.draft, null, 'editing does not stage a command');
+      assert.equal(b.state.canonical.taskForm.version, 1);
+      assert.equal(b.state.canonical.taskForm.taskId, 't1');
+      assert.equal(b.state.content.taskValue.title, '  Captured version  ');
       await act(async () => b.state.content.submitTaskForm());
       const post = b.posts().at(-1);
       assert.equal(JSON.parse(post.options.body).expectedVersion, 1);
@@ -1234,14 +1235,16 @@ test('R2 case 22', { timeout: 30_000 }, async (t) => {
   assert.equal(b.state.canonical.status, 'ready');
   await act(async () => b.state.canonical.setTaskFilters({ status: 'todo' }));
   await act(async () => b.state.content.stageCapture('  List capture  '));
-  assert.equal(b.state.canonical.draft.fields.status, 'todo');
-  assert.equal('assigneePrincipalId' in b.state.canonical.draft.fields, false);
+  assert.equal(b.state.canonical.draft, null);
+  assert.equal(b.state.canonical.taskForm.status, 'todo');
+  assert.equal('assigneePrincipalId' in b.state.canonical.taskForm, false);
   await act(async () => b.state.content.discardCurrentDraft());
   await act(async () => b.state.canonical.setTaskFilters({}));
   await act(async () => b.state.canonical.setTaskLayout('board'));
   await act(async () => b.state.content.beginColumnCapture('in_progress'));
   await act(async () => b.state.content.stageCapture('Board capture'));
-  assert.equal(b.state.canonical.draft.fields.status, 'in_progress');
+  assert.equal(b.state.canonical.draft, null);
+  assert.equal(b.state.canonical.taskForm.status, 'in_progress');
   assert.equal(b.state.content.columnCaptureOpen, true);
   await b.framesUntilIdle();
 });
@@ -1344,9 +1347,9 @@ for (const kind of ['project', 'task'])
         ? b.state.content.stageTask({ title: value })
         : b.state.content.stageProject({ name: value });
     await act(async () => stage('Captured before authority read'));
-    const captured = isTask ? b.state.canonical.draft : b.state.canonical.projectEditor;
+    const captured = isTask ? b.state.canonical.taskForm : b.state.canonical.projectEditor;
     assert.ok(captured);
-    const capturedVersion = isTask ? captured.expectedVersion : captured.version;
+    const capturedVersion = captured.version;
     const path = `/api/v1/workspaces/a/projects/p${isTask ? '/tasks/t1' : ''}`;
     const held = b.server.holdNext(path);
     await act(async () =>
@@ -1366,9 +1369,11 @@ for (const kind of ['project', 'task'])
       isTask ? b.state.content.taskValue.title : b.state.content.projectValue.name,
       'Typed while authority pending',
     );
-    assert.deepEqual(isTask ? b.state.canonical.draft : b.state.canonical.projectEditor, captured);
-    if (!isTask)
-      assert.equal(b.state.canonical.draft, null, 'editable fields do not mirror into a command');
+    assert.deepEqual(
+      isTask ? b.state.canonical.taskForm : b.state.canonical.projectEditor,
+      captured,
+    );
+    assert.equal(b.state.canonical.draft, null, 'editable fields do not mirror into a command');
     assert.equal(b.posts().length, 0);
     const fresh = isTask ? task(1, 'a', 'p', 2) : project('p', 'a', 2);
     b.server.responses.set(path, fresh);
@@ -1418,8 +1423,8 @@ for (const kind of ['project', 'task'])
     );
     assert.equal(
       b.stagedCommands.length,
-      isTask ? 2 : 1,
-      'no stage call occurs while authority is pending; F04 snapshots only on Save',
+      1,
+      'no stage call occurs while authority is pending; fields snapshot only on Save',
     );
     const payload = JSON.parse(b.posts()[0].options.body);
     assert.equal(payload.expectedVersion, capturedVersion);

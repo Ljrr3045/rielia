@@ -76,6 +76,8 @@ export interface ProjectContentDialogPorts {
   submitProjectForm: () => void;
   submitTaskForm: () => void;
   taskValue: TaskFields;
+  taskError: boolean;
+  taskFieldBlur: (field: keyof TaskFields) => void;
   workspaceNavigation: ProjectTaskState['workspaceNavigation'];
   workspaces: ProjectTaskState['workspaces'];
 }
@@ -126,6 +128,8 @@ export function renderProjectDialogs({
   submitProjectForm,
   submitTaskForm,
   taskValue,
+  taskError,
+  taskFieldBlur,
   workspaceNavigation,
   workspaces,
 }: ProjectContentDialogPorts) {
@@ -256,6 +260,8 @@ export function renderProjectDialogs({
                     }
                     assigneesNext={assignees !== null && assignees.nextCursor !== null}
                     assigneesPageMissing={assignees === null}
+                    errorField={taskError ? 'title' : null}
+                    onBlur={taskFieldBlur}
                     onChange={stageTask}
                     onCancel={closeForm}
                     onLoadMoreAssignees={() => {

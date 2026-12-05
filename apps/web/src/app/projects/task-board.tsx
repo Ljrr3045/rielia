@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, RefObject } from 'react';
 import {
   taskStatuses,
   type Task,
@@ -36,6 +36,9 @@ export function TaskBoard({
   canMove,
   capture,
   capturePending,
+  captureRef,
+  captureError = false,
+  onCaptureBlur,
   filtersActive,
   pendingTaskId,
   onOpenTask,
@@ -60,6 +63,9 @@ export function TaskBoard({
   canMove: (task: Task) => boolean;
   capture: { status: TaskStatus; title: string } | null;
   capturePending: boolean;
+  captureRef?: RefObject<HTMLInputElement | null> | undefined;
+  captureError?: boolean;
+  onCaptureBlur?: ((field: 'title') => void) | undefined;
   filtersActive: boolean;
   pendingTaskId: string | null;
   onOpenTask: (taskId: string, opener: HTMLElement) => void;
@@ -155,6 +161,9 @@ export function TaskBoard({
             canMove={canMove}
             capture={capture}
             capturePending={capturePending}
+            captureRef={captureRef}
+            captureError={captureError}
+            onCaptureBlur={onCaptureBlur}
             draggingTask={draggingTask}
             error={taskColumnErrors[status]}
             filtersActive={filtersActive}
@@ -200,6 +209,9 @@ function BoardColumn({
   canMove,
   capture,
   capturePending,
+  captureRef,
+  captureError = false,
+  onCaptureBlur,
   filtersActive,
   pendingTaskId,
   onOpenTask,
@@ -231,6 +243,9 @@ function BoardColumn({
   canMove: (task: Task) => boolean;
   capture: { status: TaskStatus; title: string } | null;
   capturePending: boolean;
+  captureRef?: RefObject<HTMLInputElement | null> | undefined;
+  captureError?: boolean;
+  onCaptureBlur?: ((field: 'title') => void) | undefined;
   filtersActive: boolean;
   pendingTaskId: string | null;
   onOpenTask: (taskId: string, opener: HTMLElement) => void;
@@ -255,7 +270,6 @@ function BoardColumn({
   const lang = useLocale();
   const headingId = useId();
   const captureId = useId();
-  const [captureError, setCaptureError] = useState(false);
   const count = page?.columnCounts[status] ?? null;
   const changed = taskColumnsChanged || error?.reason === 'changed';
   const loading = page === undefined && error === undefined;
@@ -266,11 +280,6 @@ function BoardColumn({
 
   function submitCapture(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (capture === null || capture.title.trim().length === 0) {
-      setCaptureError(true);
-      return;
-    }
-    setCaptureError(false);
     onSubmitCapture();
   }
 
@@ -364,10 +373,11 @@ function BoardColumn({
             id={captureId}
             maxLength={300}
             onChange={(event) => {
-              if (captureError) setCaptureError(false);
               onCaptureChange(event.currentTarget.value);
             }}
+            onBlur={() => onCaptureBlur?.('title')}
             placeholder={copy.board.capturePlaceholder[lang]}
+            ref={captureRef}
             type="text"
             value={capture.title}
           />

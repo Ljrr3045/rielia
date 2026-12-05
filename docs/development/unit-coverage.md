@@ -1,5 +1,27 @@
 # T36 first unit and coverage delivery
 
+## 2026-12-04 F05/F06 task forms — exact web adoption
+
+The [task form receipt](t38-task-forms.md) covers exactly three existing task edit,
+quick and status-column templates. Root adopts ONLY web54,516bytes/SHA-256
+`c51eca61ddc2f91173c17b0d9d07481347ed306e144688425a154d699f9f3aee`, replacing
+`c2fa63e4…`; seven other baselines and graphs remain exact. All848 current per-file/
+total ratio AND absolute-uncovered contexts, original840 predecessor contexts and
+16 floors pass without waiver; floors7544/7349/6550/6887 remain unchanged.
+
+Final measure and released normal gate pass1,478/208, digest
+`194ccd0dafec9742c02d5da6087650a9bcf83f10c821d3d53e50936a0373cb4b`.
+Official infrastructure passes55/55; local sanitized packaging passes17files /
+3,493,483bytes without upload and matches replay exactly. Fifteen reports match
+measure6 bytes; two web reports differ in29 positive-only slots across4owners.
+Maps/metadata/masks/summaries/manifests/normalized LCOV are exact, cause UNVERIFIED.
+Frozen inputs/build/native bindings and historical failed packets remain preserved.
+No runner/provider/deadline/source-selection/artifact/dependency policy changes.
+The three forms are published in [Draft PR81](https://github.com/Ljrr3045/rielia/pull/81). Current-head CI, native Kilo
+review and coordinator acceptance remain pending. F07–F12 eleven templates,
+full T38 and all previously owned debts stay open.
+
+
 ## 2026-12-04 PR80 review — reduced active-scope metadata bound
 
 At `bad1446be9d8d31d4f1e1e744d2efd890acd2949`, CI47448524763 passes all 26

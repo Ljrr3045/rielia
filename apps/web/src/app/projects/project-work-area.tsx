@@ -60,6 +60,8 @@ export interface ProjectWorkAreaPorts {
   captureRef: RefObject<HTMLInputElement | null>;
   captureStatus: TaskStatus;
   captureTitle: string;
+  taskError: boolean;
+  taskFieldBlur: (field: 'title') => void;
   changeDiscoveryScope: (scope: 'mine' | 'search') => void;
   chooseProjectForCapture: (projectId: string) => void;
   clearDiscoveryFilters: () => void;
@@ -168,6 +170,8 @@ export function renderProjectWorkArea({
   captureRef,
   captureStatus,
   captureTitle,
+  taskError,
+  taskFieldBlur,
   changeDiscoveryScope,
   chooseProjectForCapture,
   clearDiscoveryFilters,
@@ -247,6 +251,12 @@ export function renderProjectWorkArea({
   views,
   workspace,
 }: ProjectWorkAreaPorts) {
+  const canQuickCapture =
+    taskView.layout === 'list' &&
+    !columnCaptureOpen &&
+    canCapture &&
+    (draft === null || (draft.type === 'create-task' && draft.projectId === project?.id));
+
   function renderProjectActions(compact: boolean) {
     const base = compact ? styles.projectMenuItem : styles.ghostButton;
     return (
@@ -786,24 +796,23 @@ export function renderProjectWorkArea({
 
                 {!feedbackInForm && recoveryBlock}
 
-                {taskView.layout === 'list' &&
-                  canCapture &&
-                  (draft === null ||
-                    (draft.type === 'create-task' && draft.projectId === project.id)) && (
-                    <TaskCaptureForm
-                      disabled={!canCapture}
-                      inputRef={captureRef}
-                      onChange={stageCapture}
-                      onSubmit={submitCapture}
-                      pending={pending === 'create-task'}
-                      value={captureTitle}
-                    />
-                  )}
+                {canQuickCapture && (
+                  <TaskCaptureForm
+                    disabled={!canCapture}
+                    inputRef={captureRef}
+                    error={taskError}
+                    onBlur={taskFieldBlur}
+                    onChange={stageCapture}
+                    onSubmit={submitCapture}
+                    pending={pending === 'create-task'}
+                    value={captureTitle}
+                  />
+                )}
 
                 {taskView.layout === 'list' && tasks !== null && (
                   <TaskList
                     archivedView={isArchivedTasks}
-                    canCreate={canCapture}
+                    canCreate={canQuickCapture}
                     canMove={canMoveTask}
                     changed={taskPageChanged}
                     columnCounts={tasks.columnCounts}
@@ -834,7 +843,7 @@ export function renderProjectWorkArea({
 
                 {taskView.layout === 'board' && (
                   <TaskBoard
-                    canCreate={canCapture && draft === null}
+                    canCreate={canCapture && !anyDraft}
                     canMove={canMoveTask}
                     capture={
                       columnCaptureOpen &&
@@ -844,9 +853,12 @@ export function renderProjectWorkArea({
                         : null
                     }
                     capturePending={pending === 'create-task'}
+                    captureRef={captureRef}
                     filtersActive={filtersActive}
                     onBeginCapture={beginColumnCapture}
                     onCancelCapture={cancelColumnCapture}
+                    captureError={taskError}
+                    onCaptureBlur={taskFieldBlur}
                     onCaptureChange={stageCapture}
                     onClearFilters={() => {
                       void setTaskFilters({});

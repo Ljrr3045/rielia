@@ -1,5 +1,59 @@
 # T38 maintained-boundary inventory
 
+## 2026-12-05 PR81 round1 corrective batch — local gates complete
+
+[PR81](https://github.com/Ljrr3045/rielia/pull/81) is Draft after completed native
+Kilo145541289202 feedback at `e8aa923`: one critical, four warnings and two
+suggestions require coordinator disposition. The job succeeded but the review is
+COMMENTED, not APPROVED. Prior-head CI47476363471 passes26/26; its source-bound
+17 reports/3,493,483bytes remain historical, with fifteen raw matches and eleven
+positive-only web counter variations, exact maps/masks/summaries/manifests/normalized
+LCOV and cause UNVERIFIED.
+
+The [corrective receipt](t38-task-forms.md#pr81-round1-corrective-batch) records all
+seven reproduced findings, deliberate acknowledged-close staging/retry, verified
+pristine retirement, selection-scoped captures, layout Return, archived eligibility
+and matching project-action disabled state. Exactly three F05/F06 templates remain
+in scope. Final canonical1,509/208 and all848 current/840 original comparisons/16 floors
+pass. Root independently adopts only the54,519-byte web baseline `b1fb9ef1…`;
+seven other baseline/graph files and floors stay exact. The released normal1,509/208
+gate, official55/55 and local sanitized17 reports/3,510,159bytes pass without upload.
+Fifteen reports match measure3; two web reports have11 positive-only hit variations
+across2owners, exact maps/masks/summaries/manifests/normalized LCOV, cause UNVERIFIED.
+Changed-head publication, CI, Kilo, thread disposition and acceptance remain pending;
+PR80/F04 acceptance and every named deferred debt remain.
+
+## 2026-12-04 F05/F06 task forms — Draft PR81
+
+[PR80](https://github.com/Ljrr3045/rielia/pull/80) is ACCEPTED for F01–F03 and its
+bounded runner/security corrections: reviewed `9aa7b7e`, merged `49a0d107`, final
+native Kilo145480651660 reports no new issues; reviewed-head CI47457719539 and
+exact-merge CI47459758526 pass26/26. No formal approval is fabricated. Dated
+pending source evidence remains historical; F04 stays accepted through PR76/77.
+
+The [task form receipt](t38-task-forms.md) delivers exactly three existing F05/F06
+templates locally with RHF7.92.0 as sole field owner and fieldless controller
+intent/exact submitted commands. The native project-switch Return defect is
+corrected through verified matching-owner cleanup and captured surface/status
+restoration. All224 affected regressions and final canonical1,478/208 pass;
+final-build1440 EN/390 ES actual Return/raw/status/focus/Cancel smoke passes before
+measurement. Finite APIs/emulated touch do not prove real persistence/device/AT.
+
+Root independently adopts ONLY the54,516-byte web baseline `c51eca61…`, replacing
+`c2fa63e4…`; seven other baselines/graphs/floors stay exact. All848 current ratio
+AND absolute-uncovered contexts, original840 contexts and16 floors pass. The final
+normal1,478/208 gate, official55/55 infrastructure and local sanitized17 reports /
+3,493,483bytes pass without upload. Fifteen reports match measure6; two web reports
+have29 positive-only slots across4owners, maps/masks/summaries/manifests/normalized
+LCOV exact, cause UNVERIFIED. Historical failures/qualified evidence stay sealed.
+
+[Draft PR81](https://github.com/Ljrr3045/rielia/pull/81) publishes the complete local batch from
+`3086f49`. Current-head CI, native Kilo review and coordinator acceptance remain
+pending; no feature or full T38 acceptance is claimed. F07–F12 eleven templates, full T38,
+PR75/PR79 testing, lower dependencies, T38.6 Node20/action pins, native/provider/
+authority/provenance and user-omitted cross-document Cancel/Leave debts remain OPEN.
+
+
 ## 2026-12-04 workspace forms F01–F03 — local validation complete
 
 The [workspace form receipt](t38-workspace-forms.md) records root-only exact web
@@ -725,12 +779,12 @@ presentation remains unchanged unless separately coordinated.
 
 | ID / owner under `apps/web/src/app/` | Templates | Values / draft owner |
 | --- | ---: | --- |
-| F01 `workspaces/workspace-entry.tsx` | 1 | Local F01 batch: sole RHF field owner; fieldless intent and immutable command/recovery; [receipt](t38-workspace-forms.md), root numerical/delivery gates pending |
-| F02 `workspaces/workspace-invitations.tsx` | 1 | Local F02 batch: recipient/role in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
-| F03 `workspaces/workspace-agents.tsx` | 1 | Local F03 batch: name/role/custodian in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
+| F01 `workspaces/workspace-entry.tsx` | 1 | Accepted PR80: sole RHF field owner; fieldless intent and immutable command/recovery; [receipt](t38-workspace-forms.md), dated evidence remains qualified |
+| F02 `workspaces/workspace-invitations.tsx` | 1 | Accepted PR80 F02: recipient/role in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
+| F03 `workspaces/workspace-agents.tsx` | 1 | Accepted PR80 F03: name/role/custodian in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
 | F04 `projects/project-forms.tsx` | 1 | Accepted through PR76/PR77: sole RHF `use-project-form-owner.ts`; content hook retains modal/target orchestration, controller retains fieldless intent/immutable commands; dated [receipts](t38-project-forms.md) retain their source-qualified checks and debt |
-| F05 `projects/task-forms.tsx` | 2 | Task edit and quick capture; same content-form owner |
-| F06 `projects/task-board.tsx` | 1 | Status-column capture; same content-form/controller owner |
+| F05 `projects/task-forms.tsx` | 2 | Task edit and quick capture; sole RHF task-form owner, fieldless controller intent; [current receipt](t38-task-forms.md), PR81 round1 seven-finding corrective batch locally verified; root exact-byte adoption, normal1,509/208, infrastructure55 and local17-report package pass; [corrective receipt](t38-task-forms.md#pr81-round1-corrective-batch); changed-head publication/CI/review/acceptance pending |
+| F06 `projects/task-board.tsx` | 1 | Status-column capture; independent RHF capture identity, fieldless controller intent; [current receipt](t38-task-forms.md), PR81 round1 seven-finding corrective batch locally verified; root exact-byte adoption, normal1,509/208, infrastructure55 and local17-report package pass; [corrective receipt](t38-task-forms.md#pr81-round1-corrective-batch); changed-head publication/CI/review/acceptance pending |
 | F07 `projects/task-checklist.tsx` | 2 | Add/edit checklist item; collaboration draft/controller |
 | F08 `projects/task-comments.tsx` | 2 | Add/edit own comment; collaboration draft/controller |
 | F09 `projects/task-relations.tsx` | 1 | Child-task capture; collaboration draft/controller. Parent picker uses separate non-form controls/local selected ID |

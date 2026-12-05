@@ -1,5 +1,11 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
+import { useTaskFormOwner, type TaskFormOwnerPorts } from './use-task-form-owner';
+import {
+  taskFormMatches,
+  taskFormCommandMatches,
+  type TaskFormIntent,
+} from '../../lib/task-form-intent';
 import { useProjectFormOwner, type ProjectFormOwnerPorts } from './use-project-form-owner';
 import { projectEditorMatches, type ProjectEditorIntent } from '../../lib/project-editor-intent';
 import type { Dispatch, SetStateAction, RefObject } from 'react';
@@ -27,7 +33,19 @@ import {
   type FormState,
   type ProjectFormValue,
 } from './project-content-model';
-export interface ProjectContentFormsPorts extends ProjectFormOwnerPorts {
+export interface ProjectContentFormsPorts extends ProjectFormOwnerPorts, TaskFormOwnerPorts {
+  acknowledgeClose: (
+    command?: ProjectCommand | null,
+    warning?: ProjectTaskState['closeWarning'],
+  ) => boolean | TaskFormIntent;
+  taskForm: ProjectTaskState['taskForm'];
+  getTaskFormReceipt: () => ProjectCommandReceipt;
+  taskFormCallbackCurrent: (
+    receipt: ProjectCommandReceipt,
+    editor: TaskFormIntent | null,
+    selection?: ProjectTaskState['selection'],
+    command?: ProjectTaskCommand,
+  ) => boolean;
   projectEditor: ProjectTaskState['projectEditor'];
   getProjectCommandReceipt: () => ProjectCommandReceipt;
   projectCommandCurrent: (
@@ -61,7 +79,7 @@ export interface ProjectContentFormsPorts extends ProjectFormOwnerPorts {
   projectArchived: boolean;
   projectHeadingRef: RefObject<HTMLHeadingElement | null>;
   projects: ProjectTaskState['projects'];
-  rebaseDraft: () => ProjectEditorIntent | null | undefined;
+  rebaseDraft: () => ProjectEditorIntent | TaskFormIntent | null | undefined;
   returnToDraft: () => Promise<void>;
   selectTask: (taskId: string | null) => Promise<void>;
   selection: ProjectTaskState['selection'];
@@ -73,7 +91,7 @@ export interface ProjectContentFormsPorts extends ProjectFormOwnerPorts {
     } | null>
   >;
   setView: (collection: 'projects' | 'tasks', view: ArchiveView) => Promise<void>;
-  stage: (command: ProjectCommand, editor?: ProjectEditorIntent) => boolean;
+  stage: (command: ProjectCommand, editor?: ProjectEditorIntent | TaskFormIntent) => boolean;
   status: ProjectTaskState['status'];
   submit: () => Promise<void>;
   task: ProjectTaskState['task'];
@@ -84,7 +102,15 @@ export interface ProjectContentFormsPorts extends ProjectFormOwnerPorts {
 }
 
 export function useProjectContentForms({
+  acknowledgeClose,
   privateLifetime,
+  taskForm,
+  getTaskFormReceipt,
+  taskFormCallbackCurrent,
+  registerTaskForm,
+  taskFormCurrent,
+  taskFormPristine,
+  taskFormChanged,
   projectEditor,
   registerProjectEditor,
   projectEditorCurrent,
@@ -141,28 +167,59 @@ export function useProjectContentForms({
 
   const commandReceipt = getProjectCommandReceipt();
 
-  const [taskValue, setTaskValue] = useState<TaskFields>(emptyTask);
+  const taskFieldsOwner = useTaskFormOwner({
+    privateLifetime,
+    selection,
+    registerTaskForm,
+    taskFormCurrent,
+    taskFormPristine,
+    taskFormChanged,
+  });
+  const taskReceipt = getTaskFormReceipt();
+  const taskOwner = taskFieldsOwner.getEditor();
+  const taskValue = taskFieldsOwner.value;
+  const captureTitle = taskFieldsOwner.captureTitle;
+  const selectedTaskOwner = taskOwner !== null && taskFormMatches(taskOwner, selection);
+  const captureStatus =
+    selectedTaskOwner && taskOwner.kind === 'task-capture'
+      ? taskOwner.status
+      : (taskView.filters.status ?? 'backlog');
+  const columnCaptureOpen =
+    selectedTaskOwner && taskOwner.kind === 'task-capture' && taskOwner.surface === 'column';
 
-  const [captureTitle, setCaptureTitle] = useState('');
-
-  const [captureStatus, setCaptureStatus] = useState<TaskStatus>('backlog');
-
-  const [columnCaptureOpen, setColumnCaptureOpen] = useState(false);
+  useEffect(() => {
+    // Masked projections cannot authorize retirement of a retained capture.
+    if (
+      privateLifetime?.verified === true &&
+      taskOwner !== null &&
+      !taskForm &&
+      !draft &&
+      (!taskFormMatches(taskOwner, selection) ||
+        (taskOwner.kind === 'task-capture' &&
+          ((taskOwner.surface === 'column' && taskView.layout === 'list') ||
+            (taskOwner.surface === 'quick' && taskView.layout === 'board'))))
+    )
+      taskFieldsOwner.releasePristine();
+  }, [taskForm, draft, taskOwner, taskView.layout, privateLifetime?.verified, selection, status]);
 
   // A Return request belongs to the captured lifetime/editor, including a cold editor.
   const [resumeDraftRequest, setResumeDraftRequest] = useState<(() => boolean) | null>(null);
   const resumeDraftOnReady = resumeDraftRequest?.() === true;
   function setResumeDraftOnReady(ready: boolean) {
-    setResumeDraftRequest(() => (ready ? projectFields.callbackCurrent : null));
+    setResumeDraftRequest(() =>
+      ready ? () => projectFields.callbackCurrent() && taskFieldsOwner.callbackCurrent() : null,
+    );
   }
 
   const [resumeAccessOnReady, setResumeAccessOnReady] = useState(false);
 
   const modalOpenerRef = useRef<HTMLElement | null>(null);
+  const surfaceGenerationRef = useRef(0);
 
   const dismissFocusPendingRef = useRef(false);
   useEffect(
     () => () => {
+      surfaceGenerationRef.current++;
       lastCommandRef.current = null;
       modalOpenerRef.current = null;
       dismissFocusPendingRef.current = false;
@@ -181,10 +238,8 @@ export function useProjectContentForms({
   useEffect(() => {
     const valid = privateLifetime && Date.parse(privateLifetime.expiresAt) > Date.now();
     if (valid && memory?.epoch === privateLifetime.epoch) return;
+    surfaceGenerationRef.current++;
     setForm(null);
-    setTaskValue(emptyTask);
-    setCaptureTitle('');
-    setColumnCaptureOpen(false);
     setResumeDraftOnReady(false);
     setResumeAccessOnReady(false);
     lastCommandRef.current = null;
@@ -268,13 +323,22 @@ export function useProjectContentForms({
   const canResumeDraft =
     draft !== null
       ? canResume(draft) &&
+        ((draft.type === 'edit-task' || draft.type === 'create-task') && taskOwner
+          ? taskFormCommandMatches(taskOwner, draft)
+          : true) &&
         (draft.type !== 'create-project' && draft.type !== 'edit-project'
           ? true
           : projectCommandOwner(draft) !== null)
-      : projectEditor !== null &&
-        projectEditorMatches(projectEditor, selection) &&
-        mutationPending === null &&
-        (projectEditor.kind === 'project-create' ? canCreateProject : canEditProject);
+      : taskForm !== null
+        ? taskFormMatches(taskForm, selection) &&
+          mutationPending === null &&
+          (taskForm.kind === 'task-capture'
+            ? canCapture
+            : task?.capabilities.canEdit === true && task.archivedAt === null && !projectArchived)
+        : projectEditor !== null &&
+          projectEditorMatches(projectEditor, selection) &&
+          mutationPending === null &&
+          (projectEditor.kind === 'project-create' ? canCreateProject : canEditProject);
   const formResource =
     form?.kind === 'project-create'
       ? resources?.projects
@@ -322,7 +386,7 @@ export function useProjectContentForms({
           ? task
           : tasks?.items.find((item) => item.id === command.taskId);
       if (target === undefined || target === null) return;
-      setTaskValue({ ...taskFields(target), ...command.fields });
+      if (!taskOwner || !taskFormCommandMatches(taskOwner, command)) return;
       setForm({
         kind: 'task-edit',
         workspaceId: command.workspaceId,
@@ -352,12 +416,15 @@ export function useProjectContentForms({
       return;
     }
     if (command.type === 'create-task') {
-      setCaptureTitle(command.fields.title ?? '');
-      requestAnimationFrame(() => captureRef.current?.focus());
+      if (!taskOwner || !taskFormCommandMatches(taskOwner, command)) return;
+      requestAnimationFrame(() => {
+        if (projectCallbackCurrent(true)) captureRef.current?.focus();
+      });
     }
   }
 
   function rememberOpener(opener?: HTMLElement) {
+    surfaceGenerationRef.current++;
     if (opener !== undefined) modalOpenerRef.current = opener;
     else if (
       document.activeElement instanceof HTMLElement &&
@@ -368,8 +435,10 @@ export function useProjectContentForms({
   }
 
   function focusDismissedSurface(hadForm: boolean) {
+    const generation = surfaceGenerationRef.current;
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
+        if (surfaceGenerationRef.current !== generation) return;
         if (hadForm) {
           const opener = modalOpenerRef.current;
           if (
@@ -394,6 +463,12 @@ export function useProjectContentForms({
     const editor = projectFields.getEditor();
     return (
       projectFields.callbackCurrent() &&
+      taskFieldsOwner.callbackCurrent() &&
+      taskFormCallbackCurrent(
+        taskReceipt,
+        taskOwner,
+        atSelection || (taskOwner === null && editor === null) ? selection : undefined,
+      ) &&
       projectCommandCurrent(
         commandReceipt,
         editor,
@@ -404,6 +479,7 @@ export function useProjectContentForms({
 
   function closeForm() {
     if (form === null || !projectCallbackCurrent()) return;
+    if (form.kind === 'task-edit' && !taskForm && !draft) taskFieldsOwner.releasePristine();
     dismissFocusPendingRef.current = true;
     setForm(null);
   }
@@ -425,7 +501,7 @@ export function useProjectContentForms({
       existing?.kind === 'project-create' && existing.workspaceId === workspace.id
         ? existing
         : null;
-    if (projectEditor && !retained) return;
+    if ((taskOwner && !taskFieldsOwner.releasePristine()) || (projectEditor && !retained)) return;
     if (draft && !projectCommandOwner(draft)) return;
     if (
       !retained &&
@@ -453,7 +529,7 @@ export function useProjectContentForms({
     const existing = projectFields.getEditor();
     const retained =
       existing?.kind === 'project-edit' && existing.projectId === project.id ? existing : null;
-    if (projectEditor && !retained) return;
+    if ((taskOwner && !taskFieldsOwner.releasePristine()) || (projectEditor && !retained)) return;
     if (draft && !projectCommandOwner(draft)) return;
     const version = retained?.kind === 'project-edit' ? retained.version : project.version;
     if (
@@ -480,7 +556,7 @@ export function useProjectContentForms({
   }
 
   function openProjectAccess(opener?: HTMLElement) {
-    if (!projectCallbackCurrent() || projectEditor) return;
+    if (!projectCallbackCurrent() || projectEditor || taskForm) return;
     if (
       !project ||
       !canManageAccess ||
@@ -491,13 +567,14 @@ export function useProjectContentForms({
       collaborationDraft !== null
     )
       return;
+    if (taskOwner && !taskFieldsOwner.releasePristine()) return;
     rememberOpener(opener);
     setForm({ kind: 'project-access', workspaceId: project.workspaceId, projectId: project.id });
     dismissOutcome();
   }
 
   function openTaskEdit(opener?: HTMLElement) {
-    if (!projectCallbackCurrent() || projectEditor) return;
+    if (!projectCallbackCurrent(true) || projectEditor) return;
     if (
       !task ||
       blocked ||
@@ -511,21 +588,37 @@ export function useProjectContentForms({
       return;
     if (draft !== null && !(draft.type === 'edit-task' && draft.taskId === task.id)) return;
     rememberOpener(opener);
-    const value =
-      draft?.type === 'edit-task' ? { ...taskFields(task), ...draft.fields } : taskFields(task);
-    setTaskValue(value);
+    const retained =
+      taskOwner?.kind === 'task-edit' && taskOwner.taskId === task.id ? taskOwner : null;
+    if (taskForm && !retained) return;
+    if (draft && (!retained || !taskFormCommandMatches(retained, draft))) return;
+    const version = retained?.version ?? task.version;
+    if (
+      !retained &&
+      !taskFieldsOwner.begin(
+        {
+          kind: 'task-edit',
+          workspaceId: task.workspaceId,
+          projectId: task.projectId,
+          taskId: task.id,
+          version,
+        },
+        taskFields(task),
+      )
+    )
+      return;
     setForm({
       kind: 'task-edit',
       workspaceId: task.workspaceId,
       projectId: task.projectId,
       taskId: task.id,
-      version: task.version,
+      version,
     });
     dismissOutcome();
   }
 
   function requestProjectArchive(restore: boolean, opener?: HTMLElement) {
-    if (!projectCallbackCurrent() || projectEditor) return;
+    if (!projectCallbackCurrent() || projectEditor || taskForm) return;
     if (
       !project ||
       blocked ||
@@ -536,6 +629,7 @@ export function useProjectContentForms({
     )
       return;
     if (restore ? !canRestoreProject : !canArchiveProject) return;
+    if (taskOwner && !taskFieldsOwner.releasePristine()) return;
     rememberOpener(opener);
     setForm({
       kind: restore ? 'project-restore' : 'project-archive',
@@ -551,7 +645,7 @@ export function useProjectContentForms({
     target: Task | null = task,
     opener?: HTMLElement,
   ) {
-    if (!projectCallbackCurrent() || projectEditor) return;
+    if (!projectCallbackCurrent() || projectEditor || taskForm) return;
     if (
       !target ||
       blocked ||
@@ -581,7 +675,7 @@ export function useProjectContentForms({
 
   function stageTask(fields: Partial<TaskFields>) {
     if (
-      !projectCallbackCurrent() ||
+      !projectCallbackCurrent(true) ||
       !form ||
       form.kind !== 'task-edit' ||
       projectEditor ||
@@ -589,57 +683,71 @@ export function useProjectContentForms({
       !memoryVisible
     )
       return;
-    const next = { ...taskValue, ...fields };
-    setTaskValue(next);
-    if (!formAuthorized || formAwaitingAuthority) return;
-    stage({
-      type: 'edit-task',
-      workspaceId: form.workspaceId,
-      projectId: form.projectId,
-      taskId: form.taskId,
-      expectedVersion: form.version,
-      fields: next,
-    });
+    taskFieldsOwner.change(fields);
   }
 
-  function captureTargetStatus(): TaskStatus {
-    if (draft?.type === 'create-task' && draft.projectId === project?.id)
-      return draft.fields.status ?? captureStatus;
-    return taskView.layout === 'list' ? (taskView.filters.status ?? 'backlog') : captureStatus;
+  function captureTarget() {
+    if (!project) return null;
+    return {
+      kind: 'task-capture' as const,
+      workspaceId: project.workspaceId,
+      projectId: project.id,
+      surface: columnCaptureOpen ? ('column' as const) : ('quick' as const),
+      status:
+        selectedTaskOwner && taskOwner.kind === 'task-capture'
+          ? taskOwner.status
+          : taskView.layout === 'list'
+            ? (taskView.filters.status ?? 'backlog')
+            : taskView.column,
+    };
   }
 
   function stageCapture(title: string) {
-    if (!projectCallbackCurrent() || projectEditor) return;
-    setCaptureTitle(title);
-    if (!canCapture || !project || blocked) return;
-    stage({
-      type: 'create-task',
-      workspaceId: project.workspaceId,
-      projectId: project.id,
-      fields: { title, status: captureTargetStatus() },
-    });
+    if (!projectCallbackCurrent(true) || projectEditor || !canCapture || blocked) return;
+    const target = captureTarget();
+    if (target) {
+      if (!taskOwner) surfaceGenerationRef.current++;
+      taskFieldsOwner.changeCapture(title, target);
+    }
   }
 
   function beginColumnCapture(status: TaskStatus) {
     if (
-      !projectCallbackCurrent() ||
+      !projectCallbackCurrent(true) ||
       !canCapture ||
       blocked ||
       projectEditor ||
+      taskForm ||
       draft !== null ||
-      collaborationDraft !== null
+      collaborationDraft !== null ||
+      !project
     )
       return;
-    setCaptureStatus(status);
-    setCaptureTitle('');
-    setColumnCaptureOpen(true);
+    if (
+      taskFieldsOwner.begin({
+        kind: 'task-capture',
+        workspaceId: project.workspaceId,
+        projectId: project.id,
+        surface: 'column',
+        status,
+      })
+    )
+      surfaceGenerationRef.current++;
   }
 
   function cancelColumnCapture() {
-    if (draft?.type === 'create-task') discardDraft();
-    setColumnCaptureOpen(false);
-    setCaptureTitle('');
+    if (
+      !projectCallbackCurrent(true) ||
+      !columnCaptureOpen ||
+      mutationPending !== null ||
+      !discardDraft()
+    )
+      return;
+    const generation = ++surfaceGenerationRef.current;
     requestAnimationFrame(() => {
+      if (surfaceGenerationRef.current !== generation) return;
+      // A successor may have opened before this frame executes.
+      if (!taskFormCallbackCurrent(getTaskFormReceipt(), null, selection)) return;
       const heading = [...document.querySelectorAll<HTMLElement>('[data-column-heading]')].find(
         (element) => element.dataset.columnHeading === captureStatus,
       );
@@ -683,36 +791,46 @@ export function useProjectContentForms({
   }
 
   function submitTaskForm() {
-    if (!projectCallbackCurrent()) return;
-    if (!form || form.kind !== 'task-edit' || blocked || !formAuthorized || formAwaitingAuthority)
+    if (
+      !projectCallbackCurrent(true) ||
+      !form ||
+      form.kind !== 'task-edit' ||
+      blocked ||
+      !formAuthorized ||
+      formAwaitingAuthority
+    )
       return;
+    const snapshot = taskFieldsOwner.validate();
+    if (!snapshot || snapshot.editor.kind !== 'task-edit') return;
     const command: ProjectTaskCommand = {
       type: 'edit-task',
-      workspaceId: form.workspaceId,
-      projectId: form.projectId,
-      taskId: form.taskId,
-      expectedVersion: form.version,
-      fields: { ...taskValue, title: taskValue.title.trim() },
+      workspaceId: snapshot.editor.workspaceId,
+      projectId: snapshot.editor.projectId,
+      taskId: snapshot.editor.taskId,
+      expectedVersion: snapshot.editor.version,
+      fields: { ...snapshot.value, title: snapshot.value.title.trim() },
     };
+    if (!stage(command, snapshot.editor)) return;
     lastOutcomeSourceRef.current = 'content';
-    stage(command);
     lastCommandRef.current = command;
     void submit();
   }
 
   function submitCapture() {
-    if (!projectCallbackCurrent() || projectEditor) return;
-    if (!project || !canCapture || blocked) return;
-    const title = captureTitle.trim();
-    if (title.length === 0) return;
+    if (!projectCallbackCurrent(true) || projectEditor || !project || !canCapture || blocked)
+      return;
+    const target = captureTarget();
+    if (!target) return;
+    const snapshot = taskFieldsOwner.validate(target);
+    if (!snapshot || snapshot.editor.kind !== 'task-capture') return;
     const command: ProjectTaskCommand = {
       type: 'create-task',
-      workspaceId: project.workspaceId,
-      projectId: project.id,
-      fields: { title, status: captureTargetStatus() },
+      workspaceId: snapshot.editor.workspaceId,
+      projectId: snapshot.editor.projectId,
+      fields: { title: snapshot.value.title.trim(), status: snapshot.editor.status },
     };
+    if (!stage(command, snapshot.editor)) return;
     lastOutcomeSourceRef.current = 'content';
-    stage(command);
     lastCommandRef.current = command;
     void submit();
   }
@@ -745,7 +863,9 @@ export function useProjectContentForms({
   }
 
   function focusFormStart() {
+    const generation = surfaceGenerationRef.current;
     requestAnimationFrame(() => {
+      if (surfaceGenerationRef.current !== generation) return;
       const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
       const target = dialog?.querySelector<HTMLElement>('[data-autofocus]');
       target?.focus();
@@ -756,7 +876,17 @@ export function useProjectContentForms({
     if (!projectCallbackCurrent()) return;
     const accepted = rebaseDraft();
     if ((form?.kind === 'project-edit' || form?.kind === 'project-create') && !accepted) return;
-    if (accepted) {
+    if (accepted && (accepted.kind === 'task-edit' || accepted.kind === 'task-capture')) {
+      taskFieldsOwner.rebase(accepted);
+      if (accepted.kind === 'task-edit')
+        setForm({
+          kind: 'task-edit',
+          workspaceId: accepted.workspaceId,
+          projectId: accepted.projectId,
+          taskId: accepted.taskId,
+          version: accepted.version,
+        });
+    } else if (accepted) {
       projectFields.rebase(accepted);
       if (form?.kind === 'project-edit' && accepted.kind === 'project-edit')
         setForm({
@@ -769,14 +899,27 @@ export function useProjectContentForms({
     focusFormStart();
   }
 
+  function confirmClose(
+    command?: ProjectCommand | null,
+    warning?: ProjectTaskState['closeWarning'],
+  ) {
+    if (!projectCallbackCurrent(true)) return false;
+    const accepted = acknowledgeClose(command, warning);
+    if (!accepted) return false;
+    if (typeof accepted !== 'boolean') {
+      taskFieldsOwner.rebase(accepted);
+      if (accepted.kind === 'task-edit' && form?.kind === 'task-edit')
+        setForm({ ...form, version: accepted.version });
+    }
+    return true;
+  }
+
   function discardCurrentDraft() {
     if (!projectCallbackCurrent() || !discardDraft()) return;
     const hadForm = form !== null;
     if (hadForm) dismissFocusPendingRef.current = true;
     else focusDismissedSurface(false);
     setForm(null);
-    setCaptureTitle('');
-    setColumnCaptureOpen(false);
     setMoveNotice(null);
     setMoveFocusId(null);
     setResumeDraftOnReady(false);
@@ -836,6 +979,36 @@ export function useProjectContentForms({
 
   function resumeCurrentDraft() {
     if (!projectCallbackCurrent()) return;
+    if (
+      taskOwner?.kind === 'task-capture' &&
+      (taskView.layout !== (taskOwner.surface === 'column' ? 'board' : 'list') ||
+        (taskView.filters.status !== undefined && taskView.filters.status !== taskOwner.status))
+    ) {
+      handleReturnToDraft();
+      return;
+    }
+    if (draft === null && taskOwner) {
+      if (!taskFormMatches(taskOwner, selection)) {
+        setResumeDraftOnReady(true);
+        void returnToDraft();
+        return;
+      }
+      if (!canResumeDraft) return;
+      modalOpenerRef.current = null;
+      if (taskOwner.kind === 'task-edit')
+        setForm({
+          kind: 'task-edit',
+          workspaceId: taskOwner.workspaceId,
+          projectId: taskOwner.projectId,
+          taskId: taskOwner.taskId,
+          version: taskOwner.version,
+        });
+      else
+        requestAnimationFrame(() => {
+          if (projectCallbackCurrent(true)) captureRef.current?.focus();
+        });
+      return;
+    }
     if (draft === null) {
       const captured = projectFields.getEditor();
       if (!captured || !projectEditor || captured.generation !== projectEditor.generation) return;
@@ -862,6 +1035,7 @@ export function useProjectContentForms({
     else handleReturnToDraft();
   }
   return {
+    confirmClose,
     canResumeDraft,
     formAuthorized: memoryVisible && formAuthorized,
     formAwaitingAuthority,
@@ -872,12 +1046,12 @@ export function useProjectContentForms({
     projectFieldBlur: projectFields.blur,
     projectFormState: projectFields.state,
     taskValue: memoryVisible ? taskValue : emptyTask,
+    taskFieldBlur: taskFieldsOwner.blur,
+    taskError: taskFieldsOwner.error,
+    taskFormState: taskFieldsOwner.state,
     captureTitle: memoryVisible ? captureTitle : '',
-    setCaptureTitle,
     captureStatus,
-    setCaptureStatus,
     columnCaptureOpen: memoryVisible && columnCaptureOpen,
-    setColumnCaptureOpen,
     resumeDraftOnReady,
     setResumeDraftOnReady,
     resumeAccessOnReady,

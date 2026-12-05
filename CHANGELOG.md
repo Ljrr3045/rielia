@@ -4,6 +4,45 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Correct PR81 round2's inert empty and filtered-empty Create task actions while
+  a typed column capture is retained. The quick field and both actions share
+  eligibility; Return preserves raw state/status/focus, and Discard restores usable
+  quick-create focus. Four focused regressions and all 45 composition cases pass,
+  with affected format/lint/types, one web build and bounded 1440 EN / 390 ES native
+  evidence recording zero POSTs. The [round2 receipt](docs/development/t38-task-forms.md#pr81-round2-empty-list-action-eligibility)
+  retains prior-head CI/Kilo and native limitations. One canonical measure passes
+  1,513/208, all 848 current/840 original comparisons and 16 floors. Root independently
+  adopts only the exact 54,519-byte `809d20d0…` web baseline; seven other protected
+  files/graphs stay exact. Released normal 1,513/208, official infrastructure 55/55
+  and local 17-report / 3,510,589-byte packaging pass without upload; all reports
+  match the frozen measure byte-for-byte. Changed-head publication/CI/review and
+  coordinator acceptance remain pending.
+
+- Correct PR81 round1's seven task-form findings: deliberate child-close
+  acknowledgement and exact retries, verified pristine retirement, selected-column
+  visibility, destination capture defaults, retained layout Return, archived resume
+  eligibility and project-action disabled state. RHF remains the sole field owner
+  for exactly three F05/F06 templates. [Corrective evidence](docs/development/t38-task-forms.md#pr81-round1-corrective-batch)
+  retains prior-head CI/Kilo findings and bounded native limits. Root independently
+  adopts the exact54,519-byte web baseline; final normal1,509/208, infrastructure55/55
+  and local17-report/3,510,159-byte packaging pass without upload. Changed-head
+  publication, CI/review, thread disposition and coordinator acceptance remain pending.
+
+- Implement bounded T38.4b F05/F06 task edit, quick capture and status-column
+  capture with RHF7.92.0 as sole editable field owner; preserve raw/default/error
+  state, immutable submitted commands and existing recovery/navigation contracts.
+  [Current receipt](docs/development/t38-task-forms.md) records the scope and local
+  verification, captured surface/status Return recovery and native EN/ES focus
+  parity; root adopts the corrected exact web baseline, and final normal coverage,
+  infrastructure55/55 and local17-report packaging pass without upload.
+  [Draft PR81](https://github.com/Ljrr3045/rielia/pull/81) is open; current-head CI, native Kilo review and coordinator
+  acceptance remain pending.
+  PR80 F01–F03 and runner/security corrections
+  are accepted at merge `49a0d107`, with final native Kilo and both CI runs passed.
+  F04 remains accepted; eleven F07–F12 templates and full T38 remain open with all
+  named testing, dependency, native/provider/authority/provenance and Cancel/Leave debt.
+
+
 - Correct PR80's valid Kilo suggestion: failure metadata now bounds absolute time
   by its declared active scope plus production maxima for other selected scopes.
   Runtime deadlines, order, schema, cleanup and failure precedence stay unchanged.

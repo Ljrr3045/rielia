@@ -10,11 +10,15 @@ import {
 } from '@rielia/contracts';
 import type { MoveEligibility, ProjectTaskState } from '../../lib/project-task-controller';
 import { useFocusTrap, useBodyScrollLock } from './project-dom-hooks';
+import { taskFormMatches } from '../../lib/task-form-intent';
 import { projectEditorMatches } from '../../lib/project-editor-intent';
 import { commandMatches, isTaskResult, type FormState } from './project-content-model';
 export interface ProjectInteractionEffectsPorts {
   privateLifetime: ProjectTaskState['privateLifetime'];
   projectEditor: ProjectTaskState['projectEditor'];
+  taskForm: ProjectTaskState['taskForm'];
+  taskSummary: ProjectTaskState['taskSummary'];
+  canResumeDraft: boolean;
   resumeCurrentDraft: () => void;
   lastPolicyCommandRef?: RefObject<ProjectPolicyCommand | null>;
   lastPolicyMemberRef?: RefObject<ProjectAccessMember | null>;
@@ -56,9 +60,6 @@ export interface ProjectInteractionEffectsPorts {
   returnFocusRef: RefObject<HTMLElement | null>;
   selection: ProjectTaskState['selection'];
   setCaptureFocusProjectId: Dispatch<SetStateAction<string | null>>;
-  setCaptureStatus: Dispatch<SetStateAction<TaskStatus>>;
-  setCaptureTitle: Dispatch<SetStateAction<string>>;
-  setColumnCaptureOpen: Dispatch<SetStateAction<boolean>>;
   setCreateFocusId: Dispatch<SetStateAction<string | null>>;
   setDrawerOpen: Dispatch<SetStateAction<boolean>>;
   setForm: Dispatch<SetStateAction<FormState | null>>;
@@ -89,6 +90,9 @@ export interface ProjectInteractionEffectsPorts {
 export function useProjectInteractionEffects({
   privateLifetime,
   projectEditor,
+  taskForm,
+  taskSummary,
+  canResumeDraft,
   resumeCurrentDraft,
   lastPolicyCommandRef,
   lastPolicyMemberRef,
@@ -130,9 +134,6 @@ export function useProjectInteractionEffects({
   returnFocusRef,
   selection,
   setCaptureFocusProjectId,
-  setCaptureStatus,
-  setCaptureTitle,
-  setColumnCaptureOpen,
   setCreateFocusId,
   setDrawerOpen,
   setForm,
@@ -165,7 +166,6 @@ export function useProjectInteractionEffects({
       if (lastPolicyCommandRef) lastPolicyCommandRef.current = null;
       if (lastPolicyMemberRef) lastPolicyMemberRef.current = null;
       setForm(null);
-      setCaptureTitle('');
       setMoveNotice(null);
     }
     feedbackEpoch.current = epoch;
@@ -175,7 +175,6 @@ export function useProjectInteractionEffects({
     lastPolicyCommandRef,
     lastPolicyMemberRef,
     setForm,
-    setCaptureTitle,
     setMoveNotice,
   ]);
   useEffect(() => {
@@ -254,10 +253,6 @@ export function useProjectInteractionEffects({
 
   useEffect(() => {
     if (outcome === 'success' && form !== null && form.kind !== 'project-access') setForm(null);
-    if (outcome === 'success') {
-      setCaptureTitle('');
-      setColumnCaptureOpen(false);
-    }
   }, [outcome, form]);
 
   useEffect(() => {
@@ -323,32 +318,6 @@ export function useProjectInteractionEffects({
     });
     return () => cancelAnimationFrame(frame);
   }, [form, status, formAuthorized, formAwaitingAuthority]);
-
-  useEffect(() => {
-    if (form !== null) return;
-    if (draft?.type === 'create-task' && draft.projectId === selection.projectId) {
-      setCaptureTitle(draft.fields.title);
-      setCaptureStatus(draft.fields.status ?? 'backlog');
-      if (taskView.layout === 'board') setColumnCaptureOpen(true);
-      return;
-    }
-    if (draft !== null && draft.type !== 'create-task') {
-      setCaptureTitle('');
-      setColumnCaptureOpen(false);
-      return;
-    }
-    if (draft === null || draft.type !== 'create-task' || draft.projectId !== selection.projectId) {
-      setCaptureTitle('');
-      if (taskView.layout === 'list') {
-        setCaptureStatus(taskView.filters.status ?? 'backlog');
-        setColumnCaptureOpen(false);
-      }
-    }
-  }, [draft, form, selection.projectId, taskView.layout, taskView.filters.status]);
-
-  useEffect(() => {
-    if (taskView.layout === 'list') setColumnCaptureOpen(false);
-  }, [taskView.layout]);
 
   useEffect(() => {
     if (moveDraft !== null || movePending !== null || moveRetryTarget !== null) setMoveNotice(null);
@@ -446,7 +415,7 @@ export function useProjectInteractionEffects({
   }, [createFocusId, taskColumns, tasks, taskView.layout]);
 
   useEffect(() => {
-    if (!resumeDraftOnReady || (!draft && !projectEditor)) return;
+    if (!resumeDraftOnReady || (!draft && !projectEditor && !taskForm)) return;
     if (
       status === 'forbidden' ||
       status === 'error' ||
@@ -465,7 +434,17 @@ export function useProjectInteractionEffects({
     if (
       draft
         ? !commandMatches(draft, selection)
-        : !projectEditor || !projectEditorMatches(projectEditor, selection)
+        : taskForm
+          ? !taskFormMatches(taskForm, selection)
+          : !projectEditor || !projectEditorMatches(projectEditor, selection)
+    )
+      return;
+    // The controller can publish ready before every board column has completed.
+    // Keep this explicit Return pending until its original capture can resume.
+    if (
+      draft?.type === 'create-task' &&
+      !canResumeDraft &&
+      (taskSummary.status === 'loading' || taskSummary.status === 'changed')
     )
       return;
     setResumeDraftOnReady(false);
@@ -473,8 +452,11 @@ export function useProjectInteractionEffects({
     else resumeCurrentDraft();
   }, [
     resumeDraftOnReady,
+    canResumeDraft,
+    taskSummary.status,
     draft,
     projectEditor,
+    taskForm,
     status,
     selection,
     project,

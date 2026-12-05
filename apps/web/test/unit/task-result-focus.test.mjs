@@ -109,3 +109,47 @@ test(
     );
   },
 );
+
+// Successful capture is visible in canonical board pages, but its row is absent
+// from the mounted DOM; delayed restoration chooses that task's status heading.
+test('Created board heading', async (t) => {
+  const b = await mountProjectInteractions(t);
+  let created = null;
+  b.server.taskPage = () => {
+    const status =
+      new URL(b.requests.at(-1).url, b.window.location.origin).searchParams.get('status') ??
+      'backlog';
+    const items = created && status === created.status ? [created] : [];
+    return {
+      items,
+      total: items.length,
+      nextCursor: null,
+      capabilities: { canCreate: true },
+      orderVersion: 1,
+      columnCounts: { backlog: 0, todo: items.length, in_progress: 0, done: 0, canceled: 0 },
+      selectedAssignee: null,
+    };
+  };
+  await act(async () => b.state.canonical.setTaskLayout('board'));
+  const heading = b.document.createElement('h2');
+  heading.tabIndex = -1;
+  heading.dataset.columnHeading = 'todo';
+  b.container.append(heading);
+  await act(async () => b.state.content.beginColumnCapture('todo'));
+  await act(async () => b.state.content.stageCapture('Created in board'));
+  b.server.mutate = () => {
+    created = { ...task(115), title: 'Created in board', status: 'todo' };
+    b.server.responses.set('/api/v1/workspaces/a/projects/p/tasks/t115', created);
+    return Response.json(created, { status: 201 });
+  };
+  await act(async () => b.state.content.submitColumnCapture());
+  assert.equal(b.state.canonical.outcome, 'success');
+  assert.equal(b.state.canonical.taskColumns.todo.items[0].id, 't115');
+  assert.equal(b.container.querySelector('[data-task-id="t115"]'), null);
+  const before = b.document.activeElement;
+  assert.notEqual(before, heading);
+  await b.fireTimer(timerFor(b, 1500));
+  assert.equal(b.document.activeElement, heading);
+  assert.equal(b.state.result.createFocusId, null);
+  assert.equal(b.posts().length, 1);
+});

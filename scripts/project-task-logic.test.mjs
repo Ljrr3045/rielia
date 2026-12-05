@@ -2443,3 +2443,124 @@ test('R1 W2 hint during read', async (t) => {
   assert.equal(f.controller.moveEligibility('source', 'done', null), 'ready');
   assert.equal(f.calls.length, 0);
 });
+
+// Confirmation publishes before arming the submitted identity. A synchronous
+// listener cannot submit early, cross a selection fence, or clear a successor.
+for (const mode of ['submit', 'selection', 'successor'])
+  test(`C1 ack fence ${mode}`, async (t) => {
+    const f = fixture();
+    t.after(() => f.controller.dispose());
+    await f.controller.openLocation('?workspace=a&project=p&task=t');
+    let owner = {
+      kind: 'task-edit',
+      workspaceId: 'a',
+      projectId: 'p',
+      taskId: 't',
+      version: 1,
+      generation: 'first',
+      ...f.controller.getState().privateLifetime,
+    };
+    delete owner.verified;
+    f.controller.registerTaskForm({
+      current: () => owner,
+      retire: () => {
+        owner = null;
+      },
+    });
+    assert.equal(f.controller.taskFormChanged(owner), true);
+    assert.equal(
+      f.controller.stage(
+        { ...draft(), fields: { title: 'Original close', status: 'done' } },
+        owner,
+      ),
+      true,
+    );
+    f.transport.mutate = async (command, key) => {
+      f.calls.push({ command, key });
+      if (f.calls.length === 1)
+        throw new ProjectTaskFailure(409, 'open-children', task(), null, null, {
+          open: 1,
+          archivedOpen: 0,
+          childrenVersion: 7,
+        });
+      return { ...task('t', 'p', 'a', 2), status: 'done' };
+    };
+    await f.controller.submit();
+    let fired = false;
+    const release = f.controller.subscribe(() => {
+      if (fired || !f.controller.getState().draft?.acknowledgedChildrenVersion) return;
+      fired = true;
+      if (mode === 'submit') void f.controller.submit();
+      else if (mode === 'selection') void f.controller.selectProject('q');
+      else {
+        f.controller.discardDraft();
+        owner = {
+          kind: 'task-edit',
+          workspaceId: 'a',
+          projectId: 'p',
+          taskId: 't',
+          version: 1,
+          generation: 'successor',
+          ...f.controller.getState().privateLifetime,
+        };
+        delete owner.verified;
+        assert.equal(f.controller.taskFormChanged(owner), true);
+        assert.equal(
+          f.controller.stage(
+            { ...draft(), fields: { title: 'Successor close', status: 'done' } },
+            owner,
+          ),
+          true,
+        );
+      }
+    });
+    const accepted = f.controller.acknowledgeClose();
+    release();
+    assert.equal(fired, true);
+    assert.equal(f.calls.length, 1);
+    if (mode === 'submit') {
+      assert.equal(accepted.generation, 'first');
+      owner = accepted;
+    } else assert.equal(accepted, false);
+    await f.controller.submit();
+    assert.equal(f.calls.length, mode === 'selection' ? 1 : 2);
+    if (mode === 'submit') assert.equal(f.calls[1].command.acknowledgedChildrenVersion, 7);
+    if (mode === 'successor') assert.equal(f.calls[1].command.fields.title, 'Successor close');
+  });
+
+// The existing move intent still acknowledges both server versions and keeps
+// its exact target/anchor under a new deliberate idempotency key.
+test('C1 move confirmation', async (t) => {
+  const f = fixture({
+    transport: {
+      tasks: async (w, p, _v, _s, _c, filters) =>
+        page(filters.status === 'backlog' ? [task('source', p, w)] : []),
+    },
+  });
+  t.after(() => f.controller.dispose());
+  await f.controller.openLocation('?workspace=a&project=p&taskLayout=board');
+  assert.equal(f.controller.stageMove('source', 'done', null), 'ready');
+  f.transport.mutate = async (command, key) => {
+    f.calls.push({ command, key });
+    if (f.calls.length === 1)
+      throw new ProjectTaskFailure(
+        409,
+        'open-children',
+        { ...task('source', 'p', 'a', 2), orderVersion: 4 },
+        null,
+        null,
+        { open: 1, archivedOpen: 0, childrenVersion: 8 },
+      );
+    return { ...task('source', 'p', 'a', 3), status: 'done' };
+  };
+  await f.controller.submit();
+  assert.equal(f.controller.acknowledgeClose(), true);
+  await f.controller.submit();
+  assert.equal(f.calls.length, 2);
+  assert.equal(f.calls[1].command.expectedVersion, 2);
+  assert.equal(f.calls[1].command.expectedOrderVersion, 4);
+  assert.equal(f.calls[1].command.acknowledgedChildrenVersion, 8);
+  assert.equal(f.calls[1].command.taskId, 'source');
+  assert.equal(f.calls[1].command.beforeTaskId, null);
+  assert.notEqual(f.calls[0].key, f.calls[1].key);
+});

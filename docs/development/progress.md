@@ -1,5 +1,87 @@
 # Delivery progress and decisions
 
+## 2026-12-05 PR81 round2 — local corrective gates complete
+
+[PR81](https://github.com/Ljrr3045/rielia/pull/81) is Draft after completed
+Kilo `145574099626` feedback at `5120517`: zero critical/warnings and one valid
+suggestion, COMMENTED with Address before merge. CI `47486919241` passes 26/26;
+artifact `15918862573` has 17 reports / 3,510,159 bytes, fifteen raw matches and two
+web files with 29 positive-only slots across four owners, exact maps/masks/
+summaries/manifests/normalized LCOV, cause UNVERIFIED. Prior seven threads are resolved.
+
+The [round2 receipt](t38-task-forms.md#pr81-round2-empty-list-action-eligibility)
+shares the quick-field mount predicate with both empty-list Create actions.
+Four real-control regressions record retained empty/filtered-empty and submitted
+RED → GREEN, exact Return state/status/focus and usable Create after Discard;
+all 45 composition cases pass. Affected format/lint/types and one final web build
+pass. Bounded 1440 EN / 390 ES native recovery/focus and zero POSTs pass; fixture
+resources are stopped. One frozen canonical measure passes 1,513/208 in 86.238s,
+with all 848 published-baseline and 840 original ratio/uncovered comparisons and
+16 floors. Root independently adopts only the exact 54,519-byte web baseline
+`809d20d0…`; seven other protected files and all graphs remain exact. The released
+normal 1,513/208 gate, official 55/55 infrastructure and local sanitized 17 reports /
+3,510,589-byte package pass without upload. All 17 reports match the frozen
+measure byte-for-byte; no counter variation or numerical waiver occurs.
+Production/tests/build/graphs stay frozen. Publication, new-head CI/review,
+thread disposition and acceptance remain root-owned; `5120517` CI/Kilo stays
+historical for the resulting commit. Persistence/device/AT and earlier qualified
+evidence limits remain. Exactly
+three F05/F06 templates stay in scope; full T38 and every named deferred debt remain open.
+
+## 2026-12-05 PR81 round1 corrective batch — local gates complete
+
+[PR81](https://github.com/Ljrr3045/rielia/pull/81) is Draft after completed native
+Kilo145541289202 feedback at `e8aa923`: one critical, four warnings and two
+suggestions require coordinator disposition. The job succeeded but the review is
+COMMENTED, not APPROVED. Prior-head CI47476363471 passes26/26; its source-bound
+17 reports/3,493,483bytes remain historical, with fifteen raw matches and eleven
+positive-only web counter variations, exact maps/masks/summaries/manifests/normalized
+LCOV and cause UNVERIFIED.
+
+The [corrective receipt](t38-task-forms.md#pr81-round1-corrective-batch) records all
+seven reproduced findings, deliberate acknowledged-close staging/retry, verified
+pristine retirement, selection-scoped captures, layout Return, archived eligibility
+and matching project-action disabled state. Exactly three F05/F06 templates remain
+in scope. Final canonical1,509/208 and all848 current/840 original comparisons/16 floors
+pass. Root independently adopts only the54,519-byte web baseline `b1fb9ef1…`;
+seven other baseline/graph files and floors stay exact. The released normal1,509/208
+gate, official55/55 and local sanitized17 reports/3,510,159bytes pass without upload.
+Fifteen reports match measure3; two web reports have11 positive-only hit variations
+across2owners, exact maps/masks/summaries/manifests/normalized LCOV, cause UNVERIFIED.
+Changed-head publication, CI, Kilo, thread disposition and acceptance remain pending;
+PR80/F04 acceptance and every named deferred debt remain.
+
+## 2026-12-04 F05/F06 task forms — Draft PR81
+
+[PR80](https://github.com/Ljrr3045/rielia/pull/80) is ACCEPTED for F01–F03 and its
+bounded runner/security corrections: reviewed `9aa7b7e`, merged `49a0d107`, final
+native Kilo145480651660 reports no new issues; reviewed-head CI47457719539 and
+exact-merge CI47459758526 pass26/26. No formal approval is fabricated. Dated
+pending source evidence remains historical; F04 stays accepted through PR76/77.
+
+The [task form receipt](t38-task-forms.md) delivers exactly three existing F05/F06
+templates locally with RHF7.92.0 as sole field owner and fieldless controller
+intent/exact submitted commands. The native project-switch Return defect is
+corrected through verified matching-owner cleanup and captured surface/status
+restoration. All224 affected regressions and final canonical1,478/208 pass;
+final-build1440 EN/390 ES actual Return/raw/status/focus/Cancel smoke passes before
+measurement. Finite APIs/emulated touch do not prove real persistence/device/AT.
+
+Root independently adopts ONLY the54,516-byte web baseline `c51eca61…`, replacing
+`c2fa63e4…`; seven other baselines/graphs/floors stay exact. All848 current ratio
+AND absolute-uncovered contexts, original840 contexts and16 floors pass. The final
+normal1,478/208 gate, official55/55 infrastructure and local sanitized17 reports /
+3,493,483bytes pass without upload. Fifteen reports match measure6; two web reports
+have29 positive-only slots across4owners, maps/masks/summaries/manifests/normalized
+LCOV exact, cause UNVERIFIED. Historical failures/qualified evidence stay sealed.
+
+[Draft PR81](https://github.com/Ljrr3045/rielia/pull/81) publishes the complete local batch from
+`3086f49`. Current-head CI, native Kilo review and coordinator acceptance remain
+pending; no feature or full T38 acceptance is claimed. F07–F12 eleven templates, full T38,
+PR75/PR79 testing, lower dependencies, T38.6 Node20/action pins, native/provider/
+authority/provenance and user-omitted cross-document Cancel/Leave debts remain OPEN.
+
+
 ## 2026-12-04 PR80 — valid review suggestion corrected locally
 
 CI47448524763 passes 26/26 at `bad1446`; native Kilo145449436496 completes

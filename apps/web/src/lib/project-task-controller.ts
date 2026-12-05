@@ -1,4 +1,10 @@
 import {
+  taskFormMatches,
+  taskFormCommandMatches,
+  type TaskFormIntent,
+  type TaskFormRegistration,
+} from './task-form-intent.ts';
+import {
   createProjectEditorIntent,
   projectEditorMatches,
   type ProjectEditorIntent,
@@ -102,6 +108,7 @@ export interface TaskSummary {
 }
 export interface ProjectTaskState {
   projectEditor: ProjectEditorIntent | null;
+  taskForm: TaskFormIntent | null;
   resources: ProjectTaskQueryResources | null;
   privateLifetime: { epoch: string; expiresAt: string; verified: boolean } | null;
   sprintLocation: ProjectSprintLocation;
@@ -241,6 +248,7 @@ export function createProjectTaskController(options: {
     resources: null,
     privateLifetime: null,
     projectEditor: null,
+    taskForm: null,
     sprintLocation: { view: 'tasks', sprintId: null },
     integratedNavigation: null,
     status: 'loading',
@@ -339,12 +347,14 @@ export function createProjectTaskController(options: {
   const maskedResources = new Set<ProjectTaskQueryName>();
   let retry: { command: ProjectCommand; key: string } | null = null;
   const editor = createProjectEditorIntent();
+  const taskEditor = createProjectEditorIntent<TaskFormIntent>();
   const listeners = new Set<() => void>();
   type Control = Omit<
     ProjectTaskState,
     | 'resources'
     | 'privateLifetime'
     | 'projectEditor'
+    | 'taskForm'
     | 'workspaces'
     | 'workspace'
     | 'members'
@@ -422,13 +432,23 @@ export function createProjectTaskController(options: {
   let projectCommandReceipt: ProjectCommandReceipt = Object.freeze({});
   const projectCommand = (command: ProjectCommand | null) =>
     command?.type === 'create-project' || command?.type === 'edit-project' ? command : null;
+  let taskFormReceipt: ProjectCommandReceipt = Object.freeze({});
+  const taskFormCommand = (command: ProjectCommand | null) =>
+    command?.type === 'edit-task' || command?.type === 'create-task' ? command : null;
+  function retireTaskForm() {
+    taskFormReceipt = Object.freeze({});
+    taskEditor.retire();
+  }
   function retireProjectEditor() {
+    retireTaskForm();
     projectCommandReceipt = Object.freeze({});
     editor.retire();
   }
   const publish = (nextControl: Control) => {
     if (projectCommand(nextControl.draft) !== projectCommand(control.draft))
       projectCommandReceipt = Object.freeze({});
+    if (taskFormCommand(nextControl.draft) !== taskFormCommand(control.draft))
+      taskFormReceipt = Object.freeze({});
     control = controlOf(nextControl);
     const resources = query.resources();
     const privateVisible = verified && !scopeVerifying && originalExpiry > Date.now();
@@ -462,6 +482,7 @@ export function createProjectTaskController(options: {
         : {}),
       result: privateVisible && validLease(resultLease) ? control.result : null,
       projectEditor: privateVisible ? editor.get() : null,
+      taskForm: privateVisible ? taskEditor.get() : null,
       resources: privateVisible ? resources : null,
       privateLifetime: epoch
         ? { epoch, expiresAt: new Date(originalExpiry).toISOString(), verified: privateVisible }
@@ -559,14 +580,17 @@ export function createProjectTaskController(options: {
     const candidate = metadata?.selectedAssignee;
     const selectedTaskAssignee = candidate && candidate.principalId === assignee ? candidate : null;
     const command = next.retryTarget ?? next.draft;
-    const contentEditor = next.projectEditor;
+    const contentEditor = next.projectEditor ?? next.taskForm;
     const atTarget = command
       ? command.workspaceId === next.selection.workspaceId &&
         (!('projectId' in command) || command.projectId === next.selection.projectId) &&
         (!('taskId' in command) ||
           command.taskId === next.selection.taskId ||
           (command.type === 'move-task' && next.selection.taskId === null))
-      : !contentEditor || projectEditorMatches(contentEditor, next.selection);
+      : !contentEditor ||
+        (contentEditor.kind === 'project-create' || contentEditor.kind === 'project-edit'
+          ? projectEditorMatches(contentEditor, next.selection)
+          : taskFormMatches(contentEditor, next.selection));
     const kind = next.pending
       ? 'pending'
       : next.retryTarget
@@ -685,11 +709,61 @@ export function createProjectTaskController(options: {
           (currentCommand === null || (intent !== null && projectEditorCurrent(intent))))
     );
   }
+  function taskFormCurrent(value: TaskFormIntent, editable = false) {
+    return (
+      !disposed &&
+      taskEditor.owns(value) &&
+      epoch === value.epoch &&
+      originalExpiry > Date.now() &&
+      Date.parse(value.expiresAt) > Date.now() &&
+      (!editable ||
+        (fresh() &&
+          !scopeVerifying &&
+          !control.pending &&
+          !retry &&
+          taskFormMatches(value, control.selection) &&
+          !editor.get() &&
+          (!navigationBlocker || navigationBlocker.getGuard() === 'none')))
+    );
+  }
+  function taskFormCallbackCurrent(
+    receipt: ProjectCommandReceipt,
+    value: TaskFormIntent | null,
+    selection?: ProjectTaskSelection,
+    command?: ProjectCommand,
+  ) {
+    return (
+      !disposed &&
+      receipt === taskFormReceipt &&
+      (command === undefined || taskFormCommand(control.draft) === command) &&
+      (!selection ||
+        (selection.workspaceId === control.selection.workspaceId &&
+          selection.projectId === control.selection.projectId &&
+          selection.taskId === control.selection.taskId)) &&
+      (value ? taskFormCurrent(value) : !taskEditor.get() && !taskFormCommand(control.draft))
+    );
+  }
+  function taskFormPristine(value: TaskFormIntent) {
+    // Published nulls during verification are masks, not proof of an unused owner.
+    return (
+      taskFormCurrent(value) &&
+      fresh() &&
+      !scopeVerifying &&
+      ['ready', 'empty'].includes(control.status) &&
+      !taskEditor.get() &&
+      !editor.get() &&
+      !control.draft &&
+      !control.pending &&
+      !retry &&
+      (!navigationBlocker || navigationBlocker.getGuard() === 'none')
+    );
+  }
   function navigationProtected() {
     return !!(
       control.pending ||
       control.draft ||
       editor.get() ||
+      taskEditor.get() ||
       retry ||
       (navigationBlocker && navigationBlocker.getGuard() !== 'none')
     );
@@ -775,7 +849,7 @@ export function createProjectTaskController(options: {
     if (
       state.selection.workspaceId === null ||
       state.selection.workspaceId === workspaceId ||
-      !(control.draft || editor.get() || retry || control.pending)
+      !(control.draft || editor.get() || taskEditor.get() || retry || control.pending)
     )
       return false;
     workspaceNavigation = navigate;
@@ -1230,6 +1304,7 @@ export function createProjectTaskController(options: {
   function guarded() {
     return !!(
       editor.get() ||
+      taskEditor.get() ||
       control.pending ||
       control.draft ||
       retry ||
@@ -1482,31 +1557,52 @@ export function createProjectTaskController(options: {
       (state.taskView.layout === 'list' ? ready('tasks') : state.taskSummary.status === 'ready')
     );
   }
-  function stage(command: ProjectCommand, capturedEditor?: ProjectEditorIntent): boolean {
-    if (capturedEditor) {
-      const intent = editor.get();
+  function stage(
+    command: ProjectCommand,
+    capturedEditor?: ProjectEditorIntent | TaskFormIntent,
+  ): boolean {
+    const taskOwner =
+      capturedEditor?.kind === 'task-edit' || capturedEditor?.kind === 'task-capture'
+        ? capturedEditor
+        : null;
+    if (taskOwner) {
       if (
-        intent &&
-        (intent.generation !== capturedEditor.generation ||
-          intent.kind !== capturedEditor.kind ||
-          (intent.kind === 'project-edit' &&
-            capturedEditor.kind === 'project-edit' &&
-            intent.version !== capturedEditor.version))
-      )
-        return false;
-      if (
-        !projectEditorCurrent(capturedEditor, true) ||
-        !projectEditorMatches(capturedEditor, state.selection) ||
-        command.workspaceId !== capturedEditor.workspaceId ||
-        (capturedEditor.kind === 'project-create'
-          ? command.type !== 'create-project'
-          : command.type !== 'edit-project' ||
-            command.projectId !== capturedEditor.projectId ||
-            command.expectedVersion !== capturedEditor.version) ||
+        editor.get() ||
+        !taskFormCurrent(taskOwner, true) ||
+        !taskFormMatches(taskOwner, state.selection) ||
+        !taskFormCommandMatches(taskOwner, command) ||
         !actionReady(command)
       )
         return false;
-    } else if (editor.get()) return false;
+    } else {
+      if (
+        capturedEditor &&
+        (capturedEditor.kind === 'project-create' || capturedEditor.kind === 'project-edit')
+      ) {
+        const intent = editor.get();
+        if (
+          intent &&
+          (intent.generation !== capturedEditor.generation ||
+            intent.kind !== capturedEditor.kind ||
+            (intent.kind === 'project-edit' &&
+              capturedEditor.kind === 'project-edit' &&
+              intent.version !== capturedEditor.version))
+        )
+          return false;
+        if (
+          !projectEditorCurrent(capturedEditor, true) ||
+          !projectEditorMatches(capturedEditor, state.selection) ||
+          command.workspaceId !== capturedEditor.workspaceId ||
+          (capturedEditor.kind === 'project-create'
+            ? command.type !== 'create-project'
+            : command.type !== 'edit-project' ||
+              command.projectId !== capturedEditor.projectId ||
+              command.expectedVersion !== capturedEditor.version) ||
+          !actionReady(command)
+        )
+          return false;
+      } else if (editor.get() || taskEditor.get()) return false;
+    }
     if (navigationBlocker && navigationBlocker.getGuard() !== 'none') return false;
     if (state.pending) return false;
     if (retry) {
@@ -1565,9 +1661,18 @@ export function createProjectTaskController(options: {
       sameTarget(state.draft, draft)
     )
       draft.expectedOrderVersion = state.draft.expectedOrderVersion;
+    if (
+      state.draft?.type === 'edit-task' &&
+      draft.type === 'edit-task' &&
+      sameTarget(state.draft, draft) &&
+      state.draft.fields.status === draft.fields.status &&
+      state.draft.acknowledgedChildrenVersion !== undefined
+    )
+      draft.acknowledgedChildrenVersion = state.draft.acknowledgedChildrenVersion;
     reviewLease = null;
     // Save establishes an outstanding intent even when no field was edited.
-    if (capturedEditor) editor.activate(capturedEditor);
+    if (taskOwner) taskEditor.activate(taskOwner);
+    else if (capturedEditor) editor.activate(capturedEditor as ProjectEditorIntent);
     publish({
       ...control,
       draft,
@@ -1582,7 +1687,10 @@ export function createProjectTaskController(options: {
     const accepted =
       control.draft === draft &&
       fresh() &&
-      (!capturedEditor || projectEditorCurrent(capturedEditor, true));
+      (!capturedEditor ||
+        (taskOwner
+          ? taskFormCurrent(taskOwner, true)
+          : projectEditorCurrent(capturedEditor as ProjectEditorIntent, true)));
     stagedEditorCommand = accepted && capturedEditor ? draft : null;
     return accepted;
   }
@@ -1593,7 +1701,7 @@ export function createProjectTaskController(options: {
   ): { eligibility: MoveEligibility; source?: Task; orderVersion?: number } {
     if (state.pending) return { eligibility: 'pending' };
     if (retry) return { eligibility: 'recovery' };
-    if (state.draft || editor.get()) return { eligibility: 'draft' };
+    if (state.draft || editor.get() || taskEditor.get()) return { eligibility: 'draft' };
     if (state.selection.taskId !== null && state.selection.taskId !== taskId)
       return { eligibility: 'different-detail' };
     if (
@@ -1713,6 +1821,7 @@ export function createProjectTaskController(options: {
       resultLease = receiptLease(command, request);
       if (command.type === 'create-project' || command.type === 'edit-project')
         retireProjectEditor();
+      if (command.type === 'create-task' || command.type === 'edit-task') retireTaskForm();
       publish({
         ...control,
         pending: null,
@@ -1776,7 +1885,11 @@ export function createProjectTaskController(options: {
     }
   }
   async function submit() {
-    if (editor.get() && (!stagedEditorCommand || stagedEditorCommand !== control.draft)) return;
+    if (
+      (editor.get() || taskEditor.get()) &&
+      (!stagedEditorCommand || stagedEditorCommand !== control.draft)
+    )
+      return;
     stagedEditorCommand = null;
     if (retry) {
       await retrySave();
@@ -1852,12 +1965,14 @@ export function createProjectTaskController(options: {
     const request = begin();
     const reviewEpoch = epoch;
     const reviewEditor = editor.get();
+    const reviewTaskEditor = taskEditor.get();
     const reviewCurrent = () =>
       current(request) &&
       fresh() &&
       epoch === reviewEpoch &&
       control.draft === draft &&
-      editor.get() === reviewEditor;
+      editor.get() === reviewEditor &&
+      taskEditor.get() === reviewTaskEditor;
     try {
       const probe = 'taskId' in draft ? 'task' : 'project';
       if (!(await required(probe, request)) || !reviewCurrent()) return;
@@ -1987,6 +2102,7 @@ export function createProjectTaskController(options: {
     )
       return;
     editor.rebase(conflict.version);
+    taskEditor.rebase(conflict.version);
     publish({
       ...control,
       draft: {
@@ -2002,7 +2118,7 @@ export function createProjectTaskController(options: {
       checklistConflict: null,
       outcome: null,
     });
-    return editor.get();
+    return editor.get() ?? taskEditor.get();
   }
   return {
     getState: () => state,
@@ -2013,6 +2129,7 @@ export function createProjectTaskController(options: {
         ...state,
         resources: null,
         projectEditor: null,
+        taskForm: null,
         privateLifetime: { ...state.privateLifetime, verified: false },
         session: null,
         workspaces: null,
@@ -2067,6 +2184,28 @@ export function createProjectTaskController(options: {
       clearTimeout(backgroundTimer);
       stagedEditorCommand = null;
       erase('signed-out');
+    },
+    registerTaskForm(owner: TaskFormRegistration) {
+      return taskEditor.register(owner, () => {
+        taskFormReceipt = Object.freeze({});
+        if (!disposed) publish(control);
+      });
+    },
+    taskFormCurrent,
+    taskFormPristine,
+    getTaskFormReceipt: () => taskFormReceipt,
+    taskFormCallbackCurrent,
+    taskFormChanged(value: TaskFormIntent) {
+      if (
+        !taskFormCurrent(value, true) ||
+        (control.draft && !taskFormCommandMatches(value, control.draft))
+      )
+        return false;
+      taskEditor.activate(value);
+      stagedEditorCommand = null;
+      reviewLease = null;
+      publish({ ...control, outcome: null, conflict: null, requestId: null });
+      return true;
     },
     registerProjectEditor(owner: ProjectEditorRegistration) {
       return editor.register(owner, () => {
@@ -2258,32 +2397,56 @@ export function createProjectTaskController(options: {
       if (slot.status !== 'loading' && slot.status !== 'ready' && slot.status !== 'changed')
         await fetchCollaboration('parent-candidates', { generation, signal: abort.signal });
     },
-    acknowledgeClose() {
+    acknowledgeClose(expectedDraft = state.draft, expectedWarning = state.closeWarning) {
       const { draft, conflict, closeWarning } = state;
+      const owner = taskEditor.get();
       if (
         !draft ||
+        draft !== expectedDraft ||
+        closeWarning !== expectedWarning ||
         !validReview(draft) ||
+        !fresh() ||
+        scopeVerifying ||
+        !actionReady(draft) ||
+        (owner && (!taskFormCurrent(owner, true) || !taskFormCommandMatches(owner, draft))) ||
         !conflict ||
         !('projectId' in conflict) ||
+        !('taskId' in draft) ||
+        draft.taskId !== conflict.id ||
+        draft.projectId !== conflict.projectId ||
+        draft.workspaceId !== conflict.workspaceId ||
         !closeWarning ||
         retry ||
         state.pending ||
-        !['edit-task', 'move-task'].includes(draft.type)
+        (draft.type !== 'edit-task' && draft.type !== 'move-task')
       )
-        return;
-      if (draft.type === 'edit-task' || draft.type === 'move-task')
-        publish({
-          ...control,
-          draft: {
-            ...draft,
-            expectedVersion: conflict.version,
-            acknowledgedChildrenVersion: closeWarning.childrenVersion,
-            ...(draft.type === 'move-task' ? { expectedOrderVersion: conflict.orderVersion } : {}),
-          },
-          closeWarning: null,
-          conflict: null,
-          outcome: null,
-        });
+        return false;
+      const acknowledged: typeof draft = {
+        ...draft,
+        expectedVersion: conflict.version,
+        acknowledgedChildrenVersion: closeWarning.childrenVersion,
+        ...(draft.type === 'move-task' ? { expectedOrderVersion: conflict.orderVersion } : {}),
+      };
+      // A reviewed confirmation is a deliberate stage. Establish its identity
+      // only after publication so a reentrant subscriber cannot submit it early.
+      stagedEditorCommand = null;
+      reviewLease = null;
+      taskEditor.rebase(conflict.version);
+      const acknowledgedOwner = taskEditor.get();
+      publish({
+        ...control,
+        draft: acknowledged,
+        closeWarning: null,
+        conflict: null,
+        outcome: null,
+      });
+      const accepted =
+        control.draft === acknowledged &&
+        fresh() &&
+        !scopeVerifying &&
+        (!owner || (taskFormCurrent(owner, true) && taskEditor.get() === acknowledgedOwner));
+      if (accepted && owner) stagedEditorCommand = acknowledged;
+      return accepted ? (acknowledgedOwner ?? true) : false;
     },
     async setTaskLayout(layout: TaskView['layout']) {
       if (!['list', 'board'].includes(layout) || (state.pending && !navigationBlocker)) return;
@@ -2437,21 +2600,43 @@ export function createProjectTaskController(options: {
     },
     async returnToDraft() {
       const command = retry?.command ?? state.draft;
-      const retainedEditor = editor.get();
+      const retainedEditor = editor.get() ?? taskEditor.get();
+      const metadata: Partial<NavigationState> =
+        retainedEditor?.kind === 'task-capture'
+          ? {
+              taskView: {
+                ...state.taskView,
+                layout: retainedEditor.surface === 'column' ? 'board' : 'list',
+                column: retainedEditor.status,
+                filters: {
+                  ...state.taskView.filters,
+                  ...(state.taskView.filters.status === undefined
+                    ? {}
+                    : { status: retainedEditor.status }),
+                },
+              },
+            }
+          : {};
       if (!command && retainedEditor) {
-        await changeSelection({
-          workspaceId: retainedEditor.workspaceId,
-          projectId: retainedEditor.kind === 'project-edit' ? retainedEditor.projectId : null,
-          taskId: null,
-        });
+        await changeSelection(
+          {
+            workspaceId: retainedEditor.workspaceId,
+            projectId: 'projectId' in retainedEditor ? retainedEditor.projectId : null,
+            taskId: 'taskId' in retainedEditor ? retainedEditor.taskId : null,
+          },
+          metadata,
+        );
         return;
       }
       if (!command) return;
-      await changeSelection({
-        workspaceId: command.workspaceId,
-        projectId: 'projectId' in command ? command.projectId : null,
-        taskId: 'taskId' in command ? command.taskId : null,
-      });
+      await changeSelection(
+        {
+          workspaceId: command.workspaceId,
+          projectId: 'projectId' in command ? command.projectId : null,
+          taskId: 'taskId' in command ? command.taskId : null,
+        },
+        metadata,
+      );
     },
     discardDraft() {
       if (!control.pending) {

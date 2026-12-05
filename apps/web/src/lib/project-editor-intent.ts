@@ -3,14 +3,16 @@ export type ProjectEditorTarget =
   | { kind: 'project-create'; workspaceId: string }
   | { kind: 'project-edit'; workspaceId: string; projectId: string; version: number };
 
-export type ProjectEditorIntent = ProjectEditorTarget & {
+export type EditorLifetime = {
   generation: string;
   epoch: string;
   expiresAt: string;
 };
 
-export interface ProjectEditorRegistration {
-  current: () => ProjectEditorIntent | null;
+export type ProjectEditorIntent = ProjectEditorTarget & EditorLifetime;
+
+export interface ProjectEditorRegistration<T = ProjectEditorIntent> {
+  current: () => T | null;
   retire: () => void;
 }
 
@@ -25,28 +27,21 @@ export function projectEditorMatches(
 }
 
 /** One content editor, independent of the existing sprint navigation blocker. */
-export function createProjectEditorIntent() {
-  let registration: ProjectEditorRegistration | null = null;
-  let intent: ProjectEditorIntent | null = null;
+export function createProjectEditorIntent<T extends EditorLifetime = ProjectEditorIntent>() {
+  let registration: ProjectEditorRegistration<T> | null = null;
+  let intent: T | null = null;
   return {
     get: () => intent,
-    owns(value: ProjectEditorIntent) {
+    owns(value: T) {
       const current = registration?.current();
       return (
         current !== null &&
         current !== undefined &&
-        current.generation === value.generation &&
-        current.epoch === value.epoch &&
-        current.expiresAt === value.expiresAt &&
-        current.kind === value.kind &&
-        current.workspaceId === value.workspaceId &&
-        (current.kind !== 'project-edit' ||
-          (value.kind === 'project-edit' &&
-            current.projectId === value.projectId &&
-            current.version === value.version))
+        Object.keys(current).length === Object.keys(value).length &&
+        (Object.keys(current) as (keyof T)[]).every((field) => current[field] === value[field])
       );
     },
-    register(next: ProjectEditorRegistration, changed: () => void) {
+    register(next: ProjectEditorRegistration<T>, changed: () => void) {
       if (registration && registration !== next) registration.retire();
       registration = next;
       intent = null;
@@ -59,12 +54,12 @@ export function createProjectEditorIntent() {
         changed();
       };
     },
-    activate(value: ProjectEditorIntent) {
+    activate(value: T) {
       // Reversion still represents an outstanding edit intent, as staging did.
       intent = Object.freeze({ ...value });
     },
     rebase(version: number) {
-      if (intent?.kind === 'project-edit') intent = Object.freeze({ ...intent, version });
+      if (intent && 'version' in intent) intent = Object.freeze({ ...intent, version });
     },
     retire() {
       intent = null;

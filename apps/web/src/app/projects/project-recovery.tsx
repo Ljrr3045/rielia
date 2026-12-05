@@ -14,6 +14,7 @@ import {
   type DomainPerson,
   type ProjectTaskResult,
 } from '@rielia/contracts';
+import { taskFormMatches } from '../../lib/task-form-intent';
 import { projectEditorMatches } from '../../lib/project-editor-intent';
 import type { MoveEligibility, ProjectTaskState } from '../../lib/project-task-controller';
 import {
@@ -40,7 +41,10 @@ import { projectPolicyConflictFields } from './project-access';
 import styles from './projects.module.css';
 export interface ProjectRecoveryPorts {
   accessConflict: ProjectTaskState['accessConflict'];
-  acknowledgeClose: () => void;
+  acknowledgeClose: (
+    draft?: ProjectCommand | null,
+    warning?: ProjectTaskState['closeWarning'],
+  ) => boolean;
   assigneeOptions: readonly DomainPerson[];
   blocked: boolean;
   canCapture: boolean;
@@ -65,6 +69,7 @@ export interface ProjectRecoveryPorts {
   dismissPageError: () => void;
   draft: ProjectTaskCommand | null;
   projectEditor: ProjectTaskState['projectEditor'];
+  taskForm: ProjectTaskState['taskForm'];
   draftGuard: ProjectTaskState['draftGuard'];
   findTaskById: (taskId: string) => Task | null;
   focusViewBar: () => void;
@@ -163,6 +168,7 @@ export function createProjectRecoveryView({
   dismissPageError,
   draft,
   projectEditor,
+  taskForm,
   draftGuard,
   findTaskById,
   focusViewBar,
@@ -376,25 +382,34 @@ export function createProjectRecoveryView({
   const draftMatches =
     draft !== null
       ? commandMatches(draft, selection)
-      : projectEditor !== null
-        ? projectEditorMatches(projectEditor, selection)
-        : true;
+      : taskForm !== null
+        ? taskFormMatches(taskForm, selection)
+        : projectEditor !== null
+          ? projectEditorMatches(projectEditor, selection)
+          : true;
 
   const retryMatches = retryTarget === null ? true : commandMatches(retryTarget, selection);
 
   const draftVisibleInCapture =
-    draft?.type === 'create-task' &&
-    draft.projectId === selection.projectId &&
+    ((draft?.type === 'create-task' && draft.projectId === selection.projectId) ||
+      (taskForm?.kind === 'task-capture' && taskFormMatches(taskForm, selection))) &&
     views.tasks === 'active' &&
     canCapture &&
     form === null &&
-    (taskView.layout === 'list' ||
-      (columnCaptureOpen &&
-        captureStatus === (draft.fields.status ?? 'backlog') &&
+    ((taskView.layout === 'list' &&
+      (taskForm === null || (taskForm.kind === 'task-capture' && taskForm.surface === 'quick'))) ||
+      (taskView.layout === 'board' &&
+        columnCaptureOpen &&
+        captureStatus ===
+          (draft?.type === 'create-task'
+            ? (draft.fields.status ?? 'backlog')
+            : taskForm?.kind === 'task-capture'
+              ? taskForm.status
+              : 'backlog') &&
         (taskView.filters.status === undefined || taskView.filters.status === captureStatus)));
 
   const showDraftBanner =
-    (draft !== null || projectEditor !== null) &&
+    (draft !== null || projectEditor !== null || taskForm !== null) &&
     form === null &&
     retryTarget === null &&
     !draftVisibleInCapture &&
@@ -865,8 +880,7 @@ export function createProjectRecoveryView({
               disabled={mutationPending !== null}
               onClick={() => {
                 lastOutcomeSourceRef.current = moveDraft !== null ? 'move' : 'content';
-                acknowledgeClose();
-                void submit();
+                if (acknowledgeClose(moveDraft ?? draft, closeWarning)) void submit();
               }}
               type="button"
             >
@@ -1254,7 +1268,7 @@ export function createProjectRecoveryView({
     ) : null;
 
   const draftBanner: ReactNode =
-    showDraftBanner && (draft !== null || projectEditor !== null) ? (
+    showDraftBanner && (draft !== null || projectEditor !== null || taskForm !== null) ? (
       <FeedbackPanel
         actions={
           <>
@@ -1297,7 +1311,9 @@ export function createProjectRecoveryView({
   const draftInDetail =
     task !== null &&
     draftBanner !== null &&
-    (detailOverlay || (draft?.type === 'edit-task' && draft.taskId === task.id));
+    (detailOverlay ||
+      (draft?.type === 'edit-task' && draft.taskId === task.id) ||
+      (taskForm?.kind === 'task-edit' && taskForm.taskId === task.id));
 
   const collabGlobalChild =
     draft?.type === 'create-task' && draft.fields.parentTaskId !== undefined ? draft : null;
