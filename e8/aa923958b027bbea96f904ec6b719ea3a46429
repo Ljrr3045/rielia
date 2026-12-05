@@ -1,0 +1,29 @@
+CHANGELOG.md
+  s_3eaafd3639f963::t_60119ba29fea1b 14-15
+docs/development/progress.md
+  s_3eaafd3639f963::t_c88218a9208015 3,27-29
+docs/development/t38-boundary-inventory.md
+  s_3eaafd3639f963::t_87db4066de4837 3,27-29,763-764
+docs/development/t38-task-forms.md
+  s_3eaafd3639f963::t_4bd53360b89a05 7-9
+docs/development/t38-tooling-plan.md
+  s_3eaafd3639f963::t_850109808f537a 3,27-29
+docs/development/unit-coverage.md
+  s_3eaafd3639f963::t_28b7569ccfc549 20-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e8aa923958b027bbea96f904ec6b719ea3a46429",
+  "prompts": {},
+  "sessions": {
+    "s_3eaafd3639f963": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b404-75a6-7420-b1c8-5faf969954de",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
