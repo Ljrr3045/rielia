@@ -1,0 +1,33 @@
+docs/development/progress.md
+  s_3eaafd3639f963::t_ae07f7dc2723af 5-6
+  s_3eaafd3639f963::t_7d4f486e55fd11 1633-1647,2665,3882-3917,4592-4637,4645-4663
+docs/development/t38-acceptance.md
+  s_3eaafd3639f963::t_ae07f7dc2723af 3-4
+  s_d23ae2f0e702f6::t_c3ad3954a04990 29-37,47-57,65-75,113-114,116-118,133-139,150,156,160,164,167,172,236-248
+CHANGELOG.md
+  s_3eaafd3639f963::t_ae07f7dc2723af 7-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "238b6de13b898623cfae6b825380d38d63cffb01",
+  "prompts": {},
+  "sessions": {
+    "s_3eaafd3639f963": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b404-75a6-7420-b1c8-5faf969954de",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    },
+    "s_d23ae2f0e702f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24797-3529-7311-b4c9-83aaf094f142",
+        "model": "unknown"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
