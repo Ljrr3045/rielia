@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import type { SprintFields } from '@rielia/contracts';
 import type { useProjectTasks } from './use-project-tasks';
 import { useProjectSprints } from './use-project-sprints';
@@ -21,12 +22,56 @@ import { writeProjectSprintLocation } from './project-sprint-location';
 
 export type ProjectSprintOwner = ReturnType<typeof useProjectTasks>;
 type Editing = {
+  token: object;
   paused?: boolean;
   identity: string;
-  form: SprintForm | null;
+  form: Omit<SprintForm, 'fields'> | null;
   start: SprintStartReview | null;
   close: { destination: string } | null;
 };
+type FormValues = SprintFields & {
+  mode: string;
+  timeZone: string;
+  pointScale: string;
+  estimate: string;
+  destination: string;
+};
+const emptyValues: FormValues = {
+  name: '',
+  goal: '',
+  startDate: '',
+  endDateExclusive: '',
+  mode: '',
+  timeZone: '',
+  pointScale: '',
+  estimate: '',
+  destination: '',
+};
+function withSprintFields(intent: Omit<SprintForm, 'fields'>, values: FormValues): SprintForm {
+  switch (intent.type) {
+    case 'configure-planning':
+      return {
+        ...intent,
+        type: intent.type,
+        fields: { mode: values.mode, timeZone: values.timeZone, pointScale: values.pointScale },
+      };
+    case 'estimate-task':
+      return { ...intent, type: intent.type, fields: { estimate: values.estimate } };
+    case 'set-task-sprint':
+      return { ...intent, type: intent.type, fields: { destination: values.destination } };
+    default:
+      return {
+        ...intent,
+        type: intent.type,
+        fields: {
+          name: values.name,
+          goal: values.goal,
+          startDate: values.startDate,
+          endDateExclusive: values.endDateExclusive,
+        },
+      };
+  }
+}
 type FocusAction = SprintFormKind | 'start-sprint' | 'close-sprint';
 type FocusReturn = { action: FocusAction; identity: string; url: string };
 function focusAvailable(element: HTMLElement) {
@@ -58,7 +103,9 @@ function focusReadsPending(action: FocusAction, state: ReturnType<typeof useProj
         : action === 'start-sprint'
           ? [state.resources.planning, state.resources.sprint, state.resources.scope]
           : [state.resources.sprint];
-  return resources.some((resource) => resource.status === 'idle' || resource.status === 'loading');
+  return resources.some(
+    (resource) => resource.stale || resource.status === 'idle' || resource.status === 'loading',
+  );
 }
 
 /** One sprint lifecycle beside the existing task/session/event owner. No presentation imports. */
@@ -69,7 +116,18 @@ export function useProjectSprintIntegration(parent: ProjectSprintOwner) {
   });
   const model = sprintScreenModel(sprints, parent);
   const [editing, setEditing] = useState<Editing | null>(null);
-  const [errors, setErrors] = useState<SprintFormErrors>({});
+  const fields = useForm<FormValues>({ defaultValues: emptyValues, shouldFocusError: false });
+  const values = useWatch({ control: fields.control }) as FormValues;
+  const fieldState = {
+    dirty: fields.formState.isDirty,
+    dirtyFields: fields.formState.dirtyFields,
+    touchedFields: fields.formState.touchedFields,
+    defaults: fields.formState.defaultValues,
+    errors: fields.formState.errors,
+  };
+  const errors = Object.fromEntries(
+    Object.entries(fieldState.errors).map(([key, error]) => [key, error?.type]),
+  ) as SprintFormErrors;
   const [reason, setReason] = useState<SprintIntentResult | null>(null);
   const [feedbackTarget, setFeedbackTarget] = useState<'task' | 'sprint'>('sprint');
   const editingRef = useRef(editing);
@@ -79,20 +137,60 @@ export function useProjectSprintIntegration(parent: ProjectSprintOwner) {
   const opener = useRef<FocusReturn | null>(null);
   const restoreWanted = useRef(false);
   const identity = sprintFormIdentity(sprints);
+  const boundary = useRef({});
+  const capturedBoundary = boundary.current;
+  let openedHere: Editing | null = null;
+  function current(held: Editing | null = openedHere ?? editing) {
+    const latestState = latest.current;
+    return (
+      held !== null &&
+      editingRef.current?.token === held.token &&
+      latestState.model.visible &&
+      held.identity === sprintFormIdentity(latestState.sprints)
+    );
+  }
+  function editable(held: Editing | null = openedHere ?? editing) {
+    const state = latest.current;
+    return (
+      current(held) &&
+      !state.model.parentBlocked &&
+      !editingRef.current?.paused &&
+      state.sprints.mutation.status !== 'pending' &&
+      !state.sprints.recovery &&
+      !state.sprints.needsReview
+    );
+  }
+  const projectedForm = editing?.form ? withSprintFields(editing.form, values) : null;
   const visibleEditing =
-    model.visible && editing?.identity === identity && !editing.paused ? editing : null;
+    model.visible && editing?.identity === identity && !editing.paused
+      ? { ...editing, form: projectedForm }
+      : null;
   function updateEditing(value: Editing | null) {
     editingRef.current = value;
     setEditing(value);
+  }
+  function retire() {
+    boundary.current = {};
+    updateEditing(null);
+    fields.reset({ ...emptyValues });
   }
   function rememberOpener(action: FocusAction, identity: string) {
     restoreWanted.current = false;
     opener.current = { action, identity, url: parent.url };
   }
-  function discard(restore = true) {
+  function discard(
+    restore = true,
+    held: Editing | null = openedHere ?? editing,
+    navigation = false,
+  ) {
+    if (
+      held
+        ? !current(held)
+        : (!navigation && boundary.current !== capturedBoundary) || editingRef.current !== null
+    )
+      return false;
     if (!latest.current.sprints.discardDraft()) return false;
-    updateEditing(null);
-    setErrors({});
+    retire();
     setReason(null);
     restoreWanted.current = restore;
     if (!restore) opener.current = null;
@@ -105,7 +203,7 @@ export function useProjectSprintIntegration(parent: ProjectSprintOwner) {
           const guard = latest.current.sprints.getNavigationGuard();
           return guard !== 'none' ? guard : editingRef.current ? 'draft' : 'none';
         },
-        discard: () => discard(false),
+        discard: () => discard(false, editingRef.current, true),
       }),
     [parent.registerNavigationBlocker],
   );
@@ -119,8 +217,7 @@ export function useProjectSprintIntegration(parent: ProjectSprintOwner) {
       editingRef.current &&
       (sprints.status !== 'ready' || editingRef.current.identity !== identity)
     ) {
-      updateEditing(null);
-      setErrors({});
+      retire();
       setReason(null);
       opener.current = null;
       restoreWanted.current = false;
@@ -137,9 +234,8 @@ export function useProjectSprintIntegration(parent: ProjectSprintOwner) {
     }
   }, [identity, parent.url, sprints.status]);
   useEffect(() => {
-    if (sprints.mutation.status === 'confirmed') {
-      updateEditing(null);
-      setErrors({});
+    if (sprints.mutation.status === 'confirmed' && editingRef.current === editing) {
+      retire();
       setReason(null);
       restoreWanted.current = true;
     }
@@ -233,10 +329,12 @@ export function useProjectSprintIntegration(parent: ProjectSprintOwner) {
       visibleEditing?.form?.type !== 'set-task-sprint'
     )
       return;
-    const frame = requestAnimationFrame(() =>
-      document
-        .querySelector<HTMLElement>('[data-sprint-task-planning] form [data-autofocus]')
-        ?.focus(),
+    const frame = requestAnimationFrame(
+      () =>
+        current(editing) &&
+        document
+          .querySelector<HTMLElement>(`[data-sprint-form-scope="${focusScope}"] [data-autofocus]`)
+          ?.focus(),
     );
     return () => cancelAnimationFrame(frame);
   }, [visibleEditing?.form?.type]);
@@ -246,12 +344,12 @@ export function useProjectSprintIntegration(parent: ProjectSprintOwner) {
         event.key !== 'Escape' ||
         sprints.mutation.status === 'pending' ||
         !(event.target instanceof window.Element) ||
-        !event.target.closest('[data-sprint-task-planning] form')
+        event.target.closest('form')?.getAttribute('data-sprint-form-scope') !== focusScope
       )
         return;
       event.preventDefault();
       event.stopPropagation();
-      discard();
+      discard(true, editingRef.current);
     };
     document.addEventListener('keydown', keydown);
     return () => document.removeEventListener('keydown', keydown);
@@ -298,14 +396,34 @@ export function useProjectSprintIntegration(parent: ProjectSprintOwner) {
       'estimate-task': 'estimate',
       'set-task-sprint': 'participation',
     } as const;
-    if (!model.actions[action[type]]) return;
-    const opened = beginSprintForm(sprints, sprints, type);
+    const latestState = latest.current;
+    if (
+      boundary.current !== capturedBoundary ||
+      editingRef.current ||
+      latestState.parent.navigationProtected() ||
+      !latestState.model.actions[action[type]]
+    )
+      return;
+    const opened = beginSprintForm(
+      { ...latestState.sprints, stage: latestState.sprints.captureForm },
+      latestState.sprints,
+      type,
+    );
     setReason(opened.reason);
     if (!opened.form) return;
     setFeedbackTarget(type === 'estimate-task' || type === 'set-task-sprint' ? 'task' : 'sprint');
     rememberOpener(type, opened.form.identity);
-    setErrors({});
-    updateEditing({ identity: opened.form.identity, form: opened.form, start: null, close: null });
+    const { fields: defaults, ...intent } = opened.form;
+    fields.reset({ ...emptyValues, ...defaults });
+    openedHere = {
+      token: {},
+      identity: opened.form.identity,
+      form: intent,
+      start: null,
+      close: null,
+    };
+    boundary.current = {};
+    updateEditing(openedHere);
     if (type === 'set-task-sprint')
       void sprints.selectTarget(
         opened.form.type === type ? opened.form.fields.destination || null : null,
@@ -315,61 +433,86 @@ export function useProjectSprintIntegration(parent: ProjectSprintOwner) {
     field: keyof SprintFields | 'mode' | 'timeZone' | 'pointScale' | 'estimate' | 'destination',
     value: string,
   ) {
-    const current = editingRef.current;
-    if (
-      !current?.form ||
-      !model.visible ||
-      sprints.mutation.status === 'pending' ||
-      sprints.recovery
-    )
-      return;
-    const form = {
-      ...current.form,
-      fields: { ...current.form.fields, [field]: value },
-    } as SprintForm;
-    updateEditing({ ...current, form });
-    setErrors({});
+    const held = openedHere ?? editing;
+    if (!held?.form || !editable(held)) return;
+    fields.setValue(field, value, { shouldDirty: true });
+    fields.clearErrors();
     setReason(null);
-    if (form.type === 'set-task-sprint' && field === 'destination') {
-      void sprints.selectTarget(value || null);
+    if (held.form.type === 'set-task-sprint' && field === 'destination') {
+      void latest.current.sprints.selectTarget(value || null);
     }
   }
   async function submitForm() {
-    if (!visibleEditing?.form || !model.visible || model.parentBlocked) return;
-    const result = await submitSprintForm(sprints, sprints, visibleEditing.form);
+    const held = openedHere ?? editing;
+    if (!held?.form || !editable(held)) return;
+    fields.clearErrors();
+    const raw = withSprintFields(held.form, fields.getValues());
+    const result = await submitSprintForm(latest.current.sprints, latest.current.sprints, raw);
+    if (!current(held)) return;
     setReason(result.reason);
-    setErrors(result.errors);
+    for (const [name, type] of Object.entries(result.errors))
+      fields.setError(name as keyof FormValues, { type });
     if (Object.keys(result.errors).length)
-      requestAnimationFrame(() =>
-        document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
-      );
+      requestAnimationFrame(() => {
+        if (!current(held) || editingRef.current?.paused) return;
+        document
+          .querySelector<HTMLElement>(
+            `[data-sprint-form-scope="${focusScope}"] [aria-invalid="true"]`,
+          )
+          ?.focus();
+      });
   }
   function beginStart() {
-    if (!model.actions.start || !model.startReview || !identity) return;
+    if (
+      boundary.current !== capturedBoundary ||
+      editingRef.current ||
+      latest.current.parent.navigationProtected() ||
+      !latest.current.model.actions.start ||
+      !model.startReview ||
+      !identity
+    )
+      return;
     if (sprints.stage({ type: 'start-sprint' }) !== 'ready') return;
     setFeedbackTarget('sprint');
     rememberOpener('start-sprint', identity);
     setReason(null);
-    updateEditing({ identity, form: null, start: model.startReview, close: null });
+    boundary.current = {};
+    updateEditing({ token: {}, identity, form: null, start: model.startReview, close: null });
   }
   function beginClose() {
-    if (!model.actions.close || !identity) return;
+    if (
+      boundary.current !== capturedBoundary ||
+      editingRef.current ||
+      latest.current.parent.navigationProtected() ||
+      !latest.current.model.actions.close ||
+      !identity
+    )
+      return;
     setFeedbackTarget('sprint');
     rememberOpener('close-sprint', identity);
     setReason(null);
-    updateEditing({ identity, form: null, start: null, close: { destination: '' } });
+    boundary.current = {};
+    updateEditing({ token: {}, identity, form: null, start: null, close: { destination: '' } });
   }
   async function confirmStart() {
-    if (!visibleEditing?.start || !model.visible || model.parentBlocked) return;
-    setReason(await sprints.submit());
+    if (!visibleEditing?.start || !current() || latest.current.model.parentBlocked) return;
+    const result = await sprints.submit();
+    if (current()) setReason(result);
   }
   async function confirmClose() {
-    if (!visibleEditing?.close || !model.closeReview?.canConfirm || model.parentBlocked) return;
+    if (
+      !visibleEditing?.close ||
+      !current() ||
+      !latest.current.model.closeReview?.canConfirm ||
+      latest.current.model.parentBlocked
+    )
+      return;
     const staged = sprints.stage({ type: 'close-sprint' });
-    setReason(staged === 'ready' ? await sprints.submit() : staged);
+    const result = staged === 'ready' ? await sprints.submit() : staged;
+    if (current()) setReason(result);
   }
   function rebase() {
-    if (!model.visible || model.parentBlocked) return;
+    if (!current() || latest.current.model.parentBlocked) return;
     const result = sprints.rebaseDraft();
     setReason(result);
     if (result === 'ready' && editingRef.current)
@@ -445,6 +588,20 @@ export function useProjectSprintIntegration(parent: ProjectSprintOwner) {
     focusScope,
     feedbackTarget,
     retryAllowed: !!sprints.recovery && model.visible && !model.parentBlocked,
+    retrySave() {
+      if (
+        !current() ||
+        latest.current.model.parentBlocked ||
+        !sprints.recovery ||
+        latest.current.sprints.recovery !== sprints.recovery
+      )
+        return;
+      return latest.current.sprints.retrySave();
+    },
+    cancelPending() {
+      if (current() && latest.current.sprints.recovery === sprints.recovery)
+        latest.current.sprints.cancelPending();
+    },
     parent: renderParent,
     sprints,
     model,
@@ -461,6 +618,10 @@ export function useProjectSprintIntegration(parent: ProjectSprintOwner) {
     ),
     begin,
     changeField,
+    blurField(field: keyof FormValues) {
+      if (editable()) fields.setValue(field, fields.getValues(field), { shouldTouch: true });
+    },
+    formState: visibleEditing?.form ? fieldState : null,
     submitForm,
     beginStart,
     beginClose,
@@ -469,12 +630,17 @@ export function useProjectSprintIntegration(parent: ProjectSprintOwner) {
     rebase,
     discard: () => discard(),
     changeCloseDestination(value: string) {
-      if (!visibleEditing?.close || sprints.recovery || sprints.mutation.status === 'pending')
+      if (
+        !visibleEditing?.close ||
+        !current() ||
+        latest.current.sprints.recovery ||
+        latest.current.sprints.mutation.status === 'pending'
+      )
         return;
       updateEditing({ ...visibleEditing, close: { destination: value } });
     },
     async previewClose() {
-      if (!visibleEditing?.close || !model.visible || model.parentBlocked) return;
+      if (!visibleEditing?.close || !current() || latest.current.model.parentBlocked) return;
       await sprints.preview(visibleEditing.close.destination || null);
     },
     selectSprint: (id: string) =>

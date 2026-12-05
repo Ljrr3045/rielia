@@ -1,5 +1,21 @@
 # T38.4b collaboration form ownership
 
+## Current bounded acceptance — PR82
+
+[PR82's final coordinator decision](https://github.com/Ljrr3045/rielia/pull/82#issuecomment-7439265040)
+accepts **F07–F09 only**, reviewed `bd6d4d259f5c68695510c9a5bca06d74431e5607`,
+merged `6b9bb42b28525ad921c2a8d984091226ddbbc762`, with identical reviewed
+tree `6d0ceff9cfeba057eabc927dfd73b620d6645eef`. Head CI47525443833 and exact-merge
+CI47527180410 each pass26/26; native Kilo round2 check145694292200 succeeds with
+incremental10-file No Issues Found / Merge. Round1's sole child-title validation
+finding is fixed/resolved. No formal APPROVED is claimed; the configured own-PR
+ownership exception applied. Exact-merge artifacts contain17 reports/3,568,970bytes:
+15 raw files match reviewed-head CI, while web coverage/LCOV have13 positive-only
+hit slots across3 owners with exact maps/masks/summaries/manifests/normalized LCOV.
+The counter variation cause remains UNVERIFIED. Earlier failure and qualification
+snapshots below remain frozen. F10–F12 follow in their separate
+[six-template receipt](t38-discovery-sprint-forms.md); full T38 issue53 stays OPEN.
+
 ## PR82 corrective Draft batch — raw child-title guard
 
 The [sole valid PR82 finding](https://github.com/Ljrr3045/rielia/pull/82#discussion_r4811026362)

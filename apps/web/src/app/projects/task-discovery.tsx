@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
+import { useController, useForm } from 'react-hook-form';
 import type { FormEvent } from 'react';
 import {
   taskPriorities,
@@ -67,7 +68,8 @@ export function TaskDiscoveryBar({
 }) {
   const lang = useLocale();
   const narrow = useIsNarrow();
-  const [queryDraft, setQueryDraft] = useState(query);
+  const search = useForm<{ query: string }>({ defaultValues: { query } });
+  const queryField = useController({ control: search.control, name: 'query' });
   const [filtersOpen, setFiltersOpen] = useState(false);
   const hintId = useId();
   const searchId = useId();
@@ -82,12 +84,13 @@ export function TaskDiscoveryBar({
     projectId !== null && !projects.some((project) => project.id === projectId);
 
   useEffect(() => {
-    setQueryDraft(query);
-  }, [query]);
+    search.reset({ query });
+  }, [query, search.reset]);
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = queryDraft.trim();
+    if (disabled) return;
+    const value = search.getValues('query').trim();
     if (value !== query.trim()) onSearch(value);
   }
 
@@ -253,10 +256,12 @@ export function TaskDiscoveryBar({
             enterKeyHint="search"
             id={searchId}
             maxLength={100}
-            onChange={(event) => setQueryDraft(event.currentTarget.value)}
+            onBlur={queryField.field.onBlur}
+            onChange={queryField.field.onChange}
+            ref={queryField.field.ref}
             placeholder={copy.discovery.searchPlaceholder[lang]}
             type="search"
-            value={queryDraft}
+            value={queryField.field.value}
           />
           <button className={styles.primary} disabled={disabled} type="submit">
             {copy.discovery.searchSubmit[lang]}
@@ -338,14 +343,19 @@ export function TaskCreateShortcut({
   const eligible = projects.filter(
     (project) => project.archivedAt === null && project.capabilities.canEdit,
   );
-  const [projectId, setProjectId] = useState(() => eligible[0]?.id ?? '');
+  const chooser = useForm<{ projectId: string }>({
+    defaultValues: { projectId: eligible[0]?.id ?? '' },
+  });
+  const projectField = useController({ control: chooser.control, name: 'projectId' });
+  const projectId = projectField.field.value;
 
   useEffect(() => {
     const options = projects.filter(
       (project) => project.archivedAt === null && project.capabilities.canEdit,
     );
-    if (!options.some((project) => project.id === projectId)) setProjectId(options[0]?.id ?? '');
-  }, [projects, projectId]);
+    if (!options.some((project) => project.id === projectId))
+      chooser.reset({ projectId: options[0]?.id ?? '' });
+  }, [projects, projectId, chooser.reset]);
 
   if (eligible.length === 0) {
     return <p className={styles.discoveryHint}>{copy.discovery.createNoProjects[lang]}</p>;
@@ -362,7 +372,8 @@ export function TaskCreateShortcut({
         className={styles.discoveryCreateBody}
         onSubmit={(event) => {
           event.preventDefault();
-          if (projectId.length > 0 && !disabled) onChoose(projectId);
+          const selected = chooser.getValues('projectId');
+          if (!disabled && eligible.some((project) => project.id === selected)) onChoose(selected);
         }}
       >
         <p className={styles.discoveryHint}>{copy.discovery.createBody[lang]}</p>
@@ -370,7 +381,9 @@ export function TaskCreateShortcut({
           <span>{copy.discovery.createProjectLabel[lang]}</span>
           <select
             disabled={disabled}
-            onChange={(event) => setProjectId(event.currentTarget.value)}
+            onChange={projectField.field.onChange}
+            onBlur={projectField.field.onBlur}
+            ref={projectField.field.ref}
             value={projectId}
           >
             {eligible.map((project) => (

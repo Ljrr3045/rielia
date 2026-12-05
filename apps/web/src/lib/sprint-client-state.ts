@@ -90,13 +90,23 @@ export type SprintClientCommand =
     };
 export type SprintClientResult =
   SprintPlanningResult | TaskPlanning | SprintTransitionResult | SprintCloseResult;
+/** Form opening captures identity/version metadata only. RHF owns editable fields. */
+export type SprintFormCapture =
+  | Omit<Extract<SprintClientCommand, { type: 'configure-planning' }>, 'settings'>
+  | Omit<Extract<SprintClientCommand, { type: 'create-sprint' }>, 'fields'>
+  | Omit<Extract<SprintClientCommand, { type: 'edit-sprint' }>, 'fields'>
+  | (Omit<Extract<SprintClientCommand, { type: 'estimate-task' }>, 'input'> & {
+      input: { expectedVersion: number };
+    })
+  | Extract<SprintClientCommand, { type: 'set-task-sprint' }>;
 export interface SprintClientState {
   status: 'inactive' | 'verifying' | 'ready' | 'signed-out' | 'forbidden';
   context: SprintClientContext | null;
   selection: { sprintId: string | null; taskId: string | null; targetId: string | null };
   destination: string | null;
   resources: SprintResources;
-  draft: SprintClientCommand | null;
+  draft: SprintClientCommand | SprintFormCapture | null;
+  formCapture: SprintFormCapture | null;
   needsReview: boolean;
   mutation: {
     status: 'idle' | 'pending' | 'confirmed' | 'failed' | 'unknown' | 'conflict';
@@ -107,7 +117,9 @@ export interface SprintClientState {
   recovery: { command: SprintClientCommand; key: string } | null;
 }
 /** Canonical server resources exist only in the composed Query projection. */
-export type SprintControllerState = Omit<SprintClientState, 'resources'>;
+export type SprintControllerState = Omit<SprintClientState, 'resources' | 'draft'> & {
+  draft: SprintClientCommand | null;
+};
 export function emptySprintControllerState(): SprintControllerState {
   return {
     status: 'inactive',
@@ -115,6 +127,7 @@ export function emptySprintControllerState(): SprintControllerState {
     selection: { sprintId: null, taskId: null, targetId: null },
     destination: null,
     draft: null,
+    formCapture: null,
     needsReview: false,
     mutation: { status: 'idle', failure: null, current: null, result: null },
     recovery: null,

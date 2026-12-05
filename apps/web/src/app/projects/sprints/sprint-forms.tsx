@@ -8,6 +8,7 @@ import ui from '../projects.module.css';
 import styles from './sprints.module.css';
 
 interface FormPorts {
+  focusScope?: string;
   disabled: boolean;
   pending: boolean;
   feedback?: ReactNode;
@@ -15,13 +16,14 @@ interface FormPorts {
   onCancel: () => void;
 }
 
-/** Parent owns captured drafts, validation and command preparation; these inputs emit strings. */
+/** The mounted RHF owner supplies raw fields/errors; the controller retains version metadata. */
 export function SprintFieldsForm({
   value,
   timeZone,
   errors,
   creating,
   onChange,
+  onBlur,
   ...ports
 }: FormPorts & {
   value: SprintFields;
@@ -29,11 +31,17 @@ export function SprintFieldsForm({
   errors: Partial<Record<keyof SprintFields, string>>;
   creating: boolean;
   onChange: (field: keyof SprintFields, value: string) => void;
+  onBlur?: (field: keyof SprintFields) => void;
 }) {
   const lang = useLocale();
   const id = useId();
   return (
-    <form className={styles.form} noValidate onSubmit={ports.onSubmit}>
+    <form
+      className={styles.form}
+      data-sprint-form-scope={ports.focusScope}
+      noValidate
+      onSubmit={ports.onSubmit}
+    >
       {ports.feedback}
       <div className={styles.field}>
         <label htmlFor={`${id}-name`}>{c.name[lang]}</label>
@@ -46,6 +54,7 @@ export function SprintFieldsForm({
           aria-invalid={Boolean(errors.name)}
           aria-describedby={errors.name ? `${id}-name-error` : undefined}
           onChange={(event) => onChange('name', event.currentTarget.value)}
+          onBlur={() => onBlur?.('name')}
         />
         {errors.name && <FieldError id={`${id}-name-error`}>{errors.name}</FieldError>}
       </div>
@@ -60,6 +69,7 @@ export function SprintFieldsForm({
           aria-invalid={Boolean(errors.goal)}
           aria-describedby={errors.goal ? `${id}-goal-error` : undefined}
           onChange={(event) => onChange('goal', event.currentTarget.value)}
+          onBlur={() => onBlur?.('goal')}
         />
         {errors.goal && <FieldError id={`${id}-goal-error`}>{errors.goal}</FieldError>}
       </div>
@@ -75,6 +85,7 @@ export function SprintFieldsForm({
             aria-invalid={Boolean(errors.startDate)}
             aria-describedby={errors.startDate ? `${id}-start-error` : undefined}
             onChange={(event) => onChange('startDate', event.currentTarget.value)}
+            onBlur={() => onBlur?.('startDate')}
           />
           {errors.startDate && <FieldError id={`${id}-start-error`}>{errors.startDate}</FieldError>}
         </div>
@@ -89,6 +100,7 @@ export function SprintFieldsForm({
             aria-invalid={Boolean(errors.endDateExclusive)}
             aria-describedby={`${id}-date-hint${errors.endDateExclusive ? ` ${id}-end-error` : ''}`}
             onChange={(event) => onChange('endDateExclusive', event.currentTarget.value)}
+            onBlur={() => onBlur?.('endDateExclusive')}
           />
           {errors.endDateExclusive && (
             <FieldError id={`${id}-end-error`}>{errors.endDateExclusive}</FieldError>
@@ -118,16 +130,23 @@ export function SprintSettingsForm({
   value,
   errors,
   onChange,
+  onBlur,
   ...ports
 }: FormPorts & {
   value: PlanningSettingsFields;
   errors: Partial<Record<keyof PlanningSettingsFields, string>>;
   onChange: (field: keyof PlanningSettingsFields, value: string) => void;
+  onBlur?: (field: keyof PlanningSettingsFields) => void;
 }) {
   const lang = useLocale();
   const id = useId();
   return (
-    <form className={styles.form} noValidate onSubmit={ports.onSubmit}>
+    <form
+      className={styles.form}
+      data-sprint-form-scope={ports.focusScope}
+      noValidate
+      onSubmit={ports.onSubmit}
+    >
       {ports.feedback}
       <div className={styles.field}>
         <label htmlFor={`${id}-mode`}>{c.mode[lang]}</label>
@@ -139,6 +158,7 @@ export function SprintSettingsForm({
           aria-invalid={Boolean(errors.mode)}
           aria-describedby={errors.mode ? `${id}-mode-error` : undefined}
           onChange={(event) => onChange('mode', event.currentTarget.value)}
+          onBlur={() => onBlur?.('mode')}
         >
           <option value="kanban">Kanban</option>
           <option value="scrum">Scrum</option>
@@ -155,6 +175,7 @@ export function SprintSettingsForm({
           aria-invalid={Boolean(errors.timeZone)}
           aria-describedby={`${id}-zone-hint${errors.timeZone ? ` ${id}-zone-error` : ''}`}
           onChange={(event) => onChange('timeZone', event.currentTarget.value)}
+          onBlur={() => onBlur?.('timeZone')}
         />
         <p id={`${id}-zone-hint`} className={styles.hint}>
           {c.settingsHint[lang]}
@@ -171,6 +192,7 @@ export function SprintSettingsForm({
           aria-invalid={Boolean(errors.pointScale)}
           aria-describedby={`${id}-scale-hint${errors.pointScale ? ` ${id}-scale-error` : ''}`}
           onChange={(event) => onChange('pointScale', event.currentTarget.value)}
+          onBlur={() => onBlur?.('pointScale')}
         />
         <p id={`${id}-scale-hint`} className={styles.hint}>
           {c.scaleHint[lang]}

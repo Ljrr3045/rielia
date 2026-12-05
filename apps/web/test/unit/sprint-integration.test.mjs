@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
-import { act, getByRole, queryByRole, identitySession, fixedNow } from './dom-harness.mjs';
+import {
+  act,
+  createElement,
+  getByRole,
+  queryByRole,
+  identitySession,
+  fixedNow,
+} from './dom-harness.mjs';
 import { sprintIntegrationBrowser } from './sprint-integration-harness.mjs';
 import {
   plannedSprint,
@@ -27,9 +34,330 @@ const styles = registerHooks({
   },
 });
 const { ProjectsView } = await import('../../src/app/projects/projects-view.tsx');
+const { SprintIntegrationTask } =
+  await import('../../src/app/projects/sprints/sprint-integration-view.tsx');
 styles.deregister();
 const posts = (b) => b.sprintServer.requests.filter((r) => r.init.method === 'POST');
 const dialog = (b) => getByRole(b.container, 'dialog');
+
+test('F11 real blur and raw conversion', async (t) => {
+  const b = await openScreen(t);
+  await b.click('Planning settings');
+  await b.select('Planning mode', 'kanban', dialog(b));
+  await b.select('Planning mode', 'scrum', dialog(b));
+  const zone = getByRole(dialog(b), 'textbox', { name: 'Project time zone' });
+  await b.input(zone, ' America/Caracas ');
+  await act(async () => zone.blur());
+  b.sprintServer.post = ({ init }) => {
+    const input = JSON.parse(init.body);
+    assert.deepEqual(input, {
+      expectedVersion: 2,
+      mode: 'scrum',
+      timeZone: 'America/Caracas',
+      pointScale: [0, 1, 2, 5],
+    });
+    b.sprintServer.planning = {
+      ...b.sprintServer.planning,
+      timeZone: input.timeZone,
+      projectVersion: 3,
+    };
+    return Response.json(b.sprintServer.planning);
+  };
+  await b.click('Save changes', dialog(b));
+  await b.clock.advance(500);
+  await b.flush();
+  await b.click('Edit sprint');
+  const end = dialog(b).querySelectorAll('input[type=date]')[1];
+  await b.input(end, '2026-12-10');
+  await act(async () => end.blur());
+  b.sprintServer.post = ({ init }) => {
+    const input = JSON.parse(init.body);
+    assert.deepEqual(input, { expectedVersion: 2, ...fields, endDateExclusive: '2026-12-10' });
+    return Response.json({
+      ...b.sprintServer.sprint,
+      endDateExclusive: input.endDateExclusive,
+      version: 3,
+    });
+  };
+  await b.click('Save changes', dialog(b));
+  assert.equal(posts(b).length, 2);
+});
+
+test('F12 real blur and cancel', async (t) => {
+  const b = await openScreen(t, { search: '?workspace=a&project=p&task=t1' });
+  for (const [action, label, attribute] of [
+    ['Edit estimate', 'Estimate', 'estimate-task'],
+    ['Change participation', 'Sprint participation', 'set-task-sprint'],
+  ]) {
+    await b.click(action);
+    const control = getByRole(b.container, 'combobox', { name: label });
+    await act(async () => control.blur());
+    await b.click('Cancel editing');
+    assert.equal(b.container.querySelector('[data-sprint-task-planning] form'), null);
+    assert.equal(b.document.activeElement?.getAttribute('data-sprint-action'), attribute);
+    assert.equal(posts(b).length, 0);
+  }
+});
+
+test('F rendered pending cancellation', async (t) => {
+  const b = await openScreen(t);
+  const held = deferred();
+  b.sprintServer.post = () => held.promise;
+  await b.click('Edit sprint');
+  await b.input(getByRole(dialog(b), 'textbox', { name: 'Goal' }), '  Exact canceled intent  ');
+  await b.click('Save changes', dialog(b));
+  await b.click('Stop waiting and recover the outcome', dialog(b));
+  const original = posts(b)[0];
+  assert.equal(original.init.signal.aborted, true);
+  assert.equal(
+    getByRole(dialog(b), 'textbox', { name: 'Goal' }).value,
+    '  Exact canceled intent  ',
+  );
+  b.sprintServer.post = () => Response.json(b.sprintServer.sprint);
+  await b.click('Retry the same operation', dialog(b));
+  await b.clock.advance(500);
+  await b.flush();
+  assert.equal(posts(b).length, 2);
+  assert.equal(posts(b)[1].init.body, original.init.body);
+  assert.equal(
+    posts(b)[1].init.headers['Idempotency-Key'],
+    original.init.headers['Idempotency-Key'],
+  );
+  await b.click('Edit sprint');
+  await b.input(getByRole(dialog(b), 'textbox', { name: 'Goal' }), 'Successor after cancellation');
+  await act(async () => held.resolve(Response.json(b.sprintServer.sprint)));
+  assert.equal(
+    getByRole(dialog(b), 'textbox', { name: 'Goal' }).value,
+    'Successor after cancellation',
+  );
+});
+
+test('F unopened reviews stay inert', async (t) => {
+  const b = await sprintIntegrationBrowser(t);
+  const h = await b.owners();
+  await act(async () => {
+    await h.state.confirmStart();
+    await h.state.confirmClose();
+    await h.state.previewClose();
+    h.state.rebase();
+  });
+  assert.equal(h.state.editing, null);
+  assert.equal(h.state.sprints.draft, null);
+  assert.equal(h.state.sprints.resources.preview.data, null);
+  assert.equal(posts(b).length, 0);
+});
+
+test('F12 focus waits for fresh confirmation reads', async (t) => {
+  const b = await sprintIntegrationBrowser(t, { search: '?workspace=a&project=p&task=t1' });
+  const held = deferred();
+  const h = await b.owners({
+    beforeRefresh: () => held.promise,
+    render: (integration) => createElement(SprintIntegrationTask, { integration }),
+  });
+  await act(async () => h.state.begin('estimate-task'));
+  await b.flush();
+  b.sprintServer.post = () => Response.json(b.sprintServer.task);
+  let saving;
+  await act(async () => {
+    saving = h.state.submitForm();
+  });
+  assert.equal(h.state.sprints.mutation.status, 'confirmed');
+  assert.equal(h.state.sprints.resources.task.stale, true);
+  await b.flush();
+  assert.notEqual(b.document.activeElement?.getAttribute('data-sprint-action'), 'estimate-task');
+  await act(async () => {
+    held.resolve();
+    await saving;
+  });
+  await b.clock.advance(500);
+  await b.flush();
+  assert.equal(h.state.sprints.resources.task.stale, false);
+  assert.equal(b.document.activeElement?.getAttribute('data-sprint-action'), 'estimate-task');
+});
+
+// A callback from an earlier opening must not mutate or discard a successor,
+// including another opening of the same template in the same selection/session.
+test('F11 successor callbacks', async (t) => {
+  const b = await sprintIntegrationBrowser(t);
+  const h = await b.owners();
+  await act(async () => h.state.begin('edit-sprint'));
+  const old = h.state;
+  await act(async () => h.state.discard());
+  await act(async () => h.state.begin('edit-sprint'));
+  await act(async () => h.state.changeField('goal', 'Successor raw goal'));
+  await act(async () => old.changeField('goal', 'Obsolete edit'));
+  assert.equal(h.state.editing.form.fields.goal, 'Successor raw goal');
+  await act(async () => old.submitForm());
+  assert.equal(posts(b).length, 0);
+  await act(async () => old.discard());
+  assert.equal(h.state.editing.form.fields.goal, 'Successor raw goal');
+});
+
+test('F sibling openings and same-event parent guard', async (t) => {
+  const b = await sprintIntegrationBrowser(t);
+  const h = await b.owners();
+  await act(async () => {
+    const owner = h.state;
+    owner.parent.stage(createDraft());
+    owner.begin('edit-sprint');
+  });
+  assert.equal(h.state.editing, null);
+  assert.equal(h.state.sprints.formCapture, null);
+  assert.equal(h.state.parent.draft.fields.title, 'Retained intent');
+  await act(async () => h.state.parent.discardDraft());
+  await act(async () => {
+    const owner = h.state;
+    owner.begin('edit-sprint');
+    owner.beginClose();
+    owner.beginStart();
+  });
+  assert.equal(h.state.editing.form.type, 'edit-sprint');
+  assert.equal(h.state.editing.start, null);
+  assert.equal(h.state.editing.close, null);
+  assert.equal(posts(b).length + b.posts().length, 0);
+});
+
+test('F unknown successor retry fence', async (t) => {
+  const b = await sprintIntegrationBrowser(t);
+  const h = await b.owners();
+  b.sprintServer.post = () => {
+    throw new Error('Lost response');
+  };
+  await act(async () => h.state.begin('edit-sprint'));
+  await act(async () => h.state.submitForm());
+  const old = h.state;
+  assert.equal(posts(b).length, 1);
+  await act(async () => h.state.discard());
+  await act(async () => h.state.begin('edit-sprint'));
+  await act(async () => h.state.changeField('name', 'Successor unknown command'));
+  await act(async () => h.state.submitForm());
+  const recovery = h.state.sprints.recovery;
+  assert.equal(posts(b).length, 2);
+  await act(async () => {
+    await old.retrySave();
+    old.cancelPending();
+    old.discard();
+  });
+  assert.equal(posts(b).length, 2);
+  assert.equal(h.state.sprints.recovery, recovery);
+  assert.equal(h.state.editing.form.fields.name, 'Successor unknown command');
+  b.sprintServer.post = () => Response.json(b.sprintServer.sprint);
+  await act(async () => h.state.retrySave());
+  assert.equal(posts(b).length, 3);
+  assert.equal(posts(b)[2].init.body, posts(b)[1].init.body);
+  assert.equal(
+    posts(b)[2].init.headers['Idempotency-Key'],
+    posts(b)[1].init.headers['Idempotency-Key'],
+  );
+  assert.equal(h.state.sprints.mutation.status, 'confirmed');
+});
+
+for (const [type, field, invalid] of [
+  ['configure-planning', 'pointScale', '0,,1'],
+  ['create-sprint', 'name', ' '],
+  ['edit-sprint', 'goal', ''],
+  ['estimate-task', 'estimate', '1e2'],
+  ['set-task-sprint', 'destination', 'bad/id'],
+])
+  // RHF is the only field/default/dirty/touched/error owner, including an update
+  // in the opening event and an equal-to-default change before the next render.
+  test(`F fields ${type}`, async (t) => {
+    const b = await sprintIntegrationBrowser(t, {
+      search: '?workspace=a&project=p&projectView=sprints&sprint=s&task=t1',
+    });
+    const h = await b.owners();
+    const open = h.state;
+    await act(async () => open.begin(type));
+    const defaults = globalThis.structuredClone(h.state.editing.form.fields);
+    assert.equal(h.state.formState.dirty, false);
+    assert.deepEqual(h.state.formState.dirtyFields, {});
+    const capture = h.state.sprints.formCapture;
+    assert.equal(h.state.sprints.draft, capture);
+    assert.equal('fields' in capture || 'settings' in capture, false);
+    if (type === 'estimate-task') assert.equal('estimatePoints' in capture.input, false);
+    await act(async () => h.state.changeField(field, defaults[field]));
+    assert.equal(h.state.formState.dirty, false);
+    await act(async () => h.state.blurField(field));
+    assert.equal(h.state.formState.touchedFields[field], true);
+    await act(async () => {
+      h.state.changeField(field, invalid);
+      await h.state.submitForm();
+    });
+    assert.equal(h.state.formState.dirty, invalid !== defaults[field]);
+    assert.ok(h.state.formState.errors[field]);
+    assert.equal(posts(b).length, 0);
+    assert.deepEqual(h.state.sprints.formCapture, capture);
+    await act(async () => h.state.changeField(field, defaults[field]));
+    assert.deepEqual(h.state.formState.errors, {});
+    assert.equal(h.state.formState.dirty, false);
+    assert.equal(h.state.formState.touchedFields[field], true);
+    await act(async () => h.state.discard());
+    assert.equal(h.state.formState, null);
+    await act(async () => {
+      const owner = h.state;
+      owner.begin(type);
+      owner.changeField(field, invalid);
+    });
+    assert.equal(h.state.editing.form.fields[field], invalid);
+    assert.equal(h.state.formState.dirty, invalid !== defaults[field]);
+    assert.deepEqual(h.state.formState.touchedFields, {});
+    assert.deepEqual(h.state.formState.errors, {});
+  });
+
+test('F11 retained errors and reviewed metadata', async (t) => {
+  const b = await sprintIntegrationBrowser(t);
+  const h = await b.owners();
+  await act(async () => h.state.begin('edit-sprint'));
+  await act(async () => h.state.changeField('name', ' '));
+  await act(async () => h.state.blurField('name'));
+  await act(async () => h.state.submitForm());
+  const form = globalThis.structuredClone(h.state.formState);
+  const verification = b.server.holdNext('/api/v1/identity/session');
+  let refreshing;
+  await act(async () => {
+    refreshing = h.state.parent.refresh();
+  });
+  assert.equal(h.state.editing, null);
+  assert.equal(h.state.formState, null);
+  await act(async () => {
+    verification.resolve(Response.json(identitySession('human')));
+    await refreshing;
+  });
+  await b.clock.advance(500);
+  assert.equal(h.state.editing.form.fields.name, ' ');
+  assert.deepEqual(h.state.formState, form);
+  await act(async () => h.state.rebase());
+  assert.equal(h.state.editing.form.fields.name, ' ');
+  assert.deepEqual(h.state.formState, form);
+  b.sprintServer.post = ({ init }) =>
+    Response.json({ ...b.sprintServer.sprint, ...JSON.parse(init.body), version: 3 });
+  await act(async () => {
+    h.state.changeField('name', '  Same event command  ');
+    await h.state.submitForm();
+  });
+  assert.equal(JSON.parse(posts(b)[0].init.body).name, 'Same event command');
+  assert.equal(h.state.sprints.mutation.status, 'confirmed');
+  assert.equal(h.state.formState, null);
+});
+
+test('F12 retained off-scale value', async (t) => {
+  const b = await openScreen(t, {
+    search: '?workspace=a&project=p&projectView=sprints&sprint=s&task=t1',
+    configure(_b, server) {
+      server.task.snapshot.estimatePoints = 13;
+    },
+  });
+  await b.click('Edit estimate');
+  const estimate = getByRole(b.container, 'combobox', { name: 'Estimate' });
+  assert.equal(estimate.value, '13');
+  b.sprintServer.task.snapshot.estimatePoints = 5;
+  b.sprintServer.task.snapshot.version++;
+  await act(async () => b.server.streams.at(-1).emit({ type: 'reset' }));
+  await b.clock.advance(500);
+  await b.flush();
+  assert.equal(getByRole(b.container, 'combobox', { name: 'Estimate' }).value, '13');
+  assert.equal(posts(b).length, 0);
+});
 async function openScreen(t, options) {
   const b = await sprintIntegrationBrowser(t, options);
   await b.screen(ProjectsView);

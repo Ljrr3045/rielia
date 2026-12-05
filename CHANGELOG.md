@@ -4,6 +4,21 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Migrate the remaining six F10–F12 discovery/sprint form templates to RHF:
+  search/chooser, settings/shared create-edit and estimate/participation. Preserve
+  canonical Query/URL ownership, open-time versions and exact submitted/retry
+  snapshots. Four genuine RED→GREEN lifecycle repairs,700 affected cases, the
+  later85-case focus suite, final build and bounded EN1440/ES390 checks pass.
+  The final built measure passes1,589/208 and all848 current/840 original
+  comparisons/16 floors; root independently adopts the exact54,544-byte
+  `ba9b2ee6…` web baseline, with rejected measure1 preserved. Released normal1,589/208,
+  infrastructure55/55 and local17-report/3,602,165-byte packaging pass without upload.
+  Positive-only raw hit variations retain exact maps/masks/summaries/manifests/
+  normalized LCOV, cause UNVERIFIED. Local gates and both actual Git hooks govern
+  the coherent commit; coordinator publication/review/acceptance remain pending.
+  Full T38 and all named debts remain open in the
+  [receipt](docs/development/t38-discovery-sprint-forms.md).
+
 - Correct [PR82's child-title validation finding](https://github.com/Ljrr3045/rielia/pull/82#discussion_r4811026362)
   by including child capture in the existing raw CR/LF/TAB/NUL guard. Invalid input
   stays in RHF with field feedback and zero staging/POST; correction clears the

@@ -61,7 +61,10 @@ export function useProjectSprints(
       ])
     : null;
   const selectionBlocked =
-    state.mutation.status === 'pending' || state.recovery !== null || state.draft !== null;
+    state.mutation.status === 'pending' ||
+    state.recovery !== null ||
+    state.draft !== null ||
+    state.formCapture !== null;
   useEffect(() => () => controller.dispose(), [controller]);
   useEffect(() => {
     if (denied) {
@@ -140,6 +143,7 @@ export function useProjectSprints(
     selectTarget: controller.selectTarget,
     preview: controller.preview,
     stage: controller.stage,
+    captureForm: controller.captureForm,
     changeDraft: controller.changeDraft,
     rebaseDraft: controller.rebaseDraft,
     discardDraft: controller.discardDraft,

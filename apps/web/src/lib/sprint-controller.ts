@@ -4,6 +4,9 @@ import { SprintPlanningFailure, type createSprintPlanningTransport } from './spr
 import { TaskPlanningFailure, type createTaskPlanningTransport } from './task-planning-client.ts';
 import {
   changeSprintCommand,
+  captureSprintForm,
+  bindSprintFormCommand,
+  sprintCaptureIntent,
   normalizeSprintCommand,
   prepareSprintCommand,
   sprintCommandIntent,
@@ -98,6 +101,8 @@ export function createSprintController(options: {
   function getState(): SprintClientState {
     return (snapshot ??= freezeSprintValue({
       ...state,
+      // The public draft guard projects the fieldless opening until valid submit.
+      draft: state.draft ?? state.formCapture,
       resources: state.status === 'verifying' ? emptySprintState().resources : queries.resources(),
       ...(state.status === 'verifying'
         ? { mutation: { ...state.mutation, current: null, result: null } }
@@ -157,7 +162,7 @@ export function createSprintController(options: {
     readDebt = true;
     abortReads();
     queries.invalidate();
-    publish({ needsReview: !!state.draft });
+    publish({ needsReview: !!(state.draft || state.formCapture) });
   }
   function available(name: SprintResourceName) {
     if (name === 'planning' || name === 'sprints') return true;
@@ -202,7 +207,7 @@ export function createSprintController(options: {
     await read('outcomes');
   }
   async function reviewAuthority() {
-    const draft = state.draft;
+    const draft = state.formCapture ?? state.draft;
     if (!draft || !authorized() || busy()) return;
     const names: SprintResourceName[] =
       draft.type === 'configure-planning' || draft.type === 'create-sprint'
@@ -250,7 +255,7 @@ export function createSprintController(options: {
       }
       if (resume) {
         if (busy()) readDebt = true;
-        else if (state.draft || state.needsReview) {
+        else if (state.draft || state.formCapture || state.needsReview) {
           readDebt = true;
           await reviewAuthority();
         } else await refreshReads();
@@ -267,7 +272,7 @@ export function createSprintController(options: {
   const busy = () => state.mutation.status === 'pending' || !!state.recovery;
   async function select(sprintId: string | null, taskId: string | null): Promise<boolean> {
     if (state.selection.sprintId === sprintId && state.selection.taskId === taskId) return true;
-    if (!authorized() || busy() || state.draft) return false;
+    if (!authorized() || busy() || state.draft || state.formCapture) return false;
     epoch++;
     previewWanted = false;
     abortReads();
@@ -282,11 +287,34 @@ export function createSprintController(options: {
   }
   async function selectTarget(targetId: string | null) {
     if (!authorized() || busy()) return false;
+    const capture = state.formCapture;
     queries.selectTarget(targetId);
     publish({
       selection: { ...state.selection, targetId },
     });
     if (targetId) await read('target');
+    if (
+      capture?.type === 'set-task-sprint' &&
+      state.formCapture === capture &&
+      state.selection.targetId === targetId &&
+      authorized()
+    ) {
+      const command = prepareSprintCommand(getState(), {
+        type: capture.type,
+        targetSprintId: targetId,
+      });
+      if (typeof command !== 'string' && command.type === capture.type)
+        publish({
+          formCapture: {
+            ...capture,
+            input: {
+              ...capture.input,
+              targetSprintId: command.input.targetSprintId,
+              expectedTargetVersion: command.input.expectedTargetVersion,
+            },
+          } as typeof capture,
+        });
+    }
     return true;
   }
   async function preview(destination: string | null): Promise<boolean> {
@@ -294,6 +322,7 @@ export function createSprintController(options: {
       !authorized() ||
       busy() ||
       state.draft ||
+      state.formCapture ||
       !getState().resources.sprint.data?.capabilities.canClose
     )
       return false;
@@ -310,7 +339,7 @@ export function createSprintController(options: {
   }
   function stage(intent: SprintIntent): SprintIntentResult {
     if (!authorized()) return 'unavailable';
-    if (busy() || state.draft) return 'busy';
+    if (busy() || state.draft || state.formCapture) return 'busy';
     const command = prepareSprintCommand(getState(), intent);
     if (typeof command === 'string') return command;
     publish({
@@ -321,22 +350,32 @@ export function createSprintController(options: {
     return 'ready';
   }
   function changeDraft(intent: SprintIntent): SprintIntentResult {
-    if (!authorized() || !state.draft) return 'unavailable';
+    if (!authorized() || (!state.draft && !state.formCapture)) return 'unavailable';
     if (busy()) return 'busy';
-    const command = changeSprintCommand(state.draft, intent, getState());
+    const command = state.formCapture
+      ? bindSprintFormCommand(state.formCapture, intent, getState())
+      : changeSprintCommand(state.draft!, intent, getState());
+    if (typeof command === 'string') return command;
     if (!command) return 'unavailable';
     publish({ draft: structuredClone(command) });
     return 'ready';
   }
   function rebaseDraft(): SprintIntentResult {
-    if (!authorized() || !state.draft) return 'unavailable';
+    if (!authorized() || (!state.draft && !state.formCapture)) return 'unavailable';
     if (busy()) return 'busy';
     // Closing always requires a newly reviewed preview and a new explicit stage action.
-    if (state.draft.type === 'close-sprint') return 'preview-required';
-    const command = prepareSprintCommand(getState(), sprintCommandIntent(state.draft));
+    if (state.draft?.type === 'close-sprint') return 'preview-required';
+    const command = prepareSprintCommand(
+      getState(),
+      state.formCapture
+        ? sprintCaptureIntent(state.formCapture, state.selection.targetId)
+        : sprintCommandIntent(state.draft!),
+    );
     if (typeof command === 'string') return command;
     publish({
-      draft: structuredClone(command),
+      ...(state.formCapture
+        ? { formCapture: captureSprintForm(command), draft: null }
+        : { draft: structuredClone(command) }),
       needsReview: false,
       mutation: emptySprintState().mutation,
     });
@@ -394,6 +433,7 @@ export function createSprintController(options: {
       confirmationOwed = lease.generation;
       publish({
         draft: null,
+        formCapture: null,
         recovery: null,
         needsReview: false,
         mutation: { status: 'confirmed', result, current: null, failure: null },
@@ -508,10 +548,10 @@ export function createSprintController(options: {
     await refresh();
   }
   async function reload(name: SprintResourceName) {
-    if (name === 'preview' && (state.draft || busy())) return;
+    if (name === 'preview' && (state.draft || state.formCapture || busy())) return;
     if (name !== 'preview' && name !== 'closure' && name !== 'outcomes') {
       queries.invalidatePreview();
-      if (state.draft) publish({ needsReview: true });
+      if (state.draft || state.formCapture) publish({ needsReview: true });
     }
     await read(name);
   }
@@ -528,6 +568,20 @@ export function createSprintController(options: {
     selectTarget,
     preview,
     stage,
+    captureForm(intent: SprintIntent): SprintIntentResult {
+      if (!authorized()) return 'unavailable';
+      if (busy() || state.draft || state.formCapture) return 'busy';
+      const command = prepareSprintCommand(getState(), intent);
+      if (typeof command === 'string') return command;
+      const capture = captureSprintForm(command);
+      if (!capture) return 'unavailable';
+      publish({
+        formCapture: structuredClone(capture),
+        needsReview: false,
+        mutation: emptySprintState().mutation,
+      });
+      return 'ready';
+    },
     changeDraft,
     rebaseDraft,
     submit,
@@ -547,6 +601,7 @@ export function createSprintController(options: {
       confirmationOwed = null;
       publish({
         draft: null,
+        formCapture: null,
         recovery: null,
         needsReview: false,
         mutation: emptySprintState().mutation,

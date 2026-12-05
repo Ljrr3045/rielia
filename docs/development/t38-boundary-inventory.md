@@ -1,5 +1,20 @@
 # T38 maintained-boundary inventory
 
+## 2026-12-05 F10–F12 local migration
+
+The [six-template batch](t38-discovery-sprint-forms.md) places discovery drafts and
+sprint form values/defaults/dirty/touched/errors in RHF. Controllers retain
+fieldless opening metadata and immutable submitted command/retry snapshots;
+canonical Query/URL ownership remains unchanged. All700 affected cases pass;
+standard/build/native checks pass. The final built measure passes1,589/208,
+all848 current/840 original comparisons and16 floors. Root independently adopts
+the exact54,544-byte web baseline; released normal1,589/208, infrastructure55/55
+and local17-report/3,602,165-byte packaging pass without upload. Local gates are
+complete; F10–F12 await coordinator acceptance.
+[PR82's final bounded decision](https://github.com/Ljrr3045/rielia/pull/82#issuecomment-7439265040)
+accepts F07–F09 and supersedes their dated pending snapshots below. Full T38,
+T38.5/6 and all named testing/tooling/provenance/product debts remain OPEN.
+
 ## 2026-12-05 PR82 corrective Draft batch — child-title validation
 
 [PR82's corrective Draft batch](t38-collaboration-forms.md#pr82-corrective-draft-batch--raw-child-title-guard)
@@ -850,12 +865,12 @@ presentation remains unchanged unless separately coordinated.
 | F04 `projects/project-forms.tsx` | 1 | Accepted through PR76/PR77: sole RHF `use-project-form-owner.ts`; content hook retains modal/target orchestration, controller retains fieldless intent/immutable commands; dated [receipts](t38-project-forms.md) retain their source-qualified checks and debt |
 | F05 `projects/task-forms.tsx` | 2 | Accepted PR81: sole RHF task edit/quick owner, fieldless lifetime and immutable command/recovery; [final acceptance and dated receipts](t38-task-forms.md) |
 | F06 `projects/task-board.tsx` | 1 | Accepted PR81: independent RHF status-column owner and captured surface/status; [final acceptance and dated receipts](t38-task-forms.md) |
-| F07 `projects/task-checklist.tsx` | 2 | Local bounded migration; root numerical adoption and local gates complete, coordinator delivery/review pending: independent RHF add/edit stores, fieldless task-form lifetime and explicit submitted commands; [receipt](t38-collaboration-forms.md) |
-| F08 `projects/task-comments.tsx` | 2 | Local bounded migration; root numerical adoption and local gates complete, coordinator delivery/review pending: independent RHF add/edit stores, captured task/comment versions and raw Markdown; [receipt](t38-collaboration-forms.md) |
-| F09 `projects/task-relations.tsx` | 1 | Local bounded migration; root numerical adoption and local gates complete, coordinator delivery/review pending: independent RHF child title, captured parent/scope/version; parent picker remains separate non-form controls; [receipt](t38-collaboration-forms.md) |
-| F10 `projects/task-discovery.tsx` | 2 | Search and create-task project chooser; project controller/location. Filter controls are non-form |
-| F11 `projects/sprints/sprint-forms.tsx` | 2 | Settings and create/edit sprint; `lib/sprint-form-state.ts` + integration hook |
-| F12 `projects/sprints/sprint-task-planning.tsx` | 2 | Estimate and participation; same sprint form/integration owner |
+| F07 `projects/task-checklist.tsx` | 2 | [Accepted bounded PR82](https://github.com/Ljrr3045/rielia/pull/82#issuecomment-7439265040): independent RHF add/edit stores, fieldless task-form lifetime and explicit submitted commands; dated [receipt](t38-collaboration-forms.md) remains qualified |
+| F08 `projects/task-comments.tsx` | 2 | [Accepted bounded PR82](https://github.com/Ljrr3045/rielia/pull/82#issuecomment-7439265040): independent RHF add/edit stores, captured task/comment versions and raw Markdown; [receipt](t38-collaboration-forms.md) |
+| F09 `projects/task-relations.tsx` | 1 | [Accepted bounded PR82](https://github.com/Ljrr3045/rielia/pull/82#issuecomment-7439265040): independent RHF child title and captured parent/scope/version; parent picker remains separate non-form controls; [receipt](t38-collaboration-forms.md) |
+| F10 `projects/task-discovery.tsx` | 2 | Local migration: independent RHF search/chooser drafts; submitted query, filters and navigation retain project controller/location ownership. [Receipt](t38-discovery-sprint-forms.md); local gates complete, coordinator acceptance pending |
+| F11 `projects/sprints/sprint-forms.tsx` | 2 | Local migration: RHF settings and shared create/edit fields; `sprint-form-state.ts` parses current wire values, integration/controller retain fieldless lifetime/version metadata and submitted snapshots. [Receipt](t38-discovery-sprint-forms.md); local gates complete, coordinator acceptance pending |
+| F12 `projects/sprints/sprint-task-planning.tsx` | 2 | Local migration: RHF estimate/participation fields in the same mounted sprint form lifetime; explicit target reads and captured source/task/target versions. [Receipt](t38-discovery-sprint-forms.md); local gates complete, coordinator acceptance pending |
 
 Non-form controls are part of the same command/URL registry, not RHF omissions:
 workspace member management (`workspace-members.tsx`), agent management (F03),
