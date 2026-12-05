@@ -1,0 +1,48 @@
+scripts/unit/baselines/web.json
+  s_3eaafd3639f963::t_0e63748aa0ce97 347-348,351,355-356,359-360,1866,1986,2010-2011,2014,2018-2019,2022-2023
+CHANGELOG.md
+  s_75e921b5275bf4::t_6980f883ca0847 13
+  s_75e921b5275bf4::t_b46c9c96d61f6c 14-19
+  s_75e921b5275bf4::t_e685f9e3f044be 7-12,20
+apps/web/test/unit/task-form-composition.test.mjs
+  s_75e921b5275bf4::t_5a895f692947c5 1326-1330,1360-1361,1394-1396
+  s_75e921b5275bf4::t_76cc71a374c40c 1323-1325,1331-1351,1353,1362-1381,1383-1393,1397-1402
+  s_75e921b5275bf4::t_be9d5c6eeb2ab0 1352,1382
+  s_75e921b5275bf4::t_3a49dd45885841 1354-1359
+apps/web/src/app/projects/project-work-area.tsx
+  s_75e921b5275bf4::t_5a895f692947c5 258
+  s_75e921b5275bf4::t_d6be03f9bceb5b 254-257,259,799-810,815
+docs/development/t38-task-forms.md
+  s_75e921b5275bf4::t_31f4db9bb6c563 6-13,16,19-55,57-60,62,65,92-95
+  s_75e921b5275bf4::t_e7fed4804d9d0b 14-15,17-18,61,67,73-91
+  s_75e921b5275bf4::t_1f53d5fb77ad8d 66,68-72
+  s_75e921b5275bf4::t_c8657b1f23771e 56,63-64
+docs/development/progress.md
+  s_75e921b5275bf4::t_3b1da96e1da388 3,6-8,20-28
+  s_75e921b5275bf4::t_fb99aa1dba0d29 18-19
+  s_75e921b5275bf4::t_4eef8cfe839941 4-5,9-17,29-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f8bf8c3ef2137592398958a3a0692a023c3c2336",
+  "prompts": {},
+  "sessions": {
+    "s_3eaafd3639f963": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b404-75a6-7420-b1c8-5faf969954de",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    },
+    "s_75e921b5275bf4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a244fe-3c5b-78f2-92e5-be3962edf3bf",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
