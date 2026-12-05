@@ -1,5 +1,17 @@
 # Delivery progress and decisions
 
+## Current T38 consolidation — 2026-12-05
+
+The [current acceptance and ownership guide](t38-acceptance.md) reconciles explicit
+PR57–84 decisions, all scoped boundaries and evaluated deferrals. PR84 accepts
+bounded testing; the separately accepted [diagnostics evaluation](t38-safe-diagnostics.md)
+retains fixed-message diagnostics and defers Pino adoption. T38.6 adds real package
+policy controls and an official Node24 action pin; the pnpm12.15 malformed-time
+limitation stays explicitly owned. Local policy5/5 and standard29-quality/all-stage checks pass; exact208-source/
+eight-baseline proof permits accepted PR84 numerical reuse. The bounded batch is
+READY FOR COORDINATOR REVIEW. Dated checkpoints below retain their original
+identities and limits; full T38 acceptance remains coordinator-owned.
+
 ## 2026-12-05 T38.5 test-tool evaluation and bounded adoption
 
 The [testing receipt](t38-testing-tooling.md) records the coordinator-released

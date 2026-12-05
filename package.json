@@ -38,7 +38,7 @@
     "quality:staged": "node scripts/quality/staged.mjs",
     "quality:ci": "node scripts/quality/ci.mjs",
     "commit:check": "node scripts/quality/commits.mjs --stdin",
-    "test:quality": "node --test scripts/quality/quality.test.mjs",
+    "test:quality": "node --test --test-concurrency=1 scripts/quality/quality.test.mjs scripts/quality/package-policy.test.mjs",
     "unit:api": "node scripts/unit/run.mjs api",
     "unit:web": "node scripts/unit/run.mjs web",
     "unit:contracts": "node scripts/unit/run.mjs contracts",

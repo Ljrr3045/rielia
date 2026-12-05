@@ -1,5 +1,11 @@
 # Contributing to Rielia
 
+The [current T38 guide](docs/development/t38-acceptance.md) records adopted schema,
+transport, Query and form ownership, tested package policies and explicit tool
+deferrals. `pnpm test:quality` now includes finite real package-policy rejection,
+installed-state and process-cleanup controls; no package is published by those tests.
+Frozen installs are explicit; retain the documented pnpm12.15 malformed-time limit.
+
 Read [START HERE](docs/handoff/00-START-HERE.md), [AGENTS.md](AGENTS.md), and
 [current progress](docs/development/progress.md) before selecting work. Either
 handoff language is sufficient. T00 is merged; T02.0 supplies a small runnable
