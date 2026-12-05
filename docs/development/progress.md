@@ -1,5 +1,110 @@
 # Delivery progress and decisions
 
+## 2026-12-04 PR80 — valid review suggestion corrected locally
+
+CI47448524763 passes 26/26 at `bad1446`; native Kilo145449436496 completes
+SUCCESS with zero critical/warnings and one suggestion, not formal approval.
+Root returns PR80 to Draft and accepts the
+[reduced-scope metadata correction](unit-coverage.md#2026-12-04-pr80-review--reduced-active-scope-metadata-bound):
+the absolute ceiling uses the declared active limit plus production maxima for
+other selected scopes, without changing runtime budgets or schema. Focused
+RED 0/3→GREEN 3/3 and one official 55/55 retain all 52 cases. A subsequent lint-only
+Node-global qualification passes lint and affected 3/3; the full-suite receipt is
+qualified accordingly, without an aggregate replay. All app/test/build/provider/
+dependency/baseline bindings and earlier packets stay exact. Full changed-head
+CI/review/root acceptance remain due; no local standard/normal/build/audit/install/
+PG/Docker replay. Fourteen forms/full T38, lower dependencies, PR75/PR79 testing,
+native/provider/authority/provenance/Cancel-Leave and nonblocking pinned-pnpm-action
+Node20 metadata/T38.6 maintenance debts remain open.
+
+## 2026-12-04 PR80 — targeted cross-spawn security patch validated
+
+CI47441954092 at `2938de6` passes standard, normal 1,425/206, infrastructure 52,
+PostgreSQL and Docker, then fails root audit for the newly recorded high Windows
+cross-spawn advisory; later tooling audits are skipped and whole CI is incomplete.
+The [security receipt](unit-coverage.md#2026-12-04-pr80-cross-spawn-711--adopted-and-validated)
+records only root/unit override/lock changes 7.1.0→7.1.1, strict age/frozen installs,
+registry/tarball/closure verification and one passing high audit per graph. Root
+retains 1 low/8 moderate, unit 6 moderate and OpenAPI 0 findings. Four exact
+current-baseline substitutions change only the unit-tools lock digest and are
+adopted by root; four historical baselines stay untouched. The single released
+normal built run passes 1,425/206 and 840 contexts/16 floors in 70.767s, including
+the generated compiler witness binding. One local 17-report package passes without
+upload: 11 prior raw matches, four approved manifest changes and two web reports
+with qualified positive-only variation/maps/masks/summaries/normalized LCOV exact.
+App/tests/build and three earlier packets stay unchanged; full changed-head
+CI/feature acceptance remains pending. Capacity passed the prior-graph CI with
+its root cause UNVERIFIED; lower-severity and all existing T38/form/product/native
+and user-omitted Cancel/Leave debts stay open. Draft/review/CI/merge remain root-owned.
+
+## 2026-12-04 PR80 — explicit bounded web capacity increase
+
+After CI47432839088 and CI47437709687 both pass the standard check and all 943
+web cases but fail the NYC child deadline, root releases a T38.5/T38.6 capacity
+correction in the same Draft PR80. The [current policy and receipts](unit-coverage.md#2026-12-04-pr80-web-capacity--current-deadline-policy)
+set only `web:tests` to 220s and its parent scope 240s; other children 110s/scopes 120s,
+with a fixed selected-sum ceiling of 600s for all four. Ordered selected identity,
+active scope/index and phase-specific metadata stay strict; progress cannot renew
+time. This is a bounded increase, without a verified Linux/cleanup/CPU cause.
+Six new witnesses retain 46, focused 24/24 passes, and official 51/52 exposes a copied
+fixture dependency omission followed by the affected 1/1 pass. No second aggregate
+infrastructure replay hides that failure. One normal built run passes 1,425/206,
+840 contexts/16 floors in 72.701s. The local 17-payload/3,431,544-byte package
+matches it without upload; 15 prior payloads match bytes and 34 positive-only web
+differences retain exact maps/masks/summaries/manifests/normalized LCOV, cause
+UNVERIFIED. App/tests/build, graphs and all eight
+baselines stay frozen. Publication/current-head CI/Kilo/acceptance remain root gates;
+all form/template, PR75/PR79 and other named T38/product/native debts remain open.
+
+## 2026-12-04 PR80 child deadline — bounded diagnostic result
+
+CI47432839088 passes the standard check, then the web NYC child hits its existing
+110,000ms limit after the reporter completes all 943 cases; web/all-scope reports
+remain missing. The [investigation](t38-workspace-forms.md#pr80-child-deadline-investigation)
+profiles all 30 new cases and an ignored narrower-query candidate locally, retaining
+the same role/name checks. The observed 34.492ms summed-test difference (about 2%)
+does not establish a material correction or Linux cause, so maintained tests,
+production, frozen build, runner, graphs and all eight baselines remain unchanged.
+No canonical measure or CI retry occurs. The separate ignored
+`apps/web/coverage/t38-workspace-forms-ci/` packet retains diagnostics and setup
+failures; actual CI child capacity needs a coordinator decision. Draft PR80,
+Kilo/current-head CI/acceptance and all existing T38/product/native debts stay open.
+
+The coordinator authorizes one new CI execution on the documentation checkpoint
+with production, tests, runner, dependencies, all eight baselines and budgets
+unchanged. This tests whether the observed timing repeats; it does not establish
+a root cause or accept the failed run. A second timeout requires an explicit
+capacity decision instead of further blind retries. Kilo remains deferred until
+complete current-head CI passes.
+
+## 2026-12-04 workspace forms F01–F03 — local validation complete
+
+Published as [Draft PR80](https://github.com/Ljrr3045/rielia/pull/80), with
+implementation commit `c433269f941228120ac7de02e6694bbe6d771135`. Final-head CI,
+native Kilo review and coordinator acceptance remain pending.
+
+The [workspace form receipt](t38-workspace-forms.md) records root-only exact web
+adoption: 53,336 bytes/SHA `2a499904…`, seven other baselines/six graphs/original
+floors unchanged. The current normal built gate passes **1,425/206**, all 840
+current contexts / 16 floors and real all-scope completion; original 832 comparisons
+remain protected. Infrastructure 46/46 and one sanitized local 17-payload package
+(3,431,544 bytes) pass without upload. The 14/17 raw match, 34 positive-only web hit
+variation, preserved failures and predecessor standard/native qualifications stay
+explicit. No source/test/build/measure/full standard/install/audit/PG/Docker repeat
+in this final release. Publication/current-head CI/Kilo/acceptance remain root gates.
+F04/RHF 7.92.0 are accepted; 14 other templates remain temporary exclusions and full
+T38.4b/T38 remains open.
+
+PR79 bounded scope and PR78 integration repair are accepted at reviewed
+`2e26eadd5e5af08261a3e3c1f6de293c43b4ac96`, merge
+`471e80751aa221f3fce33e209db315bed0dc1026`: CI47403927074 and CI47409559962
+passed 26/26, all 17 payloads byte-identical, native Kilo145297393967 completed.
+Round 2 was 0 critical/0 warnings/2 suggestions, not zero issues/formal approval.
+Both resolved threads retain root-owned T38.5 named-import/readdir mutation-witness
+and malformed path-bearing snapshot assertion debt, alongside PR75's fixture nit.
+Earlier PR78 failures remain historical; full T38.5/6/T38 and all named native,
+provider, authority/provenance and user-omitted Cancel/Leave debts remain open.
+
 ## 2026-12-04 PR79 round 1 — local corrective batch
 
 Both accepted Kilo145268659172 suggestions are corrected together: missing

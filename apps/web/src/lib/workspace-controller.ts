@@ -19,6 +19,13 @@ import {
   type WorkspaceQueryResources,
 } from './workspace-query-owner.ts';
 import { freezeSprintValue as freezeClientQueryValue } from './sprint-client-state.ts';
+import {
+  createWorkspaceFormIntent,
+  type WorkspaceFormCommand,
+  type WorkspaceFormIntent,
+  type WorkspaceFormReceipt,
+  type WorkspaceFormRegistration,
+} from './workspace-form-intent.ts';
 
 export interface WorkspaceState {
   /** Opaque browser lifetime, never a credential or a raw session identifier. */
@@ -26,6 +33,9 @@ export interface WorkspaceState {
   verified: boolean;
   commandReady: boolean;
   memoryExpiresAt: string | null;
+  privateLifetime: { epoch: string; expiresAt: string; verified: boolean } | null;
+  formIntent: WorkspaceFormIntent | null;
+  formReceipt: WorkspaceFormReceipt;
   resources: WorkspaceQueryResources;
   status: 'loading' | 'disabled' | 'signed-out' | 'ready' | 'empty' | 'forbidden' | 'error';
   session: IdentitySession | null;
@@ -65,6 +75,9 @@ type ControllerState = Omit<
   | 'commandReady'
   | 'memoryExpiresAt'
   | 'hasInvitation'
+  | 'privateLifetime'
+  | 'formIntent'
+  | 'formReceipt'
 >;
 const noCapabilities = { canCreateWorkspace: false, canAdminister: false };
 const admin = (workspace: WorkspaceSummary | null) =>
@@ -99,6 +112,7 @@ export function createWorkspaceController(options: {
   let abort = new AbortController();
   let readAllowed = false;
   let refreshWanted = false;
+  const forms = createWorkspaceFormIntent();
   const listeners = new Set<() => void>();
   const queries = createWorkspaceQueryOwner({
     transport: options.transport,
@@ -129,6 +143,15 @@ export function createWorkspaceController(options: {
       hasInvitation:
         inbound !== null && (inbound.epoch === null || (visible && inbound.epoch === state.epoch)),
       memoryExpiresAt: memoryUntil === null ? null : new Date(memoryUntil).toISOString(),
+      privateLifetime: lifetime
+        ? {
+            epoch: lifetime.epoch,
+            expiresAt: new Date(memoryUntil ?? lifetime.expiresAt).toISOString(),
+            verified: visible,
+          }
+        : null,
+      formIntent: visible ? forms.get() : null,
+      formReceipt: forms.receipt(),
       commandReady,
       workspaces: visible ? resources.workspaces.data : null,
       workspace,
@@ -170,6 +193,7 @@ export function createWorkspaceController(options: {
       : (lifetime?.expiresAt ?? null);
   }
   function clearMemory() {
+    forms.clear();
     retry = null;
     memoryUntil = null;
     if (inbound?.epoch !== null) inbound = null;
@@ -229,7 +253,11 @@ export function createWorkspaceController(options: {
       readAllowed = false;
       publish({ ...state, status: 'error', session: null });
       queries.clear();
-    } else publish({ ...state, status: 'error', invitationLink: null });
+    } else {
+      // The error composition remounts the forms, just like verification/selection.
+      forms.retain();
+      publish({ ...state, status: 'error', invitationLink: null });
+    }
   }
   async function read(name: WorkspaceQueryName, request: { generation: number }, more = false) {
     if (!current(request)) return false;
@@ -245,6 +273,15 @@ export function createWorkspaceController(options: {
     queries.select(workspaceId);
     if (!(await read('workspace', request))) return false;
     const administer = admin(queries.resources().workspace.data);
+    if (
+      !administer &&
+      (forms.get()?.workspaceId === workspaceId ||
+        (state.draft && 'workspaceId' in state.draft && state.draft.workspaceId === workspaceId))
+    ) {
+      forms.clear();
+      retry = null;
+      state = { ...state, draft: null, retryTarget: null };
+    }
     queries.administer(administer);
     const loaded = await Promise.all([
       read('members', request),
@@ -261,6 +298,7 @@ export function createWorkspaceController(options: {
     if (memoryExpired()) retire('signed-out');
     const previous = lifetime;
     const selected = state.selectedWorkspaceId;
+    forms.retain();
     readAllowed = false;
     publish({ ...state, status: 'loading', verified: false, session: null, invitationLink: null });
     queries.clear();
@@ -324,6 +362,7 @@ export function createWorkspaceController(options: {
   }
   async function selectWorkspace(workspaceId: string | null): Promise<void> {
     if (!readAllowed || !ensureFresh()) return;
+    forms.retain();
     // Hide former scope before retiring its records or cancelling an in-flight command.
     publish({
       ...state,
@@ -361,13 +400,24 @@ export function createWorkspaceController(options: {
       return;
     }
     rememberMemory();
+    forms.fence();
+    forms.activate(
+      ['create-workspace', 'invite', 'register-agent'].includes(command.type)
+        ? {
+            type: command.type as WorkspaceFormCommand['type'],
+            workspaceId: 'workspaceId' in command ? command.workspaceId : null,
+          }
+        : null,
+    );
+    const captured = freezeClientQueryValue(structuredClone(command));
     publish({
       ...state,
-      draft: freezeClientQueryValue(structuredClone(command)),
+      draft: captured,
       retryTarget: null,
       outcome: null,
       invitationLink: null,
     });
+    return captured;
   }
   async function reloadAfterMutation(
     command: WorkspaceCommand,
@@ -410,7 +460,8 @@ export function createWorkspaceController(options: {
       return true;
     };
     rememberMemory();
-    retry = { command: freezeClientQueryValue(structuredClone(command)), key };
+    forms.fence();
+    retry = { command: freezeClientQueryValue(command), key };
     publish({
       ...state,
       pending: command.type,
@@ -433,6 +484,7 @@ export function createWorkspaceController(options: {
       }
       if (!active()) return;
       retry = null;
+      forms.clear();
       if (command.type === 'accept-invitation' && inbound?.token === command.token) inbound = null;
       // Consume only the settled command's memory before any public callback can stage another intent.
       if (!inbound && !invitationLink) memoryUntil = null;
@@ -474,11 +526,31 @@ export function createWorkspaceController(options: {
       await retrySave();
       return;
     }
-    if (state.draft)
-      await execute(structuredClone(state.draft), (options.key ?? (() => crypto.randomUUID()))());
+    if (state.draft) await execute(state.draft, (options.key ?? (() => crypto.randomUUID()))());
   }
   async function retrySave() {
-    if (retry) await execute(structuredClone(retry.command), retry.key);
+    if (retry) await execute(retry.command, retry.key);
+  }
+  function formCurrent(receipt: WorkspaceFormReceipt, target: WorkspaceFormIntent) {
+    if (!forms.current(receipt)) return false;
+    if (memoryExpired() || (lifetime !== null && lifetime.expiresAt <= Date.now())) {
+      retire('signed-out');
+      return false;
+    }
+    if (!state.verified || !ensureFresh()) return false;
+    const scope =
+      forms.get()?.workspaceId ??
+      (state.draft && 'workspaceId' in state.draft ? state.draft.workspaceId : null);
+    return (
+      state.verified &&
+      snapshot.commandReady &&
+      !state.pending &&
+      !retry &&
+      (scope === null || scope === state.selectedWorkspaceId) &&
+      (target.type === 'create-workspace'
+        ? target.workspaceId === null
+        : target.workspaceId === state.selectedWorkspaceId && snapshot.capabilities.canAdminister)
+    );
   }
   async function loadMore(collection: 'workspaces' | 'members' | 'invitations') {
     if (
@@ -507,6 +579,46 @@ export function createWorkspaceController(options: {
     selectWorkspace,
     stage,
     submit,
+    registerForms(registration: WorkspaceFormRegistration) {
+      const unregister = forms.register(registration);
+      notify();
+      return () => {
+        unregister();
+        notify();
+      };
+    },
+    formCurrent,
+    formChanged(receipt: WorkspaceFormReceipt, target: WorkspaceFormIntent) {
+      if (!formCurrent(receipt, target)) return false;
+      rememberMemory();
+      forms.activate(target);
+      forms.fence();
+      const changedReceipt = forms.receipt();
+      publish({ ...state, draft: null, retryTarget: null, outcome: null, invitationLink: null });
+      return formCurrent(changedReceipt, target);
+    },
+    submitForm(receipt: WorkspaceFormReceipt, command: WorkspaceFormCommand) {
+      const target = {
+        type: command.type,
+        workspaceId: 'workspaceId' in command ? command.workspaceId : null,
+      };
+      if (!formCurrent(receipt, target)) return false;
+      const authority = lifetime;
+      const scope = state.selectedWorkspaceId;
+      const captured = stage(command);
+      // Staging notifies subscribers; they may replace the lifetime or selection.
+      if (
+        !captured ||
+        state.draft !== captured ||
+        lifetime !== authority ||
+        state.selectedWorkspaceId !== scope ||
+        !state.verified ||
+        !snapshot.commandReady
+      )
+        return false;
+      void submit();
+      return true;
+    },
     retrySave,
     loadMore,
     captureInvitation(fragment: string) {
@@ -538,11 +650,14 @@ export function createWorkspaceController(options: {
       inbound = null;
       publish({ ...state, invitationLink: null });
     },
-    discardDraft() {
-      if (!state.pending) {
+    discardDraft(receipt?: WorkspaceFormReceipt) {
+      if (!state.pending && (receipt === undefined || forms.current(receipt))) {
+        forms.clear();
         retry = null;
         publish({ ...state, draft: null, retryTarget: null, outcome: null });
+        return true;
       }
+      return false;
     },
     cancelPending() {
       if (memoryExpired() || (state.session && !fresh())) {

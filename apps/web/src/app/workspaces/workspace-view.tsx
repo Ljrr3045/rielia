@@ -46,6 +46,8 @@ function WorkspaceScreen({
     custodians,
     stageDraft,
     run,
+    runForm,
+    forms,
     acceptInvitation,
     retry,
     discard,
@@ -143,6 +145,7 @@ function WorkspaceScreen({
           outcome={ws.outcome}
           retryTarget={ws.retryTarget}
           draft={ws.draft}
+          formIntent={ws.formIntent}
           workspaces={workspaces}
           selectedWorkspaceId={ws.selectedWorkspaceId}
           lastAction={lastAction}
@@ -304,9 +307,8 @@ function WorkspaceScreen({
               <CreateWorkspaceForm
                 empty
                 disabled={commandsDisabled}
-                draft={ws.draft}
-                onStage={stageDraft}
-                onCommand={run}
+                form={forms.workspace}
+                onCommand={runForm}
               />
             ) : (
               <p className={styles.ownerNote}>
@@ -342,9 +344,8 @@ function WorkspaceScreen({
               <CreateWorkspaceForm
                 empty={false}
                 disabled={commandsDisabled}
-                draft={ws.draft}
-                onStage={stageDraft}
-                onCommand={run}
+                form={forms.workspace}
+                onCommand={runForm}
               />
             )}
           </section>
@@ -367,7 +368,7 @@ function WorkspaceScreen({
               canAdminister={ws.capabilities.canAdminister}
               disabled={commandsDisabled}
               busy={busy}
-              draft={ws.draft}
+              draft={ws.draft ?? ws.formIntent}
               loadingMore={loadingMore === 'members'}
               onStage={stageDraft}
               onCommand={run}
@@ -377,10 +378,12 @@ function WorkspaceScreen({
               workspaceId={workspace.id}
               members={members}
               custodians={custodians}
+              form={forms.agent}
+              onFormCommand={runForm}
               canAdminister={ws.capabilities.canAdminister}
               disabled={commandsDisabled}
               busy={busy}
-              draft={ws.draft}
+              draft={ws.draft ?? ws.formIntent}
               loadingMore={loadingMore === 'members'}
               onStage={stageDraft}
               onCommand={run}
@@ -394,9 +397,9 @@ function WorkspaceScreen({
                 canAdminister={ws.capabilities.canAdminister}
                 disabled={commandsDisabled}
                 busy={busy || ws.retryTarget !== null}
-                draft={ws.draft}
+                form={forms.invitation}
                 loadingMore={loadingMore === 'invitations'}
-                onStage={stageDraft}
+                onFormCommand={runForm}
                 onCommand={run}
                 onLoadMore={() => void loadMore('invitations')}
               />
@@ -404,9 +407,8 @@ function WorkspaceScreen({
             <CreateWorkspaceForm
               empty={false}
               disabled={commandsDisabled}
-              draft={ws.draft}
-              onStage={stageDraft}
-              onCommand={run}
+              form={forms.workspace}
+              onCommand={runForm}
             />
           </>
         )}

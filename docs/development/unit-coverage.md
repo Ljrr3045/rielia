@@ -1,5 +1,243 @@
 # T36 first unit and coverage delivery
 
+## 2026-12-04 PR80 review — reduced active-scope metadata bound
+
+At `bad1446be9d8d31d4f1e1e744d2efd890acd2949`, CI47448524763 passes all 26
+steps, including standard, 1,425/206 coverage/840 contexts/16 floors, infrastructure
+52, PostgreSQL, Docker and three audits. Native Kilo145449436496 completes SUCCESS
+with zero critical/warnings and **one suggestion**, not a formal approval.
+Root accepts [that finding](https://github.com/Ljrr3045/rielia/pull/80#discussion_r4807774873)
+and returns PR80 to Draft for this correction; these results belong to that
+reviewed predecessor, not the corrected head.
+
+The validator previously bounded a record's absolute limit using every selected
+scope's production maximum, including an active scope declaring a shorter limit.
+A single web scope could therefore report scope 120s/absolute 240s although no
+watchdog configuration produces that combination. The bound now uses the
+**declared active limit plus the production maximum of each other selected
+scope**. Single-scope absolute limits cannot exceed their declared scope limit;
+legitimate mixed reduced-clock records remain valid. Actual runtime deadlines,
+selected order, schema, cleanup and first-failure precedence are unchanged.
+
+Three focused regressions start from real watchdog snapshots, accept valid
+reduced single/multi-scope records and production-other-scope boundary controls,
+then change only the outer deadline and reported absolute limit. Web/API single
+scopes and both active indexes in a mixed selection require the specific watchdog
+metadata rejection; unrelated guards cannot supply a false positive. The old
+predicate records **RED 0/3** in 0.135s; the correction records **GREEN 3/3** in
+0.123s. **One official infrastructure run passes 55/55** in 8.257s, retaining
+all 52 existing cases. Initial lint then reports two unqualified `structuredClone`
+references in the new tests; explicit `globalThis` qualification passes lint and
+only the affected three witnesses rerun, **3/3** in 0.127s. The full-suite receipt
+predates that lint-only qualification; no second aggregate run conceals it.
+
+The ignored `apps/web/coverage/t38-workspace-forms-review-fix/` packet preserves
+RED/GREEN/official/final-focused receipts, lint failure, source hashes and frozen
+bindings. App/tests/build/providers/dependencies/all eight baselines and earlier
+sealed packets remain exact. No local full standard/build/normal/audit/install/
+PG/Docker replay occurs. The predecessor CI's 17 unit reports remain reference
+evidence: 15 raw matches to the local security run; two web reports have 44
+positive-only slots across five unrelated owners, with maps/masks/manifests/
+summaries/normalized LCOV exact and cause UNVERIFIED. No numerical waiver or new
+coverage validation is inferred.
+
+Changed-head CI/review, thread disposition, publication/merge and acceptance stay
+root-owned. Full T38 and 14 form templates remain open, alongside lower-severity
+dependencies, native/device/AT/provider/authority/provenance and user-omitted
+Cancel/Leave debt. PR75's fixture-constant nit and PR79's named filesystem import/
+readdir mutation witness and malformed path-bearing snapshot assertions remain
+T38.5 debt. The nonblocking pinned-pnpm-action Node20 metadata warning remains
+T38.6 maintenance debt; its pin is unchanged.
+
+## 2026-12-04 PR80 cross-spawn 7.1.1 — adopted and validated
+
+CI47441954092 / validate145421684049 at `2938de6228e50f5be3957eb3d2bb8a7bf785dd62`
+passes the standard check, normal 1,425/206 coverage (103s), all 52 infrastructure
+cases, real PostgreSQL integration and Docker runtime. It fails the root audit
+after [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f)
+enters the GitHub database at 2026-12-04T19:52:52Z; later unit/OpenAPI audit stages
+are skipped. The advisory covers certain Windows command parsing/injection paths
+in cross-spawn 7.x before 7.1.1. This Darwin verification makes no Windows
+execution/exploit claim. Capacity passes that CI, while its Linux/NYC/CPU cause
+remains UNVERIFIED; the whole CI and PR80 acceptance remain incomplete.
+
+The released security patch changes only the existing `cross-spawn@^7.0.0`
+overrides to exact **7.1.1** in root/unit and the two corresponding lockfiles.
+An exact byte comparison permits only those version references, the new registry
+integrity and the released explanatory comment refresh to the current advisory;
+all other pins/importers/engines/peers/lifecycle settings stay unchanged.
+OpenAPI has no cross-spawn and is neither installed nor changed.
+One lock-only resolution and one frozen install per changed graph pass under
+1440-minute strict age, verify-deps error and concurrency1, with native Git and
+CI/HUSKY unset. No exception or lifecycle-policy relaxation.
+
+Fresh registry metadata/tarball verification matches the lockfile SHA-512,
+SHA-1 and all nine installed package files in each separate graph. The release
+was published 2026-11-28T23:09:49.985Z and is approximately 8,646 minutes old at
+verification, above 1440. Node>=8/MIT/no peers and existing which 2.0.2,
+path-key 3.1.1/shebang-command 2.0.0 closure remain. All four active parent aliases
+per graph resolve 7.1.1; unreferenced old 7.1.0 store payloads remain distinguished
+from those aliases, without pruning/reinstalling. Core runtime/compiler/provider
+versions are unchanged. One post-patch high-threshold audit per graph passes:
+root **1 low/8 moderate/0 high/0 critical**, unit **6 moderate/0 high/0 critical**,
+OpenAPI **0 findings**. Raw threshold JSON and lower-severity counts are retained;
+the root/unit graphs are not called audit-clean.
+
+The new unit lock SHA-256 is
+`47e2ac53aafa960f8bfdd01d8d228e524fa36c821499f028db4632221055ba9e`, replacing
+`883fad8697e5a39b1351ac21c0ac1126090dafa3f693be10b8b1a6e08d7b3f3d`.
+Root adopts the four exact current-baseline candidates, changing only
+`manifest.toolsLock` by one 64-character substitution, preserving lengths and every other byte:
+API 33,092/web 53,336/contracts 16,435/prototype 9,181 bytes. Counts/per-file totals,
+floors and source/test/provider/runtime/compiler/config fields remain exact.
+The worker writes no baseline; root applies these four substitutions and the
+four historical pre-unit files remain untouched. The adoption receipt and sealed
+prepared proposal are preserved separately; metadata adoption alone does not
+revalidate numerical evidence.
+
+The ignored `apps/web/coverage/t38-workspace-forms-audit/` packet contains graph
+diffs, installs/audits, bounded primary metadata, tarball/file integrity, closure,
+four candidates, root adoption, final reports and complete frozen bindings/manifest.
+All 206 source inputs,
+application test/helper/config hashes and build `MhZWFVio3F4u_HxJ83UPW`/36 static
+files remain exact, as do three earlier sealed packets and archived old local reports.
+The prepared manifest/all 63 original packet inputs remain hash-exact, with the
+original manifest archived before final sealing.
+
+After root release, **one normal `pnpm unit:coverage -- --built` passes
+1,425 tests / 206 inputs in 70.767s**, with all four real scopes complete and
+**840 ratio-and-absolute-uncovered contexts / 16 original floors** unchanged.
+The previous 832 comparisons remain protected. The selected ephemeral compiler
+metadata witness has its exact resulting manifest/test hash and passes within
+API384; its absent source-checkout path is by design, not a missing tracked input.
+No runner/test/provider/compiler change or fixture-debt closure is implied.
+The changed-manifest digest is
+`a7fed2e8659e9dc60405c68917fa3d8eb97aac30954a8bd16b3321f3bb0accfd`;
+all numerical counts remain exact.
+
+**One local sanitized package passes in 0.083s**, with **17 payloads /
+3,431,544 bytes**, largest 1,912,114 bytes, every byte exact to the new normal
+reports and within existing caps; **no upload**. Compared with CI47441954092's
+source-qualified successful unit artifact, 11 raw payloads match. Exactly four
+manifests change only their approved toolsLock digest; normalizing that field
+gives 15/17 raw matches. The two web reports have 34 positive-only hit differences
+across four unrelated project owners, with maps/zero masks/summaries and all
+normalized LCOV exact, cause UNVERIFIED. There is no equality-forcing replay,
+numerical waiver or whole-CI acceptance claim.
+
+Affected link/immutable-handoff and whitespace checks plus real commit hooks
+complete the local batch. No duplicate install/audit/standard/build/infrastructure/
+PG/Docker/measure/CI run occurs. Lower-severity, PR75/PR79 testing, 14 remaining
+forms, T38.5/6, native/device/AT/provider/authority/provenance and user-omitted
+Cancel/Leave debts remain open; publication/review/merge/acceptance stay root-owned.
+
+## 2026-12-04 PR80 web capacity — current deadline policy
+
+Root ratifies a bounded T38.5/T38.6 capacity increase in Draft PR80 after
+CI47432839088 (`94ca050b`) and CI47437709687 (`c1c9fbfd`) both pass the standard
+check and API384/62, then fail the web NYC child deadline with all 943 cases
+reporting no failures/cancellations/skips. The first child lasts 110,033ms
+(reporter105,753ms, web scope113,849ms); the second lasts 114,185ms after its
+110,000ms deadline (reporter110,078ms, web scope118,190ms). Neither first failure
+is the outer 120-second scope limit. NYC finalization versus scheduling, cleanup
+or host CPU cause remains UNVERIFIED. The bounded 30-case fixture investigation
+found no material supported correction; its narrower-query candidate stays
+ignored. No further unchanged-source CI retry is claimed.
+
+The [shared policy](../../scripts/unit/budgets.mjs) now gives only the
+`web:tests` NYC command **220,000ms**; every other subprocess retains
+**110,000ms**. Only the parent web scope gets **240,000ms**; API, contracts and
+prototype each retain **120,000ms**. The absolute ceiling is the sum of the fixed
+ordered selection: all four **600,000ms**, web alone **240,000ms**, and each
+selected non-web scope contributes **120,000ms**. Startup/build consumes the first
+scope and artifacts/finalization the last. Only the validated next-scope transition
+advances ownership; progress, repeated, malformed, nonmonotonic, out-of-order or
+stale events cannot renew any budget. Import-only test clocks may reduce these
+limits, with no CLI/environment override.
+
+Current scoped failure metadata includes ordered, unique `selectedScopes` and
+checks its count, active index/name, startup/finalization ownership, per-scope cap
+and selected-sum absolute cap. Stage/child diagnostic caps are phase-specific;
+non-web or other web phases cannot inherit the NYC allowance. Short-clock
+metadata may report lower limits. Archived old failures remain byte-exact,
+source-qualified records under their earlier schema/policy; they are not rewritten
+as current-policy evidence. Basic legacy failure records remain supported.
+First-failure precedence, POSIX descendant cleanup, 204,800-byte raw/display
+bounds, 512-byte progress, all existing test deadlines/overrides and serial
+selection remain. Seventeen normal payload schemas, 2MiB/file, 10MiB total,
+sanitization/private logs and the 25-minute CI job cap remain unchanged.
+
+Six new public runner witnesses retain all 46 existing infrastructure cases:
+all 15 nonempty scope selections, startup/last-scope ownership, real short-clock
+child/parent termination, first failure, forged budget/selection metadata and
+stale/unordered/nonmonotonic events. Focused runner/progress checks pass 24/24.
+The single official suite attempt passes 51/52 in 8.430s: its special-character
+artifact CLI copy fixture omits the new budget dependency. Adding that module to
+the fixture preserves its assertions; only the failed case reruns and passes
+1/1 in 0.280s. No second aggregate infrastructure run hides the genuine failure.
+The ignored `apps/web/coverage/t38-workspace-forms-budget/` packet preserves
+commands, safe deadline witnesses, both CI failures and exact bindings.
+
+One normal **`pnpm unit:coverage -- --built` passes 1,425 tests / 206 inputs** in
+**72.701s**, with real completion for API384/62, web943/99, contracts79/29 and
+prototype19/16. All **840 current ratio-and-uncovered contexts / 16 original
+floors** pass; the 832 prior contexts and adopted web baseline `2a499904…` remain
+protected. Frozen build `MhZWFVio3F4u_HxJ83UPW` is reused without rebuilding.
+The digest stays
+`e8da1d03b4429a11110ec13568ded33b2c67b38f4117cc1680943511313885ff`.
+Fifteen of 17 payloads match the sealed prior normal bytes; two web reports have
+34 positive-only counter differences across the same four unrelated project
+owners, with zero gained/lost covered slots. Maps, masks, summaries, manifests
+and all four positive-normalized LCOV reports remain exact. Cause is UNVERIFIED;
+there is no equality-forcing replay or new numerical adoption.
+
+One **local `pnpm unit:artifacts` passes** in **0.085s**: **17 payloads /
+3,431,544 bytes**, largest1,912,114 bytes, all exact to the real normal run,
+within existing 2MiB/file and 10MiB total limits. **No upload**. Both earlier
+sealed packets, all app/test/provider hashes, seven other baselines, six graph
+inputs and frozen build/static hashes remain exact. No install, aggregate
+standard check, rebuild, extra measure, PG/Docker/audit or CI retry occurs.
+
+This increases bounded capacity, without claiming faster code or a Linux
+root-cause repair. The original F01–F03 app/test/build inputs, all eight numerical
+baselines and six graph inputs remain frozen. PR75/PR79 testing debts, remaining
+14 form templates, T38.5/6 and native/device/AT/provider/authority/provenance/
+user-omitted Cancel/Leave debts remain open. Current-head CI/native review,
+publication, merge and bounded acceptance remain root-owned; full T38 is open.
+The dated uniform-budget receipts below are historical and superseded by this
+explicit capacity decision.
+
+## 2026-12-04 workspace forms — exact web adoption and normal validation
+
+Root adopts only the exact **53,336-byte** web baseline, SHA-256
+`2a4999043b891f9a3e1fd5c5011e7d8306f15c35fdfa652552c744b01966fa0c`, from the
+52,250-byte `5bd67bdc…` baseline. Seven other baselines, six graph inputs and all
+16 original floors remain exact; web L/S/F/B stays 7544/7349/6550/6887. Root
+independently verifies all 832 prior ratio AND absolute-uncovered comparisons,
+79 retained test/helper inputs and 12 byte-exact non-web reports. No omission,
+cohort waiver, floor reduction or feature/full T38 acceptance.
+
+The [workspace form receipt](t38-workspace-forms.md) records F01–F03 ownership,
+source-qualified failures/corrections and the exact five→seven extraction map.
+All original per-file comparisons pass independently. New intent-helper S2/B3
+guard debt remains explicit. Existing F04 is accepted; 14 other templates and all
+T38.5/6/product/native/provider/user-omitted debts remain open.
+
+ONE real normal `pnpm unit:coverage -- --built` passes **1,425/206** in 74.292s,
+all **840 current contexts / 16 floors**, with all four scopes complete and frozen
+build `MhZWFVio3F4u_HxJ83UPW` reused. Digest:
+`e8da1d03b4429a11110ec13568ded33b2c67b38f4117cc1680943511313885ff`.
+Fourteen of 17 outputs equal the captured proposal. Status now comes from the real
+all-scope run; web JSON/LCOV have 34 strictly-positive counter differences across
+four unrelated project owners, cause UNVERIFIED, while maps/masks/summaries/
+manifests/positive-normalized LCOV remain exact. No equality-forcing replay.
+Official infrastructure **46/46** and ONE local sanitized package pass:
+**17 payloads / 3,431,544 bytes**, largest 1,912,114 bytes, exact to normal reports,
+within existing 2MiB/file and 10MiB total bounds; **no upload**. No source/test/build/
+measure/full standard/install/audit/PG/Docker repetition in this final release.
+Publication/current-head CI/native review and acceptance remain root-owned.
+
+
 ## 2026-12-04 PR79 round 1 — bounded progress corrections
 
 This batch addresses both accepted suggestions from completed Kilo145268659172
@@ -1173,7 +1411,8 @@ LCOV. `coverage/artifacts/` contains only the validated upload allowlist.
 
 Pure files default to a five-second test deadline; DOM cases declare thirty seconds.
 Files execute serially with isolated Node processes; the command's parent enforces
-a 120-second POSIX process-group deadline. Failed private scratch logs/maps stay
+the [current selected-scope and absolute POSIX deadlines](#2026-12-04-pr80-web-capacity--current-deadline-policy).
+Failed private scratch logs/maps stay
 under ignored `coverage/.unit-*` for local diagnosis. They are never uploaded.
 
 The six real loopback HTTP cases have an explicit `test:web:integration` entrypoint

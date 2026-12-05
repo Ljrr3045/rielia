@@ -13,9 +13,9 @@ overrides:
   # Prisma config 7.10.1 pins Effect 3.20.0, affected by GHSA-7589-6fvf-x4pw.
   # Remove after a supported Prisma config pins a fixed release and revalidation.
   '@prisma/config>effect': 3.22.1
-  # Pin the reviewed fixes while pnpm cannot target exact indirect updates.
-  # GHSA-ghv9-86vm-4v8m / GHSA-m6qr-m48x-3xhh; all current parents allow 7.1.0.
-  cross-spawn@^7.0.0: 7.1.0
+  # 7.1.1 fixes Windows command parsing (GHSA-w3gc-668g-rf8f).
+  # Supersedes the 7.1.0 escaping fixes; all current parents admit this patch.
+  cross-spawn@^7.0.0: 7.1.1
   # Inspector > ink allows 8.23.0, fixing GHSA-37g9-w4hg-h9qr.
   ws@^8.0.0: 8.23.0
 

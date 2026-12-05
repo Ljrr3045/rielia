@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { WorkspaceCommand } from '@rielia/contracts';
 import type { WorkspaceState } from '../../lib/workspace-controller';
+import type { createWorkspaceController } from '../../lib/workspace-controller';
+import type { WorkspaceFormCommand } from '../../lib/workspace-form-intent';
+import { useWorkspaceForms } from './use-workspace-forms';
 import {
   commandSubject,
   workspaceNameById,
@@ -27,18 +30,32 @@ type WorkspaceScreenPort = Pick<
   | 'invitationLink'
   | 'outcome'
   | 'hasInvitation'
+  | 'privateLifetime'
+  | 'formIntent'
+  | 'formReceipt'
 > & {
   stage: (command: WorkspaceCommand) => void;
   submit: () => Promise<void>;
   acceptInvitation: () => Promise<void>;
   retrySave: () => Promise<void>;
-  discardDraft: () => void;
+  discardDraft: ReturnType<typeof createWorkspaceController>['discardDraft'];
   dismissOutcome: () => void;
   clearGeneratedInvitationLink: () => void;
   loadMore: (kind: LoadMoreKind) => Promise<void>;
-};
+} & Pick<
+    ReturnType<typeof createWorkspaceController>,
+    'registerForms' | 'formCurrent' | 'formChanged' | 'submitForm'
+  >;
 
 export function useWorkspaceScreenActions(ws: WorkspaceScreenPort) {
+  const forms = useWorkspaceForms({
+    privateLifetime: ws.privateLifetime,
+    selectedWorkspaceId: ws.selectedWorkspaceId,
+    formReceipt: ws.formReceipt,
+    registerForms: ws.registerForms,
+    formCurrent: ws.formCurrent,
+    formChanged: ws.formChanged,
+  });
   const [lastAction, setLastAction] = useState<LastAction | null>(null);
   const [loadingMore, setLoadingMore] = useState<LoadMoreKind | null>(null);
   const knownWorkspaceNames = useRef<Record<string, string>>({});
@@ -60,7 +77,8 @@ export function useWorkspaceScreenActions(ws: WorkspaceScreenPort) {
   }, [ws.workspaces, ws.verified, ws.epoch]);
 
   const draftWorkspaceId =
-    ws.draft !== null && 'workspaceId' in ws.draft ? ws.draft.workspaceId : null;
+    ws.formIntent?.workspaceId ??
+    (ws.draft !== null && 'workspaceId' in ws.draft ? ws.draft.workspaceId : null);
   const draftMismatch = draftWorkspaceId !== null && draftWorkspaceId !== ws.selectedWorkspaceId;
   const commandsDisabled =
     !ws.commandReady || ws.pending !== null || ws.retryTarget !== null || draftMismatch;
@@ -93,6 +111,19 @@ export function useWorkspaceScreenActions(ws: WorkspaceScreenPort) {
     void ws.submit();
   }
 
+  function runForm(command: WorkspaceCommand) {
+    if (
+      commandsDisabled ||
+      !['create-workspace', 'invite', 'register-agent'].includes(command.type)
+    )
+      return;
+    if (ws.submitForm(ws.formReceipt, command as WorkspaceFormCommand))
+      rememberAction({
+        type: command.type,
+        subject: commandSubject(command, members, invitations),
+      });
+  }
+
   function acceptInvitation() {
     if (commandsDisabled) return;
     rememberAction({ type: 'accept-invitation', subject: null });
@@ -114,8 +145,7 @@ export function useWorkspaceScreenActions(ws: WorkspaceScreenPort) {
   }
 
   function discard() {
-    ws.discardDraft();
-    setLastAction(null);
+    if (ws.discardDraft(ws.formReceipt)) setLastAction(null);
   }
 
   function dismiss() {
@@ -141,9 +171,9 @@ export function useWorkspaceScreenActions(ws: WorkspaceScreenPort) {
   }
 
   const invitationLinkVisible = invitationLink !== null && ws.outcome === 'success';
-  const draftMemory = ws.draft !== null || ws.retryTarget !== null;
+  const draftMemory = ws.formIntent !== null || ws.draft !== null || ws.retryTarget !== null;
   const memoryPresent = ws.hasInvitation || draftMemory;
-  const draftType = ws.draft?.type ?? ws.retryTarget?.type ?? null;
+  const draftType = ws.formIntent?.type ?? ws.draft?.type ?? ws.retryTarget?.type ?? null;
   const draftScopeId = draftWorkspaceId ?? ws.retryTarget?.workspaceId ?? null;
   const draftScopeName =
     workspaceNameById(workspaces, draftScopeId) ??
@@ -165,6 +195,8 @@ export function useWorkspaceScreenActions(ws: WorkspaceScreenPort) {
     custodians,
     stageDraft,
     run,
+    runForm,
+    forms,
     acceptInvitation,
     retry,
     discard,

@@ -17,7 +17,7 @@ import {
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 // The short deadline is an import-only fixture seam, never a CLI/environment option.
-export async function runUnits(root, args, { deadline = 120000, absoluteDeadline } = {}) {
+export async function runUnits(root, args, { deadline, absoluteDeadline } = {}) {
   assertRunMode(args);
   if (
     args.some(

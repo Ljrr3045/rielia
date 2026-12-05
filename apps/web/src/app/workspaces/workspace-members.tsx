@@ -26,6 +26,7 @@ import {
   memberName,
   BilingualOption,
 } from './workspace-ui';
+import type { WorkspaceDraftIntent } from '../../lib/workspace-form-intent';
 import styles from './workspace.module.css';
 type MemberAction = { kind: 'role'; role: LimitedRole } | { kind: 'state'; state: MemberState };
 
@@ -42,7 +43,7 @@ function HumanMemberCard({
   workspaceId: string;
   canAdminister: boolean;
   disabled: boolean;
-  draft: WorkspaceCommand | null;
+  draft: WorkspaceDraftIntent | null;
   onStage: (command: WorkspaceCommand) => void;
   onCommand: (command: WorkspaceCommand) => void;
 }) {
@@ -404,7 +405,7 @@ export function MembersSection({
   canAdminister: boolean;
   disabled: boolean;
   busy: boolean;
-  draft: WorkspaceCommand | null;
+  draft: WorkspaceDraftIntent | null;
   loadingMore: boolean;
   onStage: (command: WorkspaceCommand) => void;
   onCommand: (command: WorkspaceCommand) => void;

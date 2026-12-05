@@ -1,5 +1,7 @@
 'use client';
 
+import type { WorkspaceFormIntent } from '../../lib/workspace-form-intent';
+
 import { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { Page, WorkspaceCommand, WorkspaceSummary } from '@rielia/contracts';
@@ -141,6 +143,7 @@ export function OperationPanel({
   outcome,
   retryTarget,
   draft,
+  formIntent,
   workspaces,
   selectedWorkspaceId,
   lastAction,
@@ -157,6 +160,7 @@ export function OperationPanel({
   outcome: OutcomeKind | null;
   retryTarget: RetryTarget | null;
   draft: WorkspaceCommand | null;
+  formIntent: WorkspaceFormIntent | null;
   workspaces: Page<WorkspaceSummary> | null;
   selectedWorkspaceId: string | null;
   lastAction: LastAction | null;
@@ -169,7 +173,9 @@ export function OperationPanel({
   onSwitch: (workspaceId: string) => void;
 }) {
   const panelRef = useRef<HTMLElement>(null);
-  const draftWorkspaceId = draft !== null && 'workspaceId' in draft ? draft.workspaceId : null;
+  const draftWorkspaceId =
+    formIntent?.workspaceId ??
+    (draft !== null && 'workspaceId' in draft ? draft.workspaceId : null);
   const draftMismatch = draftWorkspaceId !== null && draftWorkspaceId !== selectedWorkspaceId;
   const recovery = outcome === 'invitation-link-unavailable';
   const hiddenForbidden =

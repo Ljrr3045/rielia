@@ -3,9 +3,9 @@ saveExact: true
 strictPeerDependencies: true
 autoInstallPeers: false
 overrides:
-  # Fixed Windows argument handling; all current parents admit this exact release.
-  # GHSA-ghv9-86vm-4v8m / GHSA-m6qr-m48x-3xhh.
-  cross-spawn@^7.0.0: 7.1.0
+  # 7.1.1 fixes Windows command parsing (GHSA-w3gc-668g-rf8f).
+  # Supersedes GHSA-ghv9-86vm-4v8m / GHSA-m6qr-m48x-3xhh fixes in 7.1.0.
+  cross-spawn@^7.0.0: 7.1.1
   # glob's ^11.0.2 range admits this fix for GHSA-cf2h-pxjq-68xw.
   minimatch@^11.0.0: 11.0.7
 allowBuilds:

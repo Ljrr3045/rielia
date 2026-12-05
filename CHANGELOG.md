@@ -4,6 +4,61 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Correct PR80's valid Kilo suggestion: failure metadata now bounds absolute time
+  by its declared active scope plus production maxima for other selected scopes.
+  Runtime deadlines, order, schema, cleanup and failure precedence stay unchanged.
+  Three real-snapshot regressions record RED 0/3→GREEN 3/3; one official suite passes
+  55/55 with all 52 retained. A lint-only Node-global qualification then passes
+  affected 3/3/lint, with the earlier full-suite receipt explicitly qualified.
+  The [receipt](docs/development/unit-coverage.md#2026-12-04-pr80-review--reduced-active-scope-metadata-bound)
+  preserves predecessor CI26/26 and Kilo's one suggestion/zero critical/warnings,
+  not formal approval or review of the new head. All app/build/graph/baseline
+  bindings and existing form/T38/testing/native/dependency/Node20-metadata debts
+  remain; changed-head CI/review/acceptance stay root-owned.
+
+- Apply the bounded cross-spawn 7.1.1 security patch for GHSA-w3gc-668g-rf8f in
+  existing root/unit overrides and lockfiles, preserving all other pins and policy.
+  Strict frozen installs, registry/tarball/closure checks and root/unit/OpenAPI
+  high-threshold audits pass; root 1 low/8 moderate and unit 6 moderate remain,
+  OpenAPI 0. CI47441954092 passed standard/coverage 1,425/206/infrastructure 52/PG/
+  Docker before root audit failed; whole CI remains incomplete. Root adopts only
+  four exact tools-lock metadata substitutions, with historical baselines untouched.
+  One released normal built run passes 1,425/206 and 840 contexts/16 floors;
+  one exact local 17-report package passes without upload. Prior comparison retains
+  11 raw matches, four approved manifest changes and qualified positive-only web
+  variation; no numerical waiver or full CI acceptance. The
+  [receipt](docs/development/unit-coverage.md#2026-12-04-pr80-cross-spawn-711--adopted-and-validated)
+  preserves evidence, capacity/root-cause limits and all existing debts.
+
+- Increase bounded PR80 web coverage capacity under root's T38.5/T38.6 decision:
+  only the web:tests NYC child gets 220s and its parent scope 240s; other children
+  retain 110s and scopes 120s. The absolute limit sums the ordered selected budgets,
+  at most 600s. Bind strict failure metadata to selected identities and phase caps,
+  preserving all test, process-tree, output/progress/artifact and CI job guards.
+  Six new witnesses retain 46; focused 24/24 and the isolated CLI fixture correction
+  pass, while the official 51/52 dependency-omission failure stays preserved.
+  Normal built coverage passes 1,425/206 and 840 contexts/16 floors; 17 exact local
+  payloads pass packaging without upload, with qualified positive-only variation.
+  The [receipt](docs/development/unit-coverage.md#2026-12-04-pr80-web-capacity--current-deadline-policy)
+  retains both genuine CI child timeouts, frozen app/test/build/graph/baseline
+  bindings and existing debts. This is a capacity increase, without a demonstrated
+  root cause, faster-code claim, numerical waiver or full T38 acceptance.
+
+- Implement bounded T38.4b F01 create workspace, F02 invite member and F03 register
+  autonomous agent with RHF-only field ownership, fieldless lifetime/context intent
+  and immutable exact-key recovery. Preserve presentation, bilingual copy, original
+  focus and non-form controls; add 30 behavioral regressions. Root adopts only the
+  exact web numerical baseline. Normal coverage 1,425/206, infrastructure 46/46 and
+  17 exact local sanitized payloads pass without upload. The
+  [receipt](docs/development/t38-workspace-forms.md) preserves source-qualified
+  standard/native/failure evidence, 34 positive-only hit variations, PR79 acceptance
+  and owned T38.5/6 testing debt. Current-head CI/review/acceptance remain due;
+  F04 is accepted, 14 other templates and full T38 stay open.
+  First PR80 CI passes the standard check but times out the web NYC child after
+  all 943 cases report completion. Bounded fixture profiling finds no material
+  supported correction; maintained tests, production, runner and baselines stay
+  unchanged, with the child-capacity issue and Linux cause unresolved.
+
 - Correct both PR79 round-1 progress-helper suggestions: return a fixed bounded
   unknown/not-selected result without filesystem/user-code work or invented
   inventory, and derive per-scope file ceilings from maintained tree limits plus

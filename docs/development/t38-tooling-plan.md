@@ -1,5 +1,71 @@
 # T38 tool decisions and compatibility pilot
 
+## 2026-12-04 PR80 cross-spawn patch — adopted and validated
+
+CI47441954092 passes standard, normal 1,425/206, infrastructure 52, PG and Docker before
+root audit flags the newly recorded Windows cross-spawn advisory. The bounded
+[security receipt](unit-coverage.md#2026-12-04-pr80-cross-spawn-711--adopted-and-validated)
+updates only existing root/unit overrides and lock resolutions to exact 7.1.1,
+without other pin, importer, peer, engine, lifecycle or OpenAPI change. Both
+strict frozen installs and all three high-threshold audits pass; root retains
+1 low/8 moderate and unit 6 moderate findings, with OpenAPI 0. Registry integrity,
+age and both installed closures are verified on Darwin without a Windows test.
+Root adopts four exact current-baseline substitutions, preserving every other
+byte; all four historical baselines stay untouched. One released normal built
+run passes 1,425/206 and 840 contexts/16 floors in 70.767s, with generated compiler
+witness binding confirmed. One local 17-report package passes without upload.
+Eleven prior CI payloads match raw bytes, four differ only by approved lock metadata,
+and two retain qualified positive-only web variation with maps/masks/summaries/
+normalized LCOV exact. No numerical waiver or equality-forcing replay.
+App/test/compiler/provider/build bindings and prior sealed packets stay exact;
+current local gates pass without new full CI/feature acceptance. Lower-severity
+and all named PR75/PR79, form/template, T38.5/6/product/native/provider/authority/
+provenance/Cancel-Leave debts remain; root owns publication/review/merge/acceptance.
+
+## 2026-12-04 PR80 web capacity correction
+
+Root expands Draft PR80 with a bounded T38.5/T38.6 runner correction after two
+source-identical web child timeouts, each following a successful standard check
+and 943 completed cases. The [current deadline policy](unit-coverage.md#2026-12-04-pr80-web-capacity--current-deadline-policy)
+gives only `web:tests` 220s and the parent web scope 240s; other children 110s,
+other scopes 120s, and the selected-sum absolute limit is at most 600s. Startup
+and finalization retain first/last scope ownership; strict ordered selection and
+phase-specific metadata prevent forged allowances or event-driven renewal.
+Individual test, process-tree, output/progress/artifact and CI job guards remain.
+
+Six new infrastructure witnesses retain all 46; focused 24/24 passes. The single
+official 52-case attempt finds a fixture dependency omission (51/52), then only
+that path/Unicode CLI case reruns successfully after its copy list includes the
+new policy module. Both failure and isolated 1/1 correction remain explicit.
+One real normal built run passes 1,425/206, 840 contexts/16 floors in 72.701s;
+17 local payloads/3,431,544 bytes match it without upload. Fifteen prior payloads
+match bytes; the two web reports have only 34 positive-hit differences, with
+maps/masks/summaries/manifests/normalized LCOV exact and cause UNVERIFIED.
+App sources/tests, frozen build, all eight baselines and graphs stay exact.
+This is a capacity increase, without a demonstrated Linux root cause, fixture
+optimization, numerical waiver or full T38 acceptance. Root owns publication,
+current-head CI/Kilo/merge/acceptance; PR75/PR79 and all existing form/template,
+T38.5/6/native/provider/authority/provenance/Cancel-Leave debts remain open.
+
+## 2026-12-04 workspace forms F01–F03 — local validation complete
+
+The [workspace form receipt](t38-workspace-forms.md) records root-only exact web
+adoption: 53,336 bytes/SHA `2a499904…`, seven other baselines/six graphs/original
+floors unchanged. The current normal built gate passes **1,425/206**, all 840
+current contexts / 16 floors and real all-scope completion; original 832 comparisons
+remain protected. Infrastructure 46/46 and one sanitized local 17-payload package
+(3,431,544 bytes) pass without upload. The 14/17 raw match, 34 positive-only web hit
+variation, preserved failures and predecessor standard/native qualifications stay
+explicit. No source/test/build/measure/full standard/install/audit/PG/Docker repeat
+in this final release. Publication/current-head CI/Kilo/acceptance remain root gates.
+F04/RHF 7.92.0 are accepted; 14 other templates remain temporary exclusions and full
+T38.4b/T38 remains open.
+
+The same receipt preserves accepted PR79/PR78 integration facts, both PR79 round 2
+suggestions as owned T38.5 testing debt, PR75's fixture nit and all remaining
+T38.5/6, authority/provenance, native/provider and Cancel/Leave debts.
+Earlier dated checkpoints below retain their source qualifications.
+
 ## 2026-12-04 PR79 round 1 — bounded helper corrections
 
 The [unit receipt](unit-coverage.md#2026-12-04-pr79-round-1--bounded-progress-corrections)

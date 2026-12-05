@@ -1,24 +1,19 @@
 import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
-import { scopes } from './config.mjs';
+import { selectedScopeBudgets } from './budgets.mjs';
 import { validateStage } from './diagnostics.mjs';
 
 // Import-only short-clock seams support deterministic witnesses. Production
 // budgets come from this module, never an event, argument or environment value.
 export function scopeWatchdog(
   selected,
-  { scopeMs = 120000, absoluteMs, now = () => performance.now() } = {},
+  { scopeMs, absoluteMs, now = () => performance.now() } = {},
 ) {
-  assert.ok(selected.length > 0 && selected.length <= 4);
-  assert.deepEqual(
-    selected,
-    scopes.filter((scope) => selected.includes(scope)),
-  );
-  assert.ok(Number.isSafeInteger(scopeMs) && scopeMs > 0 && scopeMs <= 120000);
-  absoluteMs ??= scopeMs * selected.length;
-  assert.ok(
-    Number.isSafeInteger(absoluteMs) && absoluteMs > 0 && absoluteMs <= scopeMs * selected.length,
-  );
+  const budgets = selectedScopeBudgets(selected, scopeMs);
+  selected = [...selected];
+  const selectedTotal = Object.values(budgets).reduce((sum, limit) => sum + limit, 0);
+  absoluteMs ??= selectedTotal;
+  assert.ok(Number.isSafeInteger(absoluteMs) && absoluteMs > 0 && absoluteMs <= selectedTotal);
   const started = now();
   let scopeStarted = started;
   let scopeIndex = 0;
@@ -40,7 +35,7 @@ export function scopeWatchdog(
   function expired() {
     const time = now();
     const absoluteEnd = started + absoluteMs;
-    const scopeEnd = scopeStarted + scopeMs;
+    const scopeEnd = scopeStarted + budgets[selected[scopeIndex]];
     if (time >= Math.min(absoluteEnd, scopeEnd))
       return absoluteEnd <= scopeEnd ? 'absolute-timeout' : 'scope-timeout';
   }
@@ -56,7 +51,10 @@ export function scopeWatchdog(
       () => {
         if (!check()) arm();
       },
-      Math.max(1, Math.min(started + absoluteMs, scopeStarted + scopeMs) - now()),
+      Math.max(
+        1,
+        Math.min(started + absoluteMs, scopeStarted + budgets[selected[scopeIndex]]) - now(),
+      ),
     );
   }
   return {
@@ -111,8 +109,9 @@ export function scopeWatchdog(
       return {
         activeScope: selected[scopeIndex],
         activeScopeIndex: scopeIndex + 1,
+        selectedScopes: [...selected],
         selectedScopeCount: selected.length,
-        scopeLimitMs: scopeMs,
+        scopeLimitMs: budgets[selected[scopeIndex]],
         scopeElapsedMs: Math.ceil(now() - scopeStarted),
         absoluteLimitMs: absoluteMs,
         absoluteElapsedMs: Math.ceil(now() - started),
