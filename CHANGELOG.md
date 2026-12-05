@@ -4,6 +4,22 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Correct [PR82's child-title validation finding](https://github.com/Ljrr3045/rielia/pull/82#discussion_r4811026362)
+  by including child capture in the existing raw CR/LF/TAB/NUL guard. Invalid input
+  stays in RHF with field feedback and zero staging/POST; correction clears the
+  error and submits one unchanged parent/version-bound command. Two genuine
+  RED→GREEN regressions,129 affected cases, format/lint/types, one final web build
+  and bounded EN1440/ES390 native checks pass. One frozen built measure passes
+  1,561/208, all848 current/840 original comparisons and16 floors. Root adopts the
+  exact54,538-byte `516dce1a…` baseline; released normal1,561/208,
+  infrastructure55/55 and local17-report/3,568,974-byte artifacts pass without upload.
+  Two nonzero raw counter differences retain exact maps/masks/summaries/manifests
+  and normalized LCOV with frozen source/build identities; cause UNVERIFIED.
+  Adoption/final local gates are complete, with both actual hooks for the complete
+  corrective Draft commit; changed-head publication/CI/review/acceptance stay pending, and full
+  acceptance and all named debts remain open in the
+  [collaboration receipt](docs/development/t38-collaboration-forms.md).
+
 - [Draft PR82](https://github.com/Ljrr3045/rielia/pull/82) migrates exactly five
   F07–F09 checklist/comment/child forms to independent RHF
   field stores under the existing task-form lifetime. Preserve captured versions,

@@ -920,8 +920,8 @@
     },
     "apps/web/src/app/projects/use-task-form-owner.ts": {
       "branches": {
-        "covered": 158,
-        "total": 163
+        "covered": 159,
+        "total": 164
       },
       "functions": {
         "covered": 24,
@@ -1895,7 +1895,7 @@
       "apps/web/src/app/projects/use-project-form-owner.ts": "64c8e1a16bf6e7e444c6016f499e499e1c5edb53dcd6595799cd2e476070d12f",
       "apps/web/src/app/projects/use-project-interaction-effects.ts": "a9c1130f0a6a7c2fe913d131f7138e0c067d043fe8004e3783677fff2c1006d5",
       "apps/web/src/app/projects/use-project-navigation-focus.ts": "c64adc2b9649feb07408d343f38bdedbe109970498107d3952701e382b762fa2",
-      "apps/web/src/app/projects/use-task-form-owner.ts": "642c8adaa99260115abb87571c4768ee0b942d5f81d3f0aed3e098a2dbf90bfa",
+      "apps/web/src/app/projects/use-task-form-owner.ts": "c5d9891e135b4fdf8f0e997a5ce35ade1f5124f9027616c129368fe4ba5b443e",
       "apps/web/src/app/projects/use-task-result-focus.ts": "69e9b94356674fba3f6e0ca19e4d5829730dc8a37e78ca24340dc956e60014e7",
       "apps/web/src/app/workspaces/page.tsx": "b17f0cef9233707a457278663b06e9fc94b54f048826cc3471da2c50812dd9b7",
       "apps/web/src/app/workspaces/strings.ts": "5a551f7dcf39752506a41062b7629ad2c8db954b468946abcc8310d9523690c2",
@@ -1983,8 +1983,8 @@
       "apps/web/test/unit/sprint-planning.test.mjs": "70222cc53d375914bce83bc97f5f82e82234409ca0221ec52ee9ac80d32e504d",
       "apps/web/test/unit/sprint-query-owner.test.mjs": "e22d4912964648944c970f853025fae8f5af68447c1a0f31c974e1adc6be7ece",
       "apps/web/test/unit/sprint-screen-model.test.mjs": "c88bb693a0b830257283ef4ab57746feec9ef5c5c7e5e5a22cc80d5775cd3325",
-      "apps/web/test/unit/task-form-composition.test.mjs": "06d282d3e97e9ee033686800272b96f5cc16fa2205c11fb395f8c3c1baf13665",
-      "apps/web/test/unit/task-form-owner.test.mjs": "e060eee7a20b57682cd55e57497f329934338ad24f7be8b9f8192bcdf86e7420",
+      "apps/web/test/unit/task-form-composition.test.mjs": "bb9ce51be162c0b8f42b5d066da11ce28a160a0d3afcb874239bfb0acee41a7c",
+      "apps/web/test/unit/task-form-owner.test.mjs": "ff1bfbbeb59280bba2c0333a3f0db427211744c44ec4faa76e1331bba1d4c2f8",
       "apps/web/test/unit/task-planning.test.mjs": "8326563321e7c2c851304e975ae1b0c803eed58e8112409c9a3312f6496ab06e",
       "apps/web/test/unit/task-result-focus.test.mjs": "5757f02ab418471193903d20b1f1b6113c6f31e71d5f8349864c71a077768997",
       "apps/web/test/unit/workspace-feedback.test.mjs": "025ad7bb2f4512645f1ece2bd09cf43b44fbc629028034239e1367898b865266",
@@ -2007,8 +2007,8 @@
   "scope": "web",
   "total": {
     "branches": {
-      "covered": 7511,
-      "total": 8802
+      "covered": 7512,
+      "total": 8803
     },
     "functions": {
       "covered": 1479,

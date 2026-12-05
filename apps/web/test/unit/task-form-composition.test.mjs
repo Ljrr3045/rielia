@@ -1534,6 +1534,43 @@ for (const mode of collaborationModes)
     assert.equal(b.observation.hook.outcome, 'success');
   });
 
+// A text input retains an embedded tab; rejection must happen before command staging.
+test('Child raw tab rejects before stage and correction submits once', async (t) => {
+  const b = await mount(t, '?workspace=a&project=p&task=t1', 'en', collaborationData, true);
+  const input = await openCollaboration(b, 'child');
+  const raw = 'Child\ttitle';
+  await b.input(input, raw);
+  assert.equal(input.value, raw, 'embedded tab survives the real text control');
+  await sendCollaboration(b, 'child');
+  assert.equal(input.value, raw);
+  assert.equal(b.observation.content.collaborationForm.value, raw);
+  assert.equal(input.getAttribute('aria-invalid'), 'true');
+  assert.equal(b.observation.content.collaborationFormState.errors.value.type, 'singleLine');
+  assert.deepEqual(b.observation.stages, []);
+  assert.deepEqual(b.observation.submits, []);
+  assert.equal(b.observation.hook.draft, null);
+  assert.equal(b.observation.hook.collaborationDraft, null);
+  assert.equal(b.observation.hook.retryTarget, null);
+  assert.equal(b.posts().length, 0);
+  await b.input(input, 'Corrected child');
+  assert.equal(input.getAttribute('aria-invalid'), 'false');
+  assert.deepEqual(b.observation.content.collaborationFormState.errors, {});
+  b.server.mutate = () =>
+    Response.json({ ...task(3), title: 'Corrected child', parentTaskId: 't1' }, { status: 201 });
+  await sendCollaboration(b, 'child');
+  const fields = { title: 'Corrected child', parentTaskId: 't1', expectedParentVersion: 1 };
+  assert.deepEqual(b.observation.stages, [
+    { type: 'create-task', workspaceId: 'a', projectId: 'p', fields },
+  ]);
+  assert.equal(b.observation.submits.length, 1);
+  assert.equal(b.posts().length, 1);
+  assert.equal(b.posts()[0].url, '/api/v1/workspaces/a/projects/p/tasks');
+  assert.deepEqual(JSON.parse(b.posts()[0].options.body), fields);
+  assert.equal(b.observation.hook.outcome, 'success');
+  assert.equal(b.observation.hook.taskForm, null);
+  assert.equal(b.observation.content.collaborationFormState, null);
+});
+
 for (const mode of collaborationModes)
   test(`Collab retry ${mode}`, async (t) => {
     const b = await mount(t, '?workspace=a&project=p&task=t1', 'en', collaborationData, true);

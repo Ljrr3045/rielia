@@ -631,6 +631,47 @@ test('Collab owner retired ports', async (t) => {
   assert.equal(b.posts().length, 0);
 });
 
+// Public owner ports retain raw characters that native single-line inputs may sanitize.
+test('Child raw single-line characters stay invalid in the actual owner', async (t) => {
+  const b = projectBrowser(t, '?workspace=a&project=p&task=t1');
+  let latest;
+  function Harness() {
+    const canonical = useProjectTasks();
+    latest = { canonical, owner: useTaskFormOwner(canonical) };
+    return null;
+  }
+  await b.render(createElement(Harness));
+  const target = {
+    kind: 'collaboration',
+    form: 'child',
+    workspaceId: 'a',
+    projectId: 'p',
+    taskId: 't1',
+    version: 1,
+  };
+  for (const control of ['\r', '\n', '\t', '\0']) {
+    const raw = `${control}Child title`;
+    await act(async () => latest.owner.changeCollaboration(target, raw));
+    await act(async () => assert.equal(latest.owner.validateCollaboration(target), null));
+    assert.equal(latest.owner.collaboration.value, raw);
+    assert.equal(latest.owner.collaboration.state.errors.value.type, 'singleLine');
+    assert.equal(latest.owner.collaboration.state.defaults.value, '');
+    assert.equal(latest.canonical.draft, null);
+    assert.equal(latest.canonical.retryTarget, null);
+    assert.equal(b.posts().length, 0);
+  }
+  await act(async () => latest.owner.changeCollaboration(target, 'Corrected child'));
+  assert.deepEqual(latest.owner.collaboration.state.errors, {});
+  let validated;
+  await act(async () => {
+    validated = latest.owner.validateCollaboration(target);
+  });
+  assert.deepEqual(validated, { editor: latest.owner.getEditor(), value: 'Corrected child' });
+  assert.equal(validated.editor.version, 1);
+  assert.equal(latest.canonical.draft, null, 'validation alone cannot stage a command');
+  assert.equal(b.posts().length, 0);
+});
+
 // A deliberate valid submit can race a real selection change at the existing
 // stage boundary. The immutable candidate must be refused before any transport.
 test('Collab stage selection fence', async (t) => {

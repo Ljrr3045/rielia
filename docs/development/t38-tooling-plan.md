@@ -1,5 +1,24 @@
 # T38 tool decisions and compatibility pilot
 
+## 2026-12-05 PR82 corrective Draft batch — child-title validation
+
+[PR82's corrective Draft batch](t38-collaboration-forms.md#pr82-corrective-draft-batch--raw-child-title-guard)
+addresses its sole valid native Kilo suggestion: include child titles in the
+existing raw CR/LF/TAB/NUL guard before staging. Two genuine RED→GREEN regressions,
+all129 affected owner/composition cases, affected format/lint/types, one final web
+build and bounded EN1440/ES390 tab/error/recovery/focus/exact-write checks pass.
+One frozen built measure passes1,561/208, all848 current/840 original comparisons
+and16 floors. Root adopts the exact54,538-byte `516dce1a…` baseline; released
+normal1,561/208, infrastructure55/55 and local17-report/3,568,974-byte artifacts pass
+without upload. Two nonzero raw hit-count variations are qualified with exact
+maps/masks/summaries/manifests/normalized LCOV and frozen inputs. Adoption and final
+local gates are complete; both actual Git hooks govern the complete corrective
+commit. Corrected-head publication/CI/Kilo/thread disposition and acceptance stay
+pending; prior-head CI26/26 and Kilo's15-file COMMENTED/Address before merge remain
+qualified. Full F07–F09/T38 acceptance, six F10–F12 templates and every named
+testing/toolchain/authority/provider/native/product/sprint-filter/Cancel-Leave debt
+remain open; predecessor dated evidence stays intact.
+
 ## 2026-12-05 F07–F09 bounded form migration
 
 [PR81 final acceptance](https://github.com/Ljrr3045/rielia/pull/81#issuecomment-7434627141)

@@ -1,6 +1,75 @@
 # T38.4b collaboration form ownership
 
-## Scope and current state
+## PR82 corrective Draft batch — raw child-title guard
+
+The [sole valid PR82 finding](https://github.com/Ljrr3045/rielia/pull/82#discussion_r4811026362)
+identified child capture accepting raw CR/LF/TAB/NUL that the existing task-title
+contract rejects before trimming. `validateCollaboration` now includes `child`
+in its existing single-line guard, retaining raw RHF input and the existing field
+error before staging, submission or transport. Correction clears the error and
+uses the unchanged parent/version-bound command once; normalization, backend,
+wire, copy, CSS, ownership and dependency boundaries are unchanged.
+
+At `314adf8`, hosted CI47513345422 passed26/26. Native Kilo145656954815
+(app2193792) completed with success job / COMMENTED / Address before merge:
+0 critical, 0 warnings, 1 suggestion, covering the listed15 production files.
+Its [summary](https://github.com/Ljrr3045/rielia/pull/82#issuecomment-7438187026)
+is prior-head evidence, with no broader review or formal APPROVED claim.
+PR82 remains Draft for this corrective batch; root owns thread resolution,
+publication, new-head checks/review and final acceptance.
+
+Two new observable regressions genuinely fail against the reviewed owner and
+pass after the predicate repair. The real ProjectsView text control retains an
+embedded tab: invalid submit keeps raw/error state, with zero stage/submit/POST;
+correction clears the error and produces one exact successful parent/version write.
+Actual owner public ports cover all four prohibited raw characters, including
+leading characters before trim. Existing blank/length/checklist/comment, captured
+version, recovery, retry and lifetime assertions are retained. The affected
+owner/composition suite passes129/129 in21.701s; affected formatting/lint and web
+types pass. One necessary final web build passes in15.553s, build
+`leEPA0wN26Znt8t55knqQ`; no aggregate check, reinstall or PG/Docker/audit replay runs.
+
+Bounded native EN1440×1000 and ES390×844 checks pass on that build: tab retained,
+local invalid feedback with zero POST, actual Close/Return raw/error recovery and
+queued child focus, correction and one exact successful fixture write per locale.
+Mobile reports touch5/coarse pointer and no horizontal overflow. Four PNGs were
+inspected; the task tab/gateway/Next resources are stopped. The initial desktop
+read-stale disabled transition required visible Refresh with raw preserved; its
+25s timeout and the early Return focus read remain preserved, followed by an
+actual CSS focus wait without forcing focus. The transition cause is UNVERIFIED;
+no first-click guarantee is claimed. Unmodeled planning returns fixture-only
+QA_NOT_FOUND; native evidence does not establish real persistence, device/AT,
+provider/current-authority or universal accessibility conformity. CR/LF/NUL are
+owner-port evidence; no native newline-sanitization bypass is claimed.
+
+The new ignored `apps/web/coverage/t38-collaboration-forms-review-fix` packet
+preserves these outcomes separately from all predecessor seals. The single frozen
+built measure passes1,561/208 in96.833s (web1,079/101), digest
+`163bcdb4162a932691dcba239d2ab8de06915016309bbc74ddba3735812e037a`.
+All848 current/840 original PR80 comparisons and16 floors pass; all four raw scopes
+reconcile and12 nonweb reports match the sealed predecessor normal packet.
+No owners are added/moved/omitted; the new child branch is covered, with no unrelated
+gain hiding a loss. All394 frozen inputs include Prisma configuration;208 maintained
+sources,69 selected tests,79 canonical test/helpers,109 broader tests/helpers,
+seven graphs/four configs/providers and2,584 build identities reconcile. The exact
+54,538-byte candidate SHA256 `516dce1a13bdfbd1c8f816d7645bad98b34acf1ebe63d3ffaaacd65934588e5a`
+was independently adopted by root, with the other seven baselines and all floors
+unchanged. Released normal1,561/208 passes in96.432s with the same digest;
+infrastructure55/55 passes in8.052s and local17-report/3,568,974-byte artifact
+packaging passes in0.093s, without upload. All17 packaged reports match normal.
+Fifteen normal reports are measure-byte-exact; web raw JSON/LCOV differ only in
+one statement and one function nonzero hit count in unchanged
+`project-editor-intent.ts` (125363→125361 each). Maps, covered masks, summaries,
+manifests, status, all four normalized LCOV reports and frozen source/test/build
+identities remain exact. The counter variation cause is UNVERIFIED; no rerun or
+numerical waiver occurred. Adoption and released final local gates are complete;
+one complete corrective local commit uses both real Git hooks, while corrected-head
+publication/CI/Kilo/thread disposition and coordinator acceptance remain pending. Full F07–F09 acceptance/full T38 remain open; six F10–F12 templates,
+T38.5/6, PR75/79, lower dependency/provenance/authority/provider/native/product,
+sprint-filter and user-omitted Cancel/Leave UNVERIFIED possible-draft-loss debts
+remain open. The omitted cross-document case was not retested.
+
+## Scope and predecessor local evidence
 
 This bounded A38.4 production migration covers exactly five existing templates:
 F07 checklist add/edit, F08 comment add/edit and F09 child-task capture.
@@ -12,7 +81,8 @@ frozen, with failed measures, genuine REDs and native/audit limits preserved bel
 
 [Draft PR82](https://github.com/Ljrr3045/rielia/pull/82) publishes the complete local
 batch, verified through both real Git hooks, plus its coordinator publication record.
-Current-head hosted CI, native Kilo review and coordinator acceptance remain pending.
+The prior-head CI/Kilo outcome and changed corrective batch are recorded above;
+changed-head checks/review and coordinator acceptance remain pending.
 Full T38 issue53, its six remaining F10–F12 templates and original-ticket acceptance
 remain open. Historical gate snapshots below retain their original evidence and limits.
 

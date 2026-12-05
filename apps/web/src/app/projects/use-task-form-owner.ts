@@ -298,7 +298,7 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
       : value.length >
           (owner.form === 'child' ? 300 : owner.form.startsWith('checklist') ? 500 : 10000)
         ? 'maxLength'
-        : owner.form.startsWith('checklist') && /[\r\n\t\0]/.test(value)
+        : (owner.form === 'child' || owner.form.startsWith('checklist')) && /[\r\n\t\0]/.test(value)
           ? 'singleLine'
           : owner.form.startsWith('comment') && value.includes('\0')
             ? 'invalid'
