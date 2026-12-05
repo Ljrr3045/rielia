@@ -4,6 +4,16 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Correct PR81 round1's seven task-form findings: deliberate child-close
+  acknowledgement and exact retries, verified pristine retirement, selected-column
+  visibility, destination capture defaults, retained layout Return, archived resume
+  eligibility and project-action disabled state. RHF remains the sole field owner
+  for exactly three F05/F06 templates. [Corrective evidence](docs/development/t38-task-forms.md#pr81-round1-corrective-batch)
+  retains prior-head CI/Kilo findings and bounded native limits. Root independently
+  adopts the exact54,519-byte web baseline; final normal1,509/208, infrastructure55/55
+  and local17-report/3,510,159-byte packaging pass without upload. Changed-head
+  publication, CI/review, thread disposition and coordinator acceptance remain pending.
+
 - Implement bounded T38.4b F05/F06 task edit, quick capture and status-column
   capture with RHF7.92.0 as sole editable field owner; preserve raw/default/error
   state, immutable submitted commands and existing recovery/navigation contracts.

@@ -743,6 +743,21 @@ export function createProjectTaskController(options: {
       (value ? taskFormCurrent(value) : !taskEditor.get() && !taskFormCommand(control.draft))
     );
   }
+  function taskFormPristine(value: TaskFormIntent) {
+    // Published nulls during verification are masks, not proof of an unused owner.
+    return (
+      taskFormCurrent(value) &&
+      fresh() &&
+      !scopeVerifying &&
+      ['ready', 'empty'].includes(control.status) &&
+      !taskEditor.get() &&
+      !editor.get() &&
+      !control.draft &&
+      !control.pending &&
+      !retry &&
+      (!navigationBlocker || navigationBlocker.getGuard() === 'none')
+    );
+  }
   function navigationProtected() {
     return !!(
       control.pending ||
@@ -1646,6 +1661,14 @@ export function createProjectTaskController(options: {
       sameTarget(state.draft, draft)
     )
       draft.expectedOrderVersion = state.draft.expectedOrderVersion;
+    if (
+      state.draft?.type === 'edit-task' &&
+      draft.type === 'edit-task' &&
+      sameTarget(state.draft, draft) &&
+      state.draft.fields.status === draft.fields.status &&
+      state.draft.acknowledgedChildrenVersion !== undefined
+    )
+      draft.acknowledgedChildrenVersion = state.draft.acknowledgedChildrenVersion;
     reviewLease = null;
     // Save establishes an outstanding intent even when no field was edited.
     if (taskOwner) taskEditor.activate(taskOwner);
@@ -2169,6 +2192,7 @@ export function createProjectTaskController(options: {
       });
     },
     taskFormCurrent,
+    taskFormPristine,
     getTaskFormReceipt: () => taskFormReceipt,
     taskFormCallbackCurrent,
     taskFormChanged(value: TaskFormIntent) {
@@ -2373,32 +2397,56 @@ export function createProjectTaskController(options: {
       if (slot.status !== 'loading' && slot.status !== 'ready' && slot.status !== 'changed')
         await fetchCollaboration('parent-candidates', { generation, signal: abort.signal });
     },
-    acknowledgeClose() {
+    acknowledgeClose(expectedDraft = state.draft, expectedWarning = state.closeWarning) {
       const { draft, conflict, closeWarning } = state;
+      const owner = taskEditor.get();
       if (
         !draft ||
+        draft !== expectedDraft ||
+        closeWarning !== expectedWarning ||
         !validReview(draft) ||
+        !fresh() ||
+        scopeVerifying ||
+        !actionReady(draft) ||
+        (owner && (!taskFormCurrent(owner, true) || !taskFormCommandMatches(owner, draft))) ||
         !conflict ||
         !('projectId' in conflict) ||
+        !('taskId' in draft) ||
+        draft.taskId !== conflict.id ||
+        draft.projectId !== conflict.projectId ||
+        draft.workspaceId !== conflict.workspaceId ||
         !closeWarning ||
         retry ||
         state.pending ||
-        !['edit-task', 'move-task'].includes(draft.type)
+        (draft.type !== 'edit-task' && draft.type !== 'move-task')
       )
-        return;
-      if (draft.type === 'edit-task' || draft.type === 'move-task')
-        publish({
-          ...control,
-          draft: {
-            ...draft,
-            expectedVersion: conflict.version,
-            acknowledgedChildrenVersion: closeWarning.childrenVersion,
-            ...(draft.type === 'move-task' ? { expectedOrderVersion: conflict.orderVersion } : {}),
-          },
-          closeWarning: null,
-          conflict: null,
-          outcome: null,
-        });
+        return false;
+      const acknowledged: typeof draft = {
+        ...draft,
+        expectedVersion: conflict.version,
+        acknowledgedChildrenVersion: closeWarning.childrenVersion,
+        ...(draft.type === 'move-task' ? { expectedOrderVersion: conflict.orderVersion } : {}),
+      };
+      // A reviewed confirmation is a deliberate stage. Establish its identity
+      // only after publication so a reentrant subscriber cannot submit it early.
+      stagedEditorCommand = null;
+      reviewLease = null;
+      taskEditor.rebase(conflict.version);
+      const acknowledgedOwner = taskEditor.get();
+      publish({
+        ...control,
+        draft: acknowledged,
+        closeWarning: null,
+        conflict: null,
+        outcome: null,
+      });
+      const accepted =
+        control.draft === acknowledged &&
+        fresh() &&
+        !scopeVerifying &&
+        (!owner || (taskFormCurrent(owner, true) && taskEditor.get() === acknowledgedOwner));
+      if (accepted && owner) stagedEditorCommand = acknowledged;
+      return accepted ? (acknowledgedOwner ?? true) : false;
     },
     async setTaskLayout(layout: TaskView['layout']) {
       if (!['list', 'board'].includes(layout) || (state.pending && !navigationBlocker)) return;

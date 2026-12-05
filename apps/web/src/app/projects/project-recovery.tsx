@@ -41,7 +41,10 @@ import { projectPolicyConflictFields } from './project-access';
 import styles from './projects.module.css';
 export interface ProjectRecoveryPorts {
   accessConflict: ProjectTaskState['accessConflict'];
-  acknowledgeClose: () => void;
+  acknowledgeClose: (
+    draft?: ProjectCommand | null,
+    warning?: ProjectTaskState['closeWarning'],
+  ) => boolean;
   assigneeOptions: readonly DomainPerson[];
   blocked: boolean;
   canCapture: boolean;
@@ -393,8 +396,10 @@ export function createProjectRecoveryView({
     views.tasks === 'active' &&
     canCapture &&
     form === null &&
-    (taskView.layout === 'list' ||
-      (columnCaptureOpen &&
+    ((taskView.layout === 'list' &&
+      (taskForm === null || (taskForm.kind === 'task-capture' && taskForm.surface === 'quick'))) ||
+      (taskView.layout === 'board' &&
+        columnCaptureOpen &&
         captureStatus ===
           (draft?.type === 'create-task'
             ? (draft.fields.status ?? 'backlog')
@@ -875,8 +880,7 @@ export function createProjectRecoveryView({
               disabled={mutationPending !== null}
               onClick={() => {
                 lastOutcomeSourceRef.current = moveDraft !== null ? 'move' : 'content';
-                acknowledgeClose();
-                void submit();
+                if (acknowledgeClose(moveDraft ?? draft, closeWarning)) void submit();
               }}
               type="button"
             >

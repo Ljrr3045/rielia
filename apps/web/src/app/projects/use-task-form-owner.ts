@@ -16,6 +16,7 @@ export interface TaskFormOwnerPorts {
   selection: { workspaceId: string | null; projectId: string | null; taskId: string | null };
   registerTaskForm: (owner: TaskFormRegistration) => () => void;
   taskFormCurrent: (owner: TaskFormIntent, editable?: boolean) => boolean;
+  taskFormPristine: (owner: TaskFormIntent) => boolean;
   taskFormChanged: (owner: TaskFormIntent) => boolean;
 }
 
@@ -99,8 +100,18 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
   function captureForm(owner: TaskFormIntent) {
     return owner.kind === 'task-capture' && owner.surface === 'column' ? column : quick;
   }
+  function pristine() {
+    return (
+      callbackCurrent() &&
+      latest.current.privateLifetime?.verified === true &&
+      allowed(captured) &&
+      latest.current.taskFormPristine(captured) &&
+      !(captured.kind === 'task-edit' ? edit.form : captureForm(captured)).formState.isDirty
+    );
+  }
   function begin(target: TaskFormTarget, value: TaskFields = emptyTask) {
     if (!callbackCurrent() || !latest.current.privateLifetime?.verified) return null;
+    if (captured && !pristine()) return null;
     const next = Object.freeze({
       ...target,
       generation: `${identity}:${++sequence.current}`,
@@ -135,7 +146,8 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
   }
   function changeCapture(title: string, target: Extract<TaskFormTarget, { kind: 'task-capture' }>) {
     if (!callbackCurrent()) return;
-    const owner = captured ?? begin(target);
+    const owner =
+      captured && taskFormMatches(captured, { ...target, taskId: null }) ? captured : begin(target);
     if (
       !allowed(owner, true) ||
       owner.kind !== 'task-capture' ||
@@ -151,7 +163,12 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
   }
   function validate(target?: Extract<TaskFormTarget, { kind: 'task-capture' }>) {
     if (!callbackCurrent()) return null;
-    const owner = captured ?? (target ? begin(target) : null);
+    const owner =
+      captured && (!target || taskFormMatches(captured, { ...target, taskId: null }))
+        ? captured
+        : target
+          ? begin(target)
+          : null;
     if (!allowed(owner, true)) return null;
     const value =
       owner.kind === 'task-edit'
@@ -200,7 +217,9 @@ export function useTaskFormOwner(ports: TaskFormOwnerPorts) {
     validate,
     blur,
     releasePristine() {
-      if (callbackCurrent()) retire();
+      if (!pristine()) return false;
+      retire();
+      return true;
     },
     getEditor: () => (allowed(captured) ? captured : null),
     rebase(next: TaskFormIntent) {

@@ -183,7 +183,11 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
     mutationPending !== null || sprintIntegration.sprints.mutation.status === 'pending';
 
   const anyDraft =
-    draft !== null || moveDraft !== null || policyDraft !== null || collaborationDraft !== null;
+    draft !== null ||
+    projectTasks.taskForm !== null ||
+    moveDraft !== null ||
+    policyDraft !== null ||
+    collaborationDraft !== null;
 
   const activeProjectId = project?.id ?? selection.projectId;
 
@@ -407,15 +411,18 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
     handleReturnToDraft,
     resumeCurrentDraft,
     canResumeDraft,
+    confirmClose,
     formAuthorized,
     formAwaitingAuthority,
   } = useProjectContentForms({
+    acknowledgeClose,
     privateLifetime: projectTasks.privateLifetime,
     taskForm: projectTasks.taskForm,
     projectEditor: projectTasks.projectEditor,
     registerProjectEditor: projectTasks.registerProjectEditor,
     registerTaskForm: projectTasks.registerTaskForm,
     taskFormCurrent: projectTasks.taskFormCurrent,
+    taskFormPristine: projectTasks.taskFormPristine,
     taskFormChanged: projectTasks.taskFormChanged,
     getTaskFormReceipt: projectTasks.getTaskFormReceipt,
     taskFormCallbackCurrent: projectTasks.taskFormCallbackCurrent,
@@ -695,7 +702,7 @@ function ProjectsScreen({ lang, onLanguage }: { lang: Lang; onLanguage: (lang: L
     canResumeDraft,
     focusDismissedSurface,
     accessConflict,
-    acknowledgeClose,
+    acknowledgeClose: confirmClose,
     assigneeOptions,
     blocked,
     canCapture,

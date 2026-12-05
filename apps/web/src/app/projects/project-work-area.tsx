@@ -791,6 +791,7 @@ export function renderProjectWorkArea({
                 {!feedbackInForm && recoveryBlock}
 
                 {taskView.layout === 'list' &&
+                  !columnCaptureOpen &&
                   canCapture &&
                   (draft === null ||
                     (draft.type === 'create-task' && draft.projectId === project.id)) && (
@@ -840,7 +841,7 @@ export function renderProjectWorkArea({
 
                 {taskView.layout === 'board' && (
                   <TaskBoard
-                    canCreate={canCapture && draft === null}
+                    canCreate={canCapture && !anyDraft}
                     canMove={canMoveTask}
                     capture={
                       columnCaptureOpen &&

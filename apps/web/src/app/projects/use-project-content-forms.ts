@@ -34,6 +34,10 @@ import {
   type ProjectFormValue,
 } from './project-content-model';
 export interface ProjectContentFormsPorts extends ProjectFormOwnerPorts, TaskFormOwnerPorts {
+  acknowledgeClose: (
+    command?: ProjectCommand | null,
+    warning?: ProjectTaskState['closeWarning'],
+  ) => boolean | TaskFormIntent;
   taskForm: ProjectTaskState['taskForm'];
   getTaskFormReceipt: () => ProjectCommandReceipt;
   taskFormCallbackCurrent: (
@@ -98,12 +102,14 @@ export interface ProjectContentFormsPorts extends ProjectFormOwnerPorts, TaskFor
 }
 
 export function useProjectContentForms({
+  acknowledgeClose,
   privateLifetime,
   taskForm,
   getTaskFormReceipt,
   taskFormCallbackCurrent,
   registerTaskForm,
   taskFormCurrent,
+  taskFormPristine,
   taskFormChanged,
   projectEditor,
   registerProjectEditor,
@@ -166,30 +172,35 @@ export function useProjectContentForms({
     selection,
     registerTaskForm,
     taskFormCurrent,
+    taskFormPristine,
     taskFormChanged,
   });
   const taskReceipt = getTaskFormReceipt();
   const taskOwner = taskFieldsOwner.getEditor();
   const taskValue = taskFieldsOwner.value;
   const captureTitle = taskFieldsOwner.captureTitle;
+  const selectedTaskOwner = taskOwner !== null && taskFormMatches(taskOwner, selection);
   const captureStatus =
-    taskOwner?.kind === 'task-capture' ? taskOwner.status : (taskView.filters.status ?? 'backlog');
-  const columnCaptureOpen = taskOwner?.kind === 'task-capture' && taskOwner.surface === 'column';
+    selectedTaskOwner && taskOwner.kind === 'task-capture'
+      ? taskOwner.status
+      : (taskView.filters.status ?? 'backlog');
+  const columnCaptureOpen =
+    selectedTaskOwner && taskOwner.kind === 'task-capture' && taskOwner.surface === 'column';
 
   useEffect(() => {
     // Masked projections cannot authorize retirement of a retained capture.
     if (
       privateLifetime?.verified === true &&
       taskOwner !== null &&
-      taskFormMatches(taskOwner, selection) &&
       !taskForm &&
       !draft &&
-      taskOwner.kind === 'task-capture' &&
-      ((taskOwner.surface === 'column' && taskView.layout === 'list') ||
-        (taskOwner.surface === 'quick' && taskView.layout === 'board'))
+      (!taskFormMatches(taskOwner, selection) ||
+        (taskOwner.kind === 'task-capture' &&
+          ((taskOwner.surface === 'column' && taskView.layout === 'list') ||
+            (taskOwner.surface === 'quick' && taskView.layout === 'board'))))
     )
       taskFieldsOwner.releasePristine();
-  }, [taskForm, draft, taskOwner, taskView.layout, privateLifetime?.verified, selection]);
+  }, [taskForm, draft, taskOwner, taskView.layout, privateLifetime?.verified, selection, status]);
 
   // A Return request belongs to the captured lifetime/editor, including a cold editor.
   const [resumeDraftRequest, setResumeDraftRequest] = useState<(() => boolean) | null>(null);
@@ -323,7 +334,7 @@ export function useProjectContentForms({
           mutationPending === null &&
           (taskForm.kind === 'task-capture'
             ? canCapture
-            : task?.capabilities.canEdit === true && !projectArchived)
+            : task?.capabilities.canEdit === true && task.archivedAt === null && !projectArchived)
         : projectEditor !== null &&
           projectEditorMatches(projectEditor, selection) &&
           mutationPending === null &&
@@ -490,7 +501,7 @@ export function useProjectContentForms({
       existing?.kind === 'project-create' && existing.workspaceId === workspace.id
         ? existing
         : null;
-    if (taskOwner || (projectEditor && !retained)) return;
+    if ((taskOwner && !taskFieldsOwner.releasePristine()) || (projectEditor && !retained)) return;
     if (draft && !projectCommandOwner(draft)) return;
     if (
       !retained &&
@@ -518,7 +529,7 @@ export function useProjectContentForms({
     const existing = projectFields.getEditor();
     const retained =
       existing?.kind === 'project-edit' && existing.projectId === project.id ? existing : null;
-    if (taskOwner || (projectEditor && !retained)) return;
+    if ((taskOwner && !taskFieldsOwner.releasePristine()) || (projectEditor && !retained)) return;
     if (draft && !projectCommandOwner(draft)) return;
     const version = retained?.kind === 'project-edit' ? retained.version : project.version;
     if (
@@ -556,6 +567,7 @@ export function useProjectContentForms({
       collaborationDraft !== null
     )
       return;
+    if (taskOwner && !taskFieldsOwner.releasePristine()) return;
     rememberOpener(opener);
     setForm({ kind: 'project-access', workspaceId: project.workspaceId, projectId: project.id });
     dismissOutcome();
@@ -617,6 +629,7 @@ export function useProjectContentForms({
     )
       return;
     if (restore ? !canRestoreProject : !canArchiveProject) return;
+    if (taskOwner && !taskFieldsOwner.releasePristine()) return;
     rememberOpener(opener);
     setForm({
       kind: restore ? 'project-restore' : 'project-archive',
@@ -681,7 +694,7 @@ export function useProjectContentForms({
       projectId: project.id,
       surface: columnCaptureOpen ? ('column' as const) : ('quick' as const),
       status:
-        taskOwner?.kind === 'task-capture'
+        selectedTaskOwner && taskOwner.kind === 'task-capture'
           ? taskOwner.status
           : taskView.layout === 'list'
             ? (taskView.filters.status ?? 'backlog')
@@ -886,6 +899,21 @@ export function useProjectContentForms({
     focusFormStart();
   }
 
+  function confirmClose(
+    command?: ProjectCommand | null,
+    warning?: ProjectTaskState['closeWarning'],
+  ) {
+    if (!projectCallbackCurrent(true)) return false;
+    const accepted = acknowledgeClose(command, warning);
+    if (!accepted) return false;
+    if (typeof accepted !== 'boolean') {
+      taskFieldsOwner.rebase(accepted);
+      if (accepted.kind === 'task-edit' && form?.kind === 'task-edit')
+        setForm({ ...form, version: accepted.version });
+    }
+    return true;
+  }
+
   function discardCurrentDraft() {
     if (!projectCallbackCurrent() || !discardDraft()) return;
     const hadForm = form !== null;
@@ -951,6 +979,14 @@ export function useProjectContentForms({
 
   function resumeCurrentDraft() {
     if (!projectCallbackCurrent()) return;
+    if (
+      taskOwner?.kind === 'task-capture' &&
+      (taskView.layout !== (taskOwner.surface === 'column' ? 'board' : 'list') ||
+        (taskView.filters.status !== undefined && taskView.filters.status !== taskOwner.status))
+    ) {
+      handleReturnToDraft();
+      return;
+    }
     if (draft === null && taskOwner) {
       if (!taskFormMatches(taskOwner, selection)) {
         setResumeDraftOnReady(true);
@@ -999,6 +1035,7 @@ export function useProjectContentForms({
     else handleReturnToDraft();
   }
   return {
+    confirmClose,
     canResumeDraft,
     formAuthorized: memoryVisible && formAuthorized,
     formAwaitingAuthority,

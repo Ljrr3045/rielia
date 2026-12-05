@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
-import { act, createElement, getByRole, deferred } from './dom-harness.mjs';
+import { act, createElement, getByRole, queryByRole, deferred } from './dom-harness.mjs';
 import { projectBrowser, project, task } from './project-hook-harness.mjs';
 import {
   beginProjectViewObservation,
@@ -677,4 +677,646 @@ test('Column active Return focus', async (t) => {
   assert.deepEqual(b.observation.content.taskFormState, fields);
   assert.equal(command.fields.status, 'todo');
   assert.equal(b.posts().length, 1);
+});
+
+// PR81 C1: the actual confirmation is a deliberate acknowledged command; a lost
+// response retries that exact child/version/body/key rather than rebuilding fields.
+test('C1 acknowledged close', async (t) => {
+  const b = await mount(t, '?workspace=a&project=p&task=t1', 'en', twoProjects, true);
+  await b.click('Edit');
+  const dialog = getByRole(b.container, 'dialog');
+  await act(async () => {
+    const status = getByRole(dialog, 'combobox', { name: 'Status', exact: true });
+    status.value = 'done';
+    status.dispatchEvent(new b.window.Event('change', { bubbles: true }));
+  });
+  b.server.mutate = () =>
+    Response.json(
+      {
+        code: 'open-children',
+        current: task(),
+        closeWarning: { open: 2, archivedOpen: 1, childrenVersion: 7 },
+      },
+      { status: 409 },
+    );
+  await b.click('Save changes', dialog);
+  const original = b.posts()[0];
+  b.server.mutate = () => {
+    throw new Error('Lost acknowledged response');
+  };
+  await b.click('Close parent and keep children open', dialog);
+  assert.equal(b.posts().length, 2);
+  const acknowledged = b.posts()[1];
+  assert.equal(JSON.parse(acknowledged.options.body).acknowledgedChildrenVersion, 7);
+  assert.equal(JSON.parse(acknowledged.options.body).expectedVersion, 1);
+  assert.equal(JSON.parse(acknowledged.options.body).status, 'done');
+  assert.notEqual(
+    acknowledged.options.headers['Idempotency-Key'],
+    original.options.headers['Idempotency-Key'],
+  );
+  b.server.mutate = () => Response.json({ ...task(1, 'a', 'p', 2), status: 'done' });
+  await b.click('Retry', dialog);
+  assert.equal(b.posts().length, 3);
+  assert.equal(b.posts()[2].options.body, acknowledged.options.body);
+  assert.equal(
+    b.posts()[2].options.headers['Idempotency-Key'],
+    acknowledged.options.headers['Idempotency-Key'],
+  );
+  assert.equal(b.observation.hook.outcome, 'success');
+});
+
+// W1: closing through the actual dialog while verification masks projections
+// must retain the same editor and RHF state, including a submitted command.
+for (const submitted of [false, true])
+  test(`W1 masked close ${submitted}`, async (t) => {
+    const b = await mount(t, '?workspace=a&project=p&task=t1', 'en', twoProjects, true);
+    await b.click('Edit');
+    let dialog = getByRole(b.container, 'dialog');
+    const title = getByRole(dialog, 'textbox', { name: /^Title/ });
+    await b.input(title, submitted ? '  Submitted private  ' : ' ');
+    await act(async () => title.blur());
+    b.server.mutate = () => Response.json({ code: 'INVALID_INPUT' }, { status: 400 });
+    await b.click('Save changes', dialog);
+    const owner = b.observation.hook.taskForm;
+    const command = b.observation.hook.draft;
+    const fields = globalThis.structuredClone(b.observation.content.taskFormState);
+    const held = b.server.holdNext('/api/v1/identity/session');
+    await act(async () => b.window.dispatchEvent(new b.window.Event('focus')));
+    assert.equal(b.observation.hook.privateLifetime.verified, false);
+    await b.click('Cancel', dialog);
+    await act(async () => held.resolve(Response.json(b.server.session)));
+    await b.flush();
+    await b.click('Return to draft');
+    dialog = getByRole(b.container, 'dialog');
+    assert.equal(
+      getByRole(dialog, 'textbox', { name: /^Title/ }).value,
+      submitted ? '  Submitted private  ' : ' ',
+    );
+    assert.deepEqual(b.observation.content.taskFormState, fields);
+    assert.equal(b.observation.hook.taskForm, owner);
+    assert.equal(b.observation.hook.draft, command);
+    assert.equal(b.posts().length, submitted ? 1 : 0);
+    await b.click('Close', dialog);
+    await b.click('Discard draft');
+    assert.equal(b.observation.hook.taskForm, null);
+    assert.equal(b.observation.hook.draft, null);
+    assert.equal(b.observation.content.taskFormState, null);
+  });
+
+// W2: an origin column is retained in recovery, never rendered or cancellable on
+// a different project's board, and both origin/destination stale callbacks deny.
+for (const submitted of [false, true])
+  test(`W2 destination board ${submitted}`, async (t) => {
+    const b = await mount(
+      t,
+      '?workspace=a&project=p&taskLayout=board&column=todo',
+      'en',
+      twoProjects,
+      true,
+    );
+    await b.click('Add task to To do');
+    await b.input(
+      getByRole(b.container, 'textbox', { name: 'New task title in To do' }),
+      'Origin raw',
+    );
+    if (submitted) {
+      b.server.mutate = () => Response.json({ code: 'INVALID_INPUT' }, { status: 400 });
+      await b.click(
+        'Create task',
+        getByRole(b.container, 'textbox', { name: 'New task title in To do' }).form,
+      );
+    }
+    const command = b.observation.hook.draft;
+    const origin = b.observation.content;
+    const owner = b.observation.hook.taskForm;
+    await act(async () => getByRole(b.container, 'link', { name: /Project q\s*ALT/ }).click());
+    await b.flush();
+    await b.click('Board');
+    assert.equal(
+      queryByRole(b.container, 'textbox', { name: 'New task title in To do' }) === null,
+      true,
+    );
+    assert.equal(
+      queryByRole(b.container, 'button', { name: 'Cancel', exact: true }) === null,
+      true,
+    );
+    const destination = b.observation.content;
+    await act(async () => {
+      origin.cancelColumnCapture();
+      destination.cancelColumnCapture();
+    });
+    assert.equal(b.observation.hook.taskForm, owner);
+    await b.click('Return to draft');
+    assert.equal(b.observation.hook.selection.projectId, 'p');
+    const input = getByRole(b.container, 'textbox', { name: 'New task title in To do' });
+    assert.equal(input.value, 'Origin raw');
+    assert.equal(b.document.activeElement === input, true);
+    await act(async () => destination.cancelColumnCapture());
+    assert.equal(b.observation.hook.taskForm, owner);
+    assert.equal(b.observation.hook.draft, command);
+    assert.equal(b.posts().length, submitted ? 1 : 0);
+  });
+
+// W3: an empty-submit owner has no live intent; only a verified target change
+// may replace it, and the destination defaults/status must be its own.
+test('W3 pristine target', async (t) => {
+  const b = await mount(t, '?workspace=a&project=p', 'en', twoProjects, true);
+  let input = getByRole(b.container, 'textbox', { name: 'New task title' });
+  await b.click('Create task', input.form);
+  assert.equal(b.observation.content.taskFormState.errors.title.type, 'required');
+  const old = b.observation.content;
+  await act(async () => getByRole(b.container, 'link', { name: /Project q\s*ALT/ }).click());
+  await b.flush();
+  await act(async () => {
+    const status = getByRole(b.container, 'combobox', { name: 'Status', exact: true });
+    status.value = 'done';
+    status.dispatchEvent(new b.window.Event('change', { bubbles: true }));
+  });
+  await b.flush();
+  input = getByRole(b.container, 'textbox', { name: 'New task title' });
+  await b.input(input, 'Destination raw');
+  assert.equal(b.observation.content.captureTitle, 'Destination raw');
+  assert.equal(b.observation.content.taskFormState.defaults.title, '');
+  assert.deepEqual(b.observation.content.taskFormState.errors, {});
+  await act(async () => old.stageCapture('Stale origin'));
+  assert.equal(input.value, 'Destination raw');
+  b.server.mutate = () => Response.json({ code: 'INVALID_INPUT' }, { status: 400 });
+  await b.click('Create task', input.form);
+  assert.equal(b.posts().length, 1);
+  assert.match(b.posts()[0].url, /projects\/q\/tasks$/);
+  assert.equal(JSON.parse(b.posts()[0].options.body).status, 'done');
+});
+
+// W4: fieldless intent Return must navigate to its original surface before focus.
+// Replaced-owner callbacks cannot steal a successor's fields or focus.
+for (const mode of ['quick', 'column'])
+  test(`W4 layout Return ${mode}`, async (t) => {
+    const b = await mount(
+      t,
+      mode === 'column'
+        ? '?workspace=a&project=p&taskLayout=board&column=todo'
+        : '?workspace=a&project=p&status=done',
+      'en',
+      twoProjects,
+      true,
+    );
+    if (mode === 'column') await b.click('Add task to To do');
+    const label = mode === 'column' ? 'New task title in To do' : 'New task title';
+    await b.input(getByRole(b.container, 'textbox', { name: label }), '  Layout raw  ');
+    const owner = b.observation.hook.taskForm;
+    const fields = globalThis.structuredClone(b.observation.content.taskFormState);
+    await b.click(mode === 'quick' ? 'Board' : 'List');
+    const old = b.observation.content;
+    await b.click('Return to draft');
+    const input = getByRole(b.container, 'textbox', { name: label });
+    assert.equal(input.value, '  Layout raw  ');
+    assert.equal(b.document.activeElement === input, true);
+    assert.equal(b.observation.hook.taskForm, owner);
+    assert.deepEqual(b.observation.content.taskFormState, fields);
+    assert.equal(b.observation.hook.draft, null);
+    assert.equal(b.posts().length, 0);
+    await b.click(mode === 'quick' ? 'Board' : 'List');
+    await b.click('Discard draft');
+    if (mode === 'quick') await b.click('Add task to Done');
+    const successor = getByRole(b.container, 'textbox', {
+      name: mode === 'quick' ? 'New task title in Done' : 'New task title',
+    });
+    await b.input(successor, 'Successor');
+    await act(async () => old.resumeCurrentDraft());
+    await b.flush();
+    assert.equal(successor.value, 'Successor');
+    assert.equal(b.document.activeElement === successor, true);
+  });
+
+// S1: archived canonical targets cannot resume an unsubmitted retained edit.
+test('S1 archived resume', async (t) => {
+  const b = await mount(t, '?workspace=a&project=p&task=t1', 'en', twoProjects, true);
+  await b.click('Edit');
+  const dialog = getByRole(b.container, 'dialog');
+  await b.input(getByRole(dialog, 'textbox', { name: /^Title/ }), 'Local retained');
+  await b.click('Cancel', dialog);
+  b.server.responses.set('/api/v1/workspaces/a/projects/p/tasks/t1', {
+    ...task(1, 'a', 'p', 2),
+    archivedAt: '2026-11-01T00:00:00.000Z',
+  });
+  await act(async () => b.observation.hook.refresh());
+  await b.flush();
+  const button = getByRole(b.container, 'button', { name: 'Return to draft', exact: true });
+  assert.equal(button.disabled, true);
+  await act(async () => button.click());
+  assert.equal(queryByRole(b.container, 'dialog') === null, true);
+  assert.equal(b.observation.content.canResumeDraft, false);
+  assert.equal(b.posts().length, 0);
+  await b.click('Discard draft');
+  assert.equal(b.observation.hook.taskForm, null);
+});
+
+// S2: actual header eligibility agrees with the active fieldless task intent;
+// explicit recovery/discard restores usable project actions.
+for (const mode of ['edit', 'quick', 'column'])
+  test(`S2 project actions ${mode}`, async (t) => {
+    const b = await mount(
+      t,
+      mode === 'edit'
+        ? '?workspace=a&project=p&task=t1'
+        : mode === 'column'
+          ? '?workspace=a&project=p&taskLayout=board&column=todo'
+          : '?workspace=a&project=p',
+      'en',
+      (browser) => {
+        twoProjects(browser);
+        const value = project();
+        value.capabilities.canManageAccess = true;
+        browser.server.responses.set('/api/v1/workspaces/a/projects/p', value);
+      },
+      true,
+    );
+    if (mode === 'edit') await b.click('Edit');
+    if (mode === 'column') await b.click('Add task to To do');
+    let input = getByRole(
+      mode === 'edit' ? getByRole(b.container, 'dialog') : b.container,
+      'textbox',
+      {
+        name:
+          mode === 'edit'
+            ? /^Title/
+            : mode === 'column'
+              ? 'New task title in To do'
+              : 'New task title',
+      },
+    );
+    await b.input(input, 'Active task intent');
+    if (mode === 'edit') await b.click('Cancel', getByRole(b.container, 'dialog'));
+    assert.equal(b.observation.hook.draft, null);
+    assert.equal(getByRole(b.container, 'button', { name: 'Access', exact: true }).disabled, true);
+    assert.equal(
+      getByRole(b.container, 'button', { name: 'Project settings', exact: true }).disabled,
+      true,
+    );
+    assert.equal(
+      getByRole(b.container, 'button', { name: 'Archive project', exact: true }).disabled,
+      true,
+    );
+    if (mode !== 'edit') await b.click(mode === 'quick' ? 'Board' : 'List');
+    await b.click('Discard draft');
+    assert.equal(getByRole(b.container, 'button', { name: 'Access', exact: true }).disabled, false);
+    assert.equal(
+      getByRole(b.container, 'button', { name: 'Project settings', exact: true }).disabled,
+      false,
+    );
+    await b.click('Project settings');
+    assert.equal(b.observation.content.form.kind, 'project-edit');
+  });
+
+// An updated child set requires another deliberate confirmation. Reviewed task
+// metadata advances with that confirmation, while raw/default ownership stays RHF.
+test('C1 changed children', async (t) => {
+  const b = await mount(t, '?workspace=a&project=p&task=t1', 'en', twoProjects, true);
+  await b.click('Edit');
+  let dialog = getByRole(b.container, 'dialog');
+  await act(async () => {
+    const status = getByRole(dialog, 'combobox', { name: 'Status', exact: true });
+    status.value = 'done';
+    status.dispatchEvent(new b.window.Event('change', { bubbles: true }));
+  });
+  await b.input(getByRole(dialog, 'textbox', { name: /^Title/ }), '  Acknowledged raw  ');
+  await act(async () => getByRole(dialog, 'textbox', { name: /^Title/ }).blur());
+  const fields = globalThis.structuredClone(b.observation.content.taskFormState);
+  const warning = (childrenVersion) =>
+    Response.json(
+      {
+        code: 'open-children',
+        current: task(1, 'a', 'p', 2),
+        closeWarning: { open: 2, archivedOpen: 1, childrenVersion },
+      },
+      { status: 409 },
+    );
+  b.server.mutate = () => warning(7);
+  await b.click('Save changes', dialog);
+  const old = b.observation.content;
+  const oldCommand = b.observation.hook.draft;
+  const oldWarning = b.observation.hook.closeWarning;
+  b.server.mutate = () => warning(8);
+  await b.click('Close parent and keep children open', dialog);
+  assert.equal(b.posts().length, 2);
+  assert.equal(JSON.parse(b.posts()[1].options.body).expectedVersion, 2);
+  assert.equal(JSON.parse(b.posts()[1].options.body).acknowledgedChildrenVersion, 7);
+  assert.equal(b.observation.hook.taskForm.version, 2);
+  assert.deepEqual(b.observation.content.taskFormState, fields);
+  const nextCommand = b.observation.hook.draft;
+  await act(async () => assert.equal(old.confirmClose(oldCommand, oldWarning), false));
+  assert.equal(b.observation.hook.draft, nextCommand);
+  assert.equal(b.observation.hook.closeWarning.childrenVersion, 8);
+  assert.equal(b.posts().length, 2);
+  b.server.mutate = () => Response.json({ code: 'INVALID_INPUT' }, { status: 400 });
+  await b.click('Close parent and keep children open', dialog);
+  assert.equal(JSON.parse(b.posts()[2].options.body).acknowledgedChildrenVersion, 8);
+  dialog = getByRole(b.container, 'dialog');
+  await b.input(getByRole(dialog, 'textbox', { name: /^Title/ }), '  Re-staged raw  ');
+  await b.click('Save changes', dialog);
+  assert.equal(b.posts().length, 4);
+  assert.equal(JSON.parse(b.posts()[3].options.body).title, 'Re-staged raw');
+  assert.equal(JSON.parse(b.posts()[3].options.body).expectedVersion, 2);
+  assert.equal(JSON.parse(b.posts()[3].options.body).acknowledgedChildrenVersion, 8);
+  await act(async () => {
+    const status = getByRole(dialog, 'combobox', { name: 'Status', exact: true });
+    status.value = 'in_progress';
+    status.dispatchEvent(new b.window.Event('change', { bubbles: true }));
+  });
+  await b.click('Save changes', dialog);
+  assert.equal(JSON.parse(b.posts()[4].options.body).acknowledgedChildrenVersion, undefined);
+});
+
+// Closing a masked editor followed by a terminal logout must erase every private
+// field facet; old close/Return/submit callbacks cannot affect a fresh owner.
+test('W1 logout close', async (t) => {
+  const b = await mount(t, '?workspace=a&project=p&task=t1', 'en', twoProjects, true);
+  await b.click('Edit');
+  const dialog = getByRole(b.container, 'dialog');
+  await b.input(getByRole(dialog, 'textbox', { name: /^Title/ }), ' ');
+  await b.click('Save changes', dialog);
+  const old = b.observation.content;
+  const held = b.server.holdNext('/api/v1/identity/session');
+  await act(async () => b.window.dispatchEvent(new b.window.Event('focus')));
+  await b.click('Cancel', dialog);
+  await act(async () => held.resolve(Response.json(null)));
+  assert.equal(b.observation.hook.taskForm, null);
+  assert.equal(b.observation.content.taskFormState, null);
+  assert.equal(b.observation.hook.privateLifetime, null);
+  await act(async () => b.observation.hook.refresh());
+  await b.click('Edit');
+  const fresh = getByRole(b.container, 'dialog');
+  await b.input(getByRole(fresh, 'textbox', { name: /^Title/ }), 'Fresh owner');
+  const owner = b.observation.hook.taskForm;
+  for (const action of [
+    'closeForm',
+    'resumeCurrentDraft',
+    'submitTaskForm',
+    'discardCurrentDraft',
+  ]) {
+    await act(async () => old[action]());
+    assert.equal(b.posts().length, 0, action);
+  }
+  assert.equal(getByRole(fresh, 'textbox', { name: /^Title/ }).value, 'Fresh owner');
+  assert.deepEqual(b.observation.hook.taskForm, owner);
+  assert.equal(fresh.isConnected, true);
+  assert.deepEqual(b.observation.content.taskFormState.errors, {});
+  assert.deepEqual(b.observation.content.taskFormState.touchedFields, {});
+  assert.equal(b.observation.content.taskFormState.defaults.title, 'Task 1');
+  assert.equal(b.posts().length, 0);
+});
+
+// A pristine edit is not an active intent. A verified project transition may
+// release it; a typed origin must instead retain its recovery affordance.
+for (const live of [false, true])
+  test(`W3 edit target ${live}`, async (t) => {
+    const b = await mount(t, '?workspace=a&project=p&task=t1', 'en', twoProjects, true);
+    await b.click('Edit');
+    if (live)
+      await b.input(
+        getByRole(getByRole(b.container, 'dialog'), 'textbox', { name: /^Title/ }),
+        'Origin private',
+      );
+    const owner = b.observation.hook.taskForm;
+    await act(async () => getByRole(b.container, 'link', { name: /Project q\s*ALT/ }).click());
+    await b.flush();
+    if (live) {
+      assert.equal(queryByRole(b.container, 'textbox', { name: 'New task title' }) === null, true);
+      await b.click('Return to draft');
+      assert.equal(b.observation.hook.taskForm, owner);
+      assert.equal(
+        getByRole(getByRole(b.container, 'dialog'), 'textbox', { name: /^Title/ }).value,
+        'Origin private',
+      );
+    } else {
+      const input = getByRole(b.container, 'textbox', { name: 'New task title' });
+      await b.input(input, 'Destination capture');
+      assert.equal(input.value, 'Destination capture');
+      assert.equal(b.observation.hook.taskForm.projectId, 'q');
+      assert.equal(b.observation.hook.taskForm.surface, 'quick');
+      assert.equal(b.observation.hook.taskForm.status, 'backlog');
+    }
+    assert.equal(b.posts().length, 0);
+  });
+
+// Active task intent blocks all three project actions; a merely disclosed
+// pristine form leaves them usable and retires safely when an action opens.
+for (const action of ['Access', 'Project settings', 'Archive project', 'Create project'])
+  test(`S2 pristine ${action}`, async (t) => {
+    const b = await mount(
+      t,
+      '?workspace=a&project=p&taskLayout=board&column=todo',
+      'en',
+      (browser) => {
+        twoProjects(browser);
+        const value = project();
+        value.capabilities.canManageAccess = true;
+        browser.server.responses.set('/api/v1/workspaces/a/projects/p', value);
+      },
+      true,
+    );
+    await b.click('Add task to To do');
+    assert.equal(b.observation.hook.taskForm, null);
+    assert.equal(b.observation.content.taskFormState.dirty, false);
+    assert.equal(getByRole(b.container, 'button', { name: action, exact: true }).disabled, false);
+    await b.click(action);
+    assert.equal(
+      b.observation.content.form.kind,
+      action === 'Create project'
+        ? 'project-create'
+        : action === 'Access'
+          ? 'project-access'
+          : action === 'Project settings'
+            ? 'project-edit'
+            : 'project-archive',
+    );
+    assert.equal(b.observation.content.taskFormState, null);
+    assert.equal(b.posts().length, 0);
+  });
+
+// A submitted capture uses the same surface restoration path as a fieldless
+// intent; Return must never stage or resend the captured command.
+for (const mode of ['quick', 'column'])
+  test(`W4 submitted layout ${mode}`, async (t) => {
+    const b = await mount(
+      t,
+      mode === 'column'
+        ? '?workspace=a&project=p&taskLayout=board&column=todo'
+        : '?workspace=a&project=p&status=done',
+      'en',
+      twoProjects,
+      true,
+    );
+    if (mode === 'column') await b.click('Add task to To do');
+    const label = mode === 'column' ? 'New task title in To do' : 'New task title';
+    await b.input(getByRole(b.container, 'textbox', { name: label }), '  Submitted layout  ');
+    b.server.mutate = () => Response.json({ code: 'INVALID_INPUT' }, { status: 400 });
+    await b.click('Create task', getByRole(b.container, 'textbox', { name: label }).form);
+    const command = b.observation.hook.draft;
+    const owner = b.observation.hook.taskForm;
+    await b.click(mode === 'quick' ? 'Board' : 'List');
+    await b.click('Return to draft');
+    const input = getByRole(b.container, 'textbox', { name: label });
+    assert.equal(input.value, '  Submitted layout  ');
+    assert.equal(b.document.activeElement === input, true);
+    assert.equal(b.observation.hook.taskForm, owner);
+    assert.equal(b.observation.hook.draft, command);
+    assert.equal(b.posts().length, 1);
+  });
+
+// Captured project-action callbacks from an unpublished pristine disclosure
+// cannot retire it or open another surface during verification's null mask.
+test('S2 masked pristine actions', async (t) => {
+  const b = await mount(
+    t,
+    '?workspace=a&project=p&taskLayout=board&column=todo',
+    'en',
+    (browser) => {
+      twoProjects(browser);
+      const value = project();
+      value.capabilities.canManageAccess = true;
+      browser.server.responses.set('/api/v1/workspaces/a/projects/p', value);
+    },
+    true,
+  );
+  await b.click('Add task to To do');
+  const old = b.observation.content;
+  const fields = globalThis.structuredClone(old.taskFormState);
+  const held = b.server.holdNext('/api/v1/identity/session');
+  await act(async () => b.window.dispatchEvent(new b.window.Event('focus')));
+  assert.equal(b.observation.hook.privateLifetime.verified, false);
+  for (const action of [
+    () => old.openProjectAccess(),
+    () => old.requestProjectArchive(false),
+    () => old.openProjectSettings(),
+  ]) {
+    await act(async () => action());
+    assert.equal(b.observation.content.form, null);
+  }
+  await act(async () => held.resolve(Response.json(b.server.session)));
+  await b.flush();
+  assert.deepEqual(b.observation.content.taskFormState, fields);
+  assert.equal(getByRole(b.container, 'textbox', { name: 'New task title in To do' }).value, '');
+  assert.equal(b.posts().length, 0);
+});
+
+// Rejected stale warning confirmation cannot submit an earlier field snapshot.
+test('C1 edited warning refusal', async (t) => {
+  const b = await mount(t, '?workspace=a&project=p&task=t1', 'en', twoProjects, true);
+  await b.click('Edit');
+  const dialog = getByRole(b.container, 'dialog');
+  await act(async () => {
+    const status = getByRole(dialog, 'combobox', { name: 'Status', exact: true });
+    status.value = 'done';
+    status.dispatchEvent(new b.window.Event('change', { bubbles: true }));
+  });
+  b.server.mutate = () =>
+    Response.json(
+      {
+        code: 'open-children',
+        current: task(),
+        closeWarning: { open: 1, archivedOpen: 0, childrenVersion: 7 },
+      },
+      { status: 409 },
+    );
+  await b.click('Save changes', dialog);
+  const command = b.observation.hook.draft;
+  const warning = b.observation.hook.closeWarning;
+  await b.input(getByRole(dialog, 'textbox', { name: /^Title/ }), 'New local intent');
+  assert.equal(
+    queryByRole(dialog, 'button', { name: 'Close parent and keep children open' }) === null,
+    true,
+  );
+  await act(async () => assert.equal(b.observation.content.confirmClose(command, warning), false));
+  assert.equal(b.posts().length, 1);
+  assert.equal(b.observation.hook.draft.acknowledgedChildrenVersion, undefined);
+  assert.equal(getByRole(dialog, 'textbox', { name: /^Title/ }).value, 'New local intent');
+  await b.click('Save changes', dialog);
+  b.server.mutate = () =>
+    Response.json({ ...task(1, 'a', 'p', 2), status: 'done', title: 'New local intent' });
+  await b.click('Close parent and keep children open', dialog);
+  assert.equal(b.posts().length, 3);
+  assert.equal(JSON.parse(b.posts()[2].options.body).title, 'New local intent');
+  assert.equal(b.observation.hook.outcome, 'success');
+});
+
+// Real move controls still use the shared close confirmation without a task
+// form registration, preserving ordering and a distinct deliberate request key.
+test('C1 move controls', async (t) => {
+  const b = await mount(
+    t,
+    '?workspace=a&project=p&taskLayout=board',
+    'en',
+    (browser) => {
+      twoProjects(browser);
+      board(browser, 1);
+    },
+    true,
+  );
+  b.server.mutate = () =>
+    Response.json(
+      {
+        code: 'open-children',
+        current: { ...task(1, 'a', 'p', 2), orderVersion: 4 },
+        closeWarning: { open: 1, archivedOpen: 0, childrenVersion: 8 },
+      },
+      { status: 409 },
+    );
+  await act(async () => {
+    const status = getByRole(b.container, 'combobox', { name: 'Move QA-1 to status' });
+    status.value = 'done';
+    status.dispatchEvent(new b.window.Event('change', { bubbles: true }));
+  });
+  await b.flush();
+  assert.equal(b.posts().length, 1);
+  b.server.mutate = () => Response.json({ ...task(1, 'a', 'p', 3), status: 'done' });
+  await b.click('Close parent and keep children open');
+  assert.equal(b.posts().length, 2);
+  assert.equal(JSON.parse(b.posts()[1].options.body).expectedVersion, 2);
+  assert.equal(JSON.parse(b.posts()[1].options.body).expectedOrderVersion, 4);
+  assert.equal(JSON.parse(b.posts()[1].options.body).acknowledgedChildrenVersion, 8);
+  assert.notEqual(
+    b.posts()[0].options.headers['Idempotency-Key'],
+    b.posts()[1].options.headers['Idempotency-Key'],
+  );
+});
+
+// A close warning remains deliberate recovery after its editor is closed.
+// Confirming it advances metadata without reopening a hidden modal or hydrating fields.
+test('C1 closed warning', async (t) => {
+  const b = await mount(t, '?workspace=a&project=p&task=t1', 'en', twoProjects, true);
+  await b.click('Edit');
+  let dialog = getByRole(b.container, 'dialog');
+  await b.input(getByRole(dialog, 'textbox', { name: /^Title/ }), '  Closed warning raw  ');
+  await act(async () => {
+    const status = getByRole(dialog, 'combobox', { name: 'Status', exact: true });
+    status.value = 'done';
+    status.dispatchEvent(new b.window.Event('change', { bubbles: true }));
+  });
+  b.server.mutate = () =>
+    Response.json(
+      {
+        code: 'open-children',
+        current: task(1, 'a', 'p', 2),
+        closeWarning: { open: 1, archivedOpen: 0, childrenVersion: 9 },
+      },
+      { status: 409 },
+    );
+  await b.click('Save changes', dialog);
+  await b.click('Close', dialog);
+  assert.equal(queryByRole(b.container, 'dialog') === null, true);
+  const fields = globalThis.structuredClone(b.observation.content.taskFormState);
+  b.server.mutate = () => Response.json({ code: 'INVALID_INPUT' }, { status: 400 });
+  await b.click('Close parent and keep children open');
+  assert.equal(b.posts().length, 2);
+  assert.equal(JSON.parse(b.posts()[1].options.body).expectedVersion, 2);
+  assert.equal(JSON.parse(b.posts()[1].options.body).acknowledgedChildrenVersion, 9);
+  assert.equal(queryByRole(b.container, 'dialog') === null, true);
+  assert.equal(b.observation.hook.taskForm.version, 2);
+  assert.deepEqual(b.observation.content.taskFormState, fields);
+  await b.click('Return to draft');
+  dialog = getByRole(b.container, 'dialog');
+  assert.equal(getByRole(dialog, 'textbox', { name: /^Title/ }).value, '  Closed warning raw  ');
+  assert.equal(b.observation.content.form.version, 2);
+  assert.equal(b.posts().length, 2);
 });

@@ -1,7 +1,9 @@
+import { useTaskFormOwner } from '../../src/app/projects/use-task-form-owner.ts';
+import { useProjectTasks } from '../../src/lib/use-project-tasks.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { act, identitySession } from './dom-harness.mjs';
-import { task } from './project-hook-harness.mjs';
+import { act, identitySession, createElement } from './dom-harness.mjs';
+import { projectBrowser, task } from './project-hook-harness.mjs';
 import { mountProjectInteractions } from './project-interaction-harness.mjs';
 
 async function start(t, mode) {
@@ -482,3 +484,37 @@ for (const mode of ['quick', 'column'])
     assert.equal(raw(b, mode), '');
     assert.equal(b.posts().length, 1);
   });
+
+// The real RHF owner's guarded begin port cannot replace an activated owner, and
+// a refused foreign provisional owner rolls back without resetting its fields.
+test('Owner begin refusal', async (t) => {
+  const b = projectBrowser(t, '?workspace=a&project=p');
+  let latest;
+  function Harness() {
+    const canonical = useProjectTasks();
+    const owner = useTaskFormOwner(canonical);
+    latest = { canonical, owner };
+    return null;
+  }
+  t.after(() => b.unmount());
+  await b.render(createElement(Harness));
+  const target = {
+    kind: 'task-capture',
+    workspaceId: 'a',
+    projectId: 'p',
+    surface: 'quick',
+    status: 'backlog',
+  };
+  await act(async () => assert.equal(latest.owner.begin({ ...target, projectId: 'q' }), null));
+  assert.equal(latest.owner.getEditor(), null);
+  await act(async () => latest.owner.changeCapture('Original raw', target));
+  const original = latest.owner.getEditor();
+  const fields = globalThis.structuredClone(latest.owner.state);
+  await act(async () =>
+    assert.equal(latest.owner.begin({ ...target, surface: 'column', status: 'done' }), null),
+  );
+  assert.equal(latest.owner.getEditor(), original);
+  assert.equal(latest.owner.captureTitle, 'Original raw');
+  assert.deepEqual(latest.owner.state, fields);
+  assert.equal(b.posts().length, 0);
+});

@@ -290,37 +290,37 @@
     },
     "apps/web/src/app/projects/project-recovery.tsx": {
       "branches": {
-        "covered": 274,
-        "total": 421
+        "covered": 296,
+        "total": 428
       },
       "functions": {
-        "covered": 19,
+        "covered": 21,
         "total": 42
       },
       "lines": {
-        "covered": 125,
-        "total": 184
+        "covered": 131,
+        "total": 183
       },
       "statements": {
-        "covered": 132,
+        "covered": 140,
         "total": 198
       }
     },
     "apps/web/src/app/projects/project-shell.tsx": {
       "branches": {
-        "covered": 93,
+        "covered": 98,
         "total": 128
       },
       "functions": {
-        "covered": 7,
+        "covered": 8,
         "total": 13
       },
       "lines": {
-        "covered": 9,
+        "covered": 12,
         "total": 24
       },
       "statements": {
-        "covered": 10,
+        "covered": 13,
         "total": 25
       }
     },
@@ -344,8 +344,8 @@
     },
     "apps/web/src/app/projects/project-work-area.tsx": {
       "branches": {
-        "covered": 147,
-        "total": 182
+        "covered": 149,
+        "total": 183
       },
       "functions": {
         "covered": 16,
@@ -362,19 +362,19 @@
     },
     "apps/web/src/app/projects/projects-view.tsx": {
       "branches": {
-        "covered": 207,
-        "total": 256
+        "covered": 210,
+        "total": 257
       },
       "functions": {
-        "covered": 30,
+        "covered": 31,
         "total": 42
       },
       "lines": {
-        "covered": 151,
+        "covered": 154,
         "total": 189
       },
       "statements": {
-        "covered": 156,
+        "covered": 161,
         "total": 206
       }
     },
@@ -560,37 +560,37 @@
     },
     "apps/web/src/app/projects/strings.ts": {
       "branches": {
-        "covered": 28,
+        "covered": 40,
         "total": 83
       },
       "functions": {
-        "covered": 45,
+        "covered": 47,
         "total": 73
       },
       "lines": {
-        "covered": 51,
+        "covered": 53,
         "total": 79
       },
       "statements": {
-        "covered": 52,
+        "covered": 54,
         "total": 82
       }
     },
     "apps/web/src/app/projects/task-board.tsx": {
       "branches": {
-        "covered": 89,
+        "covered": 92,
         "total": 150
       },
       "functions": {
-        "covered": 10,
+        "covered": 11,
         "total": 25
       },
       "lines": {
-        "covered": 32,
+        "covered": 33,
         "total": 91
       },
       "statements": {
-        "covered": 32,
+        "covered": 33,
         "total": 100
       }
     },
@@ -834,34 +834,34 @@
         "total": 73
       },
       "functions": {
-        "covered": 8,
+        "covered": 9,
         "total": 15
       },
       "lines": {
-        "covered": 32,
+        "covered": 33,
         "total": 42
       },
       "statements": {
-        "covered": 32,
+        "covered": 33,
         "total": 45
       }
     },
     "apps/web/src/app/projects/use-project-content-forms.ts": {
       "branches": {
-        "covered": 476,
-        "total": 520
+        "covered": 505,
+        "total": 549
       },
       "functions": {
-        "covered": 49,
-        "total": 53
+        "covered": 50,
+        "total": 54
       },
       "lines": {
-        "covered": 321,
-        "total": 342
+        "covered": 335,
+        "total": 356
       },
       "statements": {
-        "covered": 376,
-        "total": 420
+        "covered": 394,
+        "total": 438
       }
     },
     "apps/web/src/app/projects/use-project-form-owner.ts": {
@@ -906,34 +906,34 @@
         "total": 17
       },
       "functions": {
-        "covered": 8,
+        "covered": 9,
         "total": 13
       },
       "lines": {
-        "covered": 28,
+        "covered": 31,
         "total": 42
       },
       "statements": {
-        "covered": 30,
+        "covered": 33,
         "total": 53
       }
     },
     "apps/web/src/app/projects/use-task-form-owner.ts": {
       "branches": {
-        "covered": 75,
-        "total": 82
+        "covered": 92,
+        "total": 97
       },
       "functions": {
-        "covered": 17,
-        "total": 17
+        "covered": 18,
+        "total": 18
       },
       "lines": {
-        "covered": 87,
-        "total": 89
+        "covered": 93,
+        "total": 93
       },
       "statements": {
-        "covered": 92,
-        "total": 98
+        "covered": 100,
+        "total": 103
       }
     },
     "apps/web/src/app/projects/use-task-result-focus.ts": {
@@ -1298,7 +1298,7 @@
     },
     "apps/web/src/lib/project-task-client.ts": {
       "branches": {
-        "covered": 176,
+        "covered": 177,
         "total": 187
       },
       "functions": {
@@ -1316,20 +1316,20 @@
     },
     "apps/web/src/lib/project-task-controller.ts": {
       "branches": {
-        "covered": 1203,
-        "total": 1270
+        "covered": 1248,
+        "total": 1312
       },
       "functions": {
-        "covered": 150,
-        "total": 150
+        "covered": 151,
+        "total": 151
       },
       "lines": {
-        "covered": 843,
-        "total": 859
+        "covered": 855,
+        "total": 870
       },
       "statements": {
-        "covered": 942,
-        "total": 978
+        "covered": 955,
+        "total": 990
       }
     },
     "apps/web/src/lib/project-task-proxy.ts": {
@@ -1860,11 +1860,11 @@
       "apps/web/src/app/projects/project-content-model.ts": "379eda84be7ed778646e6ef0480cc3a2627e72e1ffe1c9979b876e52662fa1e2",
       "apps/web/src/app/projects/project-dom-hooks.ts": "3361f2beeddf059a1136501ccf2339587890a86833b9400ee6d8c074386c74eb",
       "apps/web/src/app/projects/project-forms.tsx": "817086ab4ae072d0d897260b1a86b26da21516b52588ef5e09af9d539624fdf0",
-      "apps/web/src/app/projects/project-recovery.tsx": "f2836d6c50dabfebd232e79c68c7b9bfa25f7107cc9d0f071232714df26b43c9",
+      "apps/web/src/app/projects/project-recovery.tsx": "fce2c8b773c56bd8f5d0f746a500564cbbeb1b8d19dc3b1c1b955bd6c8a12313",
       "apps/web/src/app/projects/project-shell.tsx": "a75cada81b468a3b9d0161b28486a0877d785ababe4487b36f03a204ecf6d1bb",
       "apps/web/src/app/projects/project-ui.tsx": "86e79a16fd17d6491c41cfda2fef20d2d52d7685acf7af96c40a724adf86e3dd",
-      "apps/web/src/app/projects/project-work-area.tsx": "79c6aa60fa93a0db162411d5dd62b176cc2c49a51d7eafd4345a00bb302dfc54",
-      "apps/web/src/app/projects/projects-view.tsx": "7a89c66b72efe3b83f3021b701476e95310ad23478bd249863659a477b0a0e1e",
+      "apps/web/src/app/projects/project-work-area.tsx": "89ce021fe4e39ea43ed7db7f3eb071961aed1f3c938bea0c06995a8e4ca1c851",
+      "apps/web/src/app/projects/projects-view.tsx": "3e8b246c6b2c1a713a8f189be4e084c7b8f23a41a58d7dedb0fc3a4bec538620",
       "apps/web/src/app/projects/sprints/sprint-close-review.tsx": "c09a5f2211bd20065f70262f7966f3bef50ffebd2afae33c2f40b1145de43fa4",
       "apps/web/src/app/projects/sprints/sprint-conflict-review.tsx": "9f5050ca971b7351191da9ada8e9ce8b0c99eb12f7eed112a0cde69a642fab25",
       "apps/web/src/app/projects/sprints/sprint-copy.ts": "6d30fa76ba54c138f79310588c12a7d160aad98aa286a07b3f660fb790d9c5e9",
@@ -1891,11 +1891,11 @@
       "apps/web/src/app/projects/task-move.tsx": "ba8e09c0938dcc2973dbde2cef2a07c09200ec2ce506cc7738774bb1a183a6ea",
       "apps/web/src/app/projects/task-relations.tsx": "787dcbf765af4d803014038223fb056d313bbf2d990a1985dab3ddde45196de5",
       "apps/web/src/app/projects/task-view-bar.tsx": "7ba364c06c39ce46808f11352458924af998c38753461290c6d2d97ec7d03048",
-      "apps/web/src/app/projects/use-project-content-forms.ts": "f1e73af88cfb63570ec874208c9155065d8994c5cf010ef5becd003157e9a439",
+      "apps/web/src/app/projects/use-project-content-forms.ts": "aaffee6a934cd830ae1b42fd2d51f7ba9787b17a6d650594b16c8659b9ee1d18",
       "apps/web/src/app/projects/use-project-form-owner.ts": "64c8e1a16bf6e7e444c6016f499e499e1c5edb53dcd6595799cd2e476070d12f",
       "apps/web/src/app/projects/use-project-interaction-effects.ts": "b7063f069431cd577b793078446861bfc6eeb3499570035fff239191d6d7a3fc",
       "apps/web/src/app/projects/use-project-navigation-focus.ts": "c64adc2b9649feb07408d343f38bdedbe109970498107d3952701e382b762fa2",
-      "apps/web/src/app/projects/use-task-form-owner.ts": "2270e87845f6e74878635d1a9f464738870a087304330bcafe641433786b3b4e",
+      "apps/web/src/app/projects/use-task-form-owner.ts": "d6352a736fed5dd9cec35f68f00fc3af512c47d7163ba605aaeca1119abb60dd",
       "apps/web/src/app/projects/use-task-result-focus.ts": "69e9b94356674fba3f6e0ca19e4d5829730dc8a37e78ca24340dc956e60014e7",
       "apps/web/src/app/workspaces/page.tsx": "b17f0cef9233707a457278663b06e9fc94b54f048826cc3471da2c50812dd9b7",
       "apps/web/src/app/workspaces/strings.ts": "5a551f7dcf39752506a41062b7629ad2c8db954b468946abcc8310d9523690c2",
@@ -1917,7 +1917,7 @@
       "apps/web/src/lib/project-editor-intent.ts": "d7ae67554e02519e61f24a44031fdb5bfb65ad48f7d1f153b70a2f255dc33cec",
       "apps/web/src/lib/project-sprint-location.ts": "bd555135cdf7a9fd25235c00e5771bc1879013bd4bee9aa93146b6e1170d7b01",
       "apps/web/src/lib/project-task-client.ts": "e6508066bbfa6234da9edff4bdc5be4a951311b8aa9bbcd0b0d1a2c80b0ef75e",
-      "apps/web/src/lib/project-task-controller.ts": "8d5729d4c4c777d7581a8a58546c21648b023aa1d273db3ea2c4fa810c972085",
+      "apps/web/src/lib/project-task-controller.ts": "177f8be16f52a8c001b0c9a331972a03505c30acd6037dd6a245c513e7a5c1dd",
       "apps/web/src/lib/project-task-proxy.ts": "7c318dd26a3667aa97762d787986804bdd216c39d69c65a24529c86195441ccb",
       "apps/web/src/lib/project-task-query-owner.ts": "caecc96e17b6d1baf073cea4d953ae8a4df83590061d683d9ec78783687a2219",
       "apps/web/src/lib/project-task-query-pages.ts": "a965413109393550859b5c6a60a45b371dd8a3870896e3cd5219e53a6e59d488",
@@ -1937,7 +1937,7 @@
       "apps/web/src/lib/use-identity.ts": "390c04926405c545257cd3f13555dd54281e9908230b1127447da05161adb4d9",
       "apps/web/src/lib/use-project-sprint-integration.ts": "f00d1fce6a3e5e1e4c5a9840f322fe00bfcb0417e9b48631dd3e6bda1e35aca0",
       "apps/web/src/lib/use-project-sprints.ts": "55ad4d6fbc5c58cd09a4a083f071641ca848bce99356462ee443adbec623ba2f",
-      "apps/web/src/lib/use-project-tasks.ts": "33dead6e1e2f09bb8798e3a68bc0e640370ba3b6d36535202283c6a88c30dfb5",
+      "apps/web/src/lib/use-project-tasks.ts": "309826cd5ff033c5a6bcd5e46645d3e97e41ba32867b4c29d175f5b0ada00cf3",
       "apps/web/src/lib/use-workspaces.ts": "08d51d557e896ae7ada87be1b4ef5628dfcb84de3fd08aba642dc0283538c279",
       "apps/web/src/lib/workspace-client.ts": "d41427e5d2fb199d672e4c1a3448b6ce42f311e28b56f78a40cdd4b885b1fc72",
       "apps/web/src/lib/workspace-controller.ts": "c1819f3ec275bd2bab343c88d5ad6da749a5d4f3af72f3512408fc06c4bb1071",
@@ -1983,8 +1983,8 @@
       "apps/web/test/unit/sprint-planning.test.mjs": "70222cc53d375914bce83bc97f5f82e82234409ca0221ec52ee9ac80d32e504d",
       "apps/web/test/unit/sprint-query-owner.test.mjs": "e22d4912964648944c970f853025fae8f5af68447c1a0f31c974e1adc6be7ece",
       "apps/web/test/unit/sprint-screen-model.test.mjs": "c88bb693a0b830257283ef4ab57746feec9ef5c5c7e5e5a22cc80d5775cd3325",
-      "apps/web/test/unit/task-form-composition.test.mjs": "ea5e411526256b4112c0aacb0bb4722de37d7e1a7b5871b664fcd98009688a30",
-      "apps/web/test/unit/task-form-owner.test.mjs": "df8f6ceba8878cf056d5680ab9a33ff96d4bb7e49195e978a0a49c7642f4abcd",
+      "apps/web/test/unit/task-form-composition.test.mjs": "3f228323f446e49134aa95f5f872bc37157faf32a48022e49ef4d6d52bf451ba",
+      "apps/web/test/unit/task-form-owner.test.mjs": "e858e5122823b63b979d03b47178c88738c7f11a2d8bce8c5c3da7af4a103cae",
       "apps/web/test/unit/task-planning.test.mjs": "8326563321e7c2c851304e975ae1b0c803eed58e8112409c9a3312f6496ab06e",
       "apps/web/test/unit/task-result-focus.test.mjs": "5757f02ab418471193903d20b1f1b6113c6f31e71d5f8349864c71a077768997",
       "apps/web/test/unit/workspace-feedback.test.mjs": "025ad7bb2f4512645f1ece2bd09cf43b44fbc629028034239e1367898b865266",
@@ -1997,7 +1997,7 @@
       "scripts/identity-client.test.mjs": "fb255e5edb0e6a9752aba4cc793f3867164d5ab922a09413545e1c1241b127a2",
       "scripts/identity-logic.test.mjs": "82533a455dbb578dde8a090a9d5f5dc56c74863bd0716410236c2f1c4e2f819a",
       "scripts/project-task-client.test.mjs": "bf5c3ab770e2bcf2882f13cea0b7dc7eea0263f878a85c2c25b2ecb45f5526b5",
-      "scripts/project-task-logic.test.mjs": "43a94e89351d7e541f3ae414fff2b0c0a0bf06489f08f2f2574387d06b25d3b3",
+      "scripts/project-task-logic.test.mjs": "e574c0244223ddc37c92a950d71fc13ca4acce63a3699a096e8fd965cc4b5db1",
       "scripts/task-events-client.test.mjs": "35e2074b58ebc2dd71b1651f16098eaa9bc01c8f858f4911a6b8281a7b6e3ee8",
       "scripts/unit/mirror-loader.mjs": "b3ef9e50e56ee2fa0079c794c044efbc6b953d75890b97889bc635e233d93115",
       "scripts/workspace-logic.test.mjs": "6c0ad6ff370cfc2b5053adc3d94597aa0fff411cda0cb301e06e04ff9c96a02d"
@@ -2007,20 +2007,20 @@
   "scope": "web",
   "total": {
     "branches": {
-      "covered": 6917,
-      "total": 8444
+      "covered": 7056,
+      "total": 8539
     },
     "functions": {
-      "covered": 1396,
-      "total": 1714
+      "covered": 1408,
+      "total": 1717
     },
     "lines": {
-      "covered": 5482,
-      "total": 6237
+      "covered": 5533,
+      "total": 6265
     },
     "statements": {
-      "covered": 6080,
-      "total": 7099
+      "covered": 6142,
+      "total": 7134
     }
   }
 }

@@ -1,5 +1,28 @@
 # T38 maintained-boundary inventory
 
+## 2026-12-05 PR81 round1 corrective batch — local gates complete
+
+[PR81](https://github.com/Ljrr3045/rielia/pull/81) is Draft after completed native
+Kilo145541289202 feedback at `e8aa923`: one critical, four warnings and two
+suggestions require coordinator disposition. The job succeeded but the review is
+COMMENTED, not APPROVED. Prior-head CI47476363471 passes26/26; its source-bound
+17 reports/3,493,483bytes remain historical, with fifteen raw matches and eleven
+positive-only web counter variations, exact maps/masks/summaries/manifests/normalized
+LCOV and cause UNVERIFIED.
+
+The [corrective receipt](t38-task-forms.md#pr81-round1-corrective-batch) records all
+seven reproduced findings, deliberate acknowledged-close staging/retry, verified
+pristine retirement, selection-scoped captures, layout Return, archived eligibility
+and matching project-action disabled state. Exactly three F05/F06 templates remain
+in scope. Final canonical1,509/208 and all848 current/840 original comparisons/16 floors
+pass. Root independently adopts only the54,519-byte web baseline `b1fb9ef1…`;
+seven other baseline/graph files and floors stay exact. The released normal1,509/208
+gate, official55/55 and local sanitized17 reports/3,510,159bytes pass without upload.
+Fifteen reports match measure3; two web reports have11 positive-only hit variations
+across2owners, exact maps/masks/summaries/manifests/normalized LCOV, cause UNVERIFIED.
+Changed-head publication, CI, Kilo, thread disposition and acceptance remain pending;
+PR80/F04 acceptance and every named deferred debt remain.
+
 ## 2026-12-04 F05/F06 task forms — Draft PR81
 
 [PR80](https://github.com/Ljrr3045/rielia/pull/80) is ACCEPTED for F01–F03 and its
@@ -760,8 +783,8 @@ presentation remains unchanged unless separately coordinated.
 | F02 `workspaces/workspace-invitations.tsx` | 1 | Accepted PR80 F02: recipient/role in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
 | F03 `workspaces/workspace-agents.tsx` | 1 | Accepted PR80 F03: name/role/custodian in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
 | F04 `projects/project-forms.tsx` | 1 | Accepted through PR76/PR77: sole RHF `use-project-form-owner.ts`; content hook retains modal/target orchestration, controller retains fieldless intent/immutable commands; dated [receipts](t38-project-forms.md) retain their source-qualified checks and debt |
-| F05 `projects/task-forms.tsx` | 2 | Task edit and quick capture; sole RHF task-form owner, fieldless controller intent; [current receipt](t38-task-forms.md), locally delivered/numerical adoption complete; [Draft PR81](https://github.com/Ljrr3045/rielia/pull/81); CI/review/acceptance pending |
-| F06 `projects/task-board.tsx` | 1 | Status-column capture; independent RHF capture identity, fieldless controller intent; [current receipt](t38-task-forms.md), locally delivered/numerical adoption complete; [Draft PR81](https://github.com/Ljrr3045/rielia/pull/81); CI/review/acceptance pending |
+| F05 `projects/task-forms.tsx` | 2 | Task edit and quick capture; sole RHF task-form owner, fieldless controller intent; [current receipt](t38-task-forms.md), PR81 round1 seven-finding corrective batch locally verified; root exact-byte adoption, normal1,509/208, infrastructure55 and local17-report package pass; [corrective receipt](t38-task-forms.md#pr81-round1-corrective-batch); changed-head publication/CI/review/acceptance pending |
+| F06 `projects/task-board.tsx` | 1 | Status-column capture; independent RHF capture identity, fieldless controller intent; [current receipt](t38-task-forms.md), PR81 round1 seven-finding corrective batch locally verified; root exact-byte adoption, normal1,509/208, infrastructure55 and local17-report package pass; [corrective receipt](t38-task-forms.md#pr81-round1-corrective-batch); changed-head publication/CI/review/acceptance pending |
 | F07 `projects/task-checklist.tsx` | 2 | Add/edit checklist item; collaboration draft/controller |
 | F08 `projects/task-comments.tsx` | 2 | Add/edit own comment; collaboration draft/controller |
 | F09 `projects/task-relations.tsx` | 1 | Child-task capture; collaboration draft/controller. Parent picker uses separate non-form controls/local selected ID |

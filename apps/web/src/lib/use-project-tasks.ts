@@ -204,6 +204,7 @@ export function useProjectTasks() {
     setSprintLocation: controller.setSprintLocation,
     registerTaskForm: controller.registerTaskForm,
     taskFormCurrent: controller.taskFormCurrent,
+    taskFormPristine: controller.taskFormPristine,
     taskFormChanged: controller.taskFormChanged,
     getTaskFormReceipt: controller.getTaskFormReceipt,
     taskFormCallbackCurrent: controller.taskFormCallbackCurrent,

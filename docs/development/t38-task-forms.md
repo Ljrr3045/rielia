@@ -2,11 +2,125 @@
 
 Exactly three existing templates are implemented locally: F05 task edit and quick
 capture in `projects/task-forms.tsx`, and F06 status-column capture in
-`projects/task-board.tsx`. RHF7.92.0 owns their editable fields. Corrected local
-verification is complete; root adopted the exact replacement numerical baseline
-and the released normal gate/infrastructure/package pass. [Draft PR81](https://github.com/Ljrr3045/rielia/pull/81) is
-open with implementation commit `3086f49`; current-head CI, native Kilo review
-and coordinator acceptance remain pending. Full T38 remains open.
+`projects/task-board.tsx`. RHF7.92.0 remains their sole editable field owner.
+[Draft PR81](https://github.com/Ljrr3045/rielia/pull/81) has completed round1
+feedback at `e8aa923`; this bounded corrective batch addresses its seven findings.
+Root independently adopts the exact corrective web baseline; the released normal
+coverage, infrastructure55 and local17-report package pass. Changed-head
+publication, CI, Kilo, thread disposition and coordinator acceptance remain pending. Full T38 remains open.
+
+## PR81 round1 corrective batch
+
+Kilo145541289202 completes as a successful job at `e8aa923`, reporting one critical,
+four warnings and two suggestions with “Address before merge”; COMMENTED is not
+APPROVED. Root independently triaged all seven and returned PR81 to Draft. Only
+root controls thread disposition, publication, review and acceptance. The prior
+CI47476363471 passes26/26 and its frozen17 reports/3,493,483bytes remain qualified
+to that head: fifteen raw matches, two web files with eleven positive-only hit
+variations, exact maps/masks/summaries/manifests/normalized LCOV, cause UNVERIFIED.
+
+| Finding | Root cause and correction | Behavior witness |
+| --- | --- | --- |
+| C1 `4809095947` | Confirmation replaced the draft without arming its staged identity; subsequent Save omitted the acknowledged child version. Explicit reviewed confirmation now stages atomically after publication, advances only version metadata, fences captured draft/warning and retains the acknowledgement for the same closing status. | Actual edit → warning → confirmation succeeds; lost response retries exact body/key/version; changed child set requires fresh confirmation; re-stage retains reviewed versions; changed status drops acknowledgement; reentrant submit/selection/successor and move parity pass. |
+| W1 `4809095950` | Masked null projections were treated as pristine. Retirement now requires verified controller authority, no active/submitted/retry intent and RHF pristine state. | Typed and submitted edit → held verification → Close → same-session Return/Discard preserves raw/default/dirty/touched/error state; terminal logout erases it and stale callbacks cannot affect a fresh editor. |
+| W2 `4809095954` | Retained column visibility was not selection scoped. Visible capture and Cancel now belong to the selected owner. | Real p/q boards have no phantom destination field/Cancel; stale origin/destination callbacks preserve original raw and submitted command; Return restores original column and focus. |
+| W3 `4809095955` | Unpublished pristine registration blocked replacement without recovery. Verified target/layout transitions may retire only proven pristine ownership; destination defaults/status come from its own context. | Empty required-error submit p → q accepts typing/submit with q Done status; pristine edit transition works; a typed origin retains Return. |
+| W4 `4809095958` | Capture Return focused a missing ref, including the submitted same-project path. Navigation restores the retained surface/status before queued, fenced focus. | Actual quick → Board → Return and column → List → Return, with and without submitted commands, keep raw state and stage no command; replaced-owner callbacks cannot steal successor focus. |
+| S1 `4809095962` | Retained edit resume omitted the existing archived-task condition. Resume now requires `archivedAt === null`. | External archive refresh disables Return; no resumed modal/POST; discard remains available. |
+| S2 `4809095963` | Header eligibility omitted active fieldless task intent while handlers rejected it. Existing project-action disabled state now includes that intent; pristine disclosure remains inactive and can retire safely on opening an action. | Actual Settings/Access/Archive disable for retained edit/quick/column intent and recover after discard; all three actions and Create project open from pristine column disclosure. |
+
+The initial146 affected controller/real-hook/ProjectsView composition cases pass.
+After the submitted-Return correction, all77 hook/composition cases pass; unchanged
+controller evidence remains qualified. Earlier cases/assertions are preserved. The original finding regressions are RED before fixes;
+C1's corrected control name reaches the real confirmation and reproduces one POST
+instead of two. Additional negative paths are GREEN on the corrected source.
+Formatting, affected lint and web types pass; the initial web build passes in19.742s, build `cvT77fKbTNUnC6ldOoiv7`.
+A second necessary build for the changed submitted-Return seam passes in15.731s,
+build `gPXmsDN0oiOPqTg6GS_qa`; subsequent formatting leaves production bytes exact. No package, lock, runner, backend, visual,
+copy, CSS or interaction-contract change occurs.
+
+Before measure1, build `cvT77fKbTNUnC6ldOoiv7` Orca checks pass at1440×1000 EN and390×844 ES with
+coarse-pointer/touch emulation: acknowledged close, retained edit Close/Return and
+actions recovery; p/q column isolation/Return, both layout Returns, empty-submit
+pristine p → q Done typing/submit, keyboard Tab/Shift+Tab and no page overflow.
+Exactly three deliberate HTTP POSTs are recorded (initial close, acknowledged close,
+q capture); Return sends none. Screenshots are inspected. The native tab stays
+`visibilityState=hidden`, so focus does not enter held verification; that claim
+belongs to real composition, not native evidence. Finite APIs do not prove real
+persistence/device/AT/provider/authority/provenance. Unrelated task-planning and
+collaboration sections are unavailable in the fixture; queued-successor races stay
+composition-only. Cross-document Cancel/Leave is not retested. Task tabs/servers stop.
+
+Final projects JS union is1,227,323raw/351,661gzip9bytes: +1,710/+481 versus the prior
+qualified build. Workspaces887,100/268,232 and shared800,279/246,334 stay exact.
+Same Node24.22.1 HTML/client-reference JS union and gzip9 method; no browser
+performance benefit is claimed. New evidence lives only in ignored
+`apps/web/coverage/t38-task-forms/review-fix`, with exact bindings and MANIFEST;
+previous packets and external root archives remain immutable. The numerical gate
+is root-only; root replaces only the accepted54,516-byte baseline/SHA `c51eca61…`
+with the exact54,519-byte `b1fb9ef1…` candidate. Seven other protected baselines/graphs
+and original floors stay exact.
+
+Measure1 passes1,501 tests/208 inputs in86.066s, but only845/848 current
+comparisons: content-form statements/branches and task-field-owner absolute
+uncovered branches regress. All840 original predecessor comparisons and16 floors
+pass. Its complete reports/candidate/bindings remain frozen in `review-fix/measure1`;
+no baseline is adopted from that failed comparison. A real-control RED proves the
+submitted same-project layout Return defect. One shared Return predicate now
+restores layout for both submitted and fieldless capture, with six additional
+meaningful cases: both submitted layouts, stale warning refusal, real move controls,
+masked pristine project actions and guarded owner replacement/rollback. No threshold
+or source-selection change occurs.
+
+The changed-build native smoke covers only the affected submitted Return seam:
+1440 EN quick → Board → Return and390 ES column → List → Return restore exact raw
+values and actual focus, with two deliberate POSTs and no Return POST. An initial
+finite p filtered-total inconsistency is preserved, then corrected to use coherent
+project totals/counts across status pages; production is unchanged by that fixture
+correction. Prior critical-flow evidence remains source-qualified to unchanged
+seams. Both native servers/tabs are stopped before the new measurement.
+
+Measure2 passes1,507/208 in84.632s, with847/848 current comparisons: the content-form
+absolute-uncovered branch count is45 versus44. One remaining pristine project-create
+replacement witness and a closed-editor warning-confirmation case are added without
+changing production/build/native inputs. Both pass; only the composition test changes.
+All reports, source/test bindings and changed-input reasons stay preserved.
+
+Final measure3 passes **1,509 tests/208 inputs** in85.143s: API384/62, web1,027/101,
+contracts79/29, prototype19/16; digest
+`0f4049e99eb73394caf2e339965048483192dce6d5aa3fb06158044f353eff80`.
+All **848 current individual/total ratio AND absolute-uncovered comparisons**,
+**840 original predecessor comparisons** and **16 original floors** pass. The exact
+54,519-byte root-adopted candidate is `review-fix/measure3/web-candidate.json`, SHA-256
+`b1fb9ef108b95a7574d2cda9ba436047a55473c27639d6ad2b91e4784887fc0b`.
+Root independently adopts these bytes, replacing only the accepted54,516-byte
+web baseline/SHA-256
+`c51eca61ddc2f91173c17b0d9d07481347ed306e144688425a154d699f9f3aee`.
+All eight tracked baseline/graph bytes were exact before root's numerical gate;
+only the authorized web baseline changes, with the other seven exact after adoption. No new/moved owner, zero/type-only input,
+source omission or aggregate waiver is concealed. Original web floors
+L/S/F/B7544/7349/6550/6887 stay unchanged. Root separately verifies848 current,840
+original comparisons and16 floors before its exact-byte adoption.
+
+After root adoption/release, ONE normal `pnpm unit:coverage -- --built` passes
+**1,509/208** in84.911s with the same digest and all numerical gates. ONE official
+infrastructure run passes **55/55** in8.157s. ONE local `pnpm unit:artifacts` package
+passes allowlist/schema/path/sanitization/2MiB-file/10MiB-total guards:
+**17 reports/3,510,159bytes**, without upload. Fifteen reports are byte-exact to
+measure3; web coverage/LCOV have eleven positive-only hit variations across
+`use-project-interaction-effects.ts` (10) and `project-task-controller.ts` (1).
+Metadata/maps, zero-positive masks, summaries/manifests and normalized LCOV are
+exact; cause UNVERIFIED. No numerical gate is waived or report equality fabricated.
+Production/tests/build/graphs stay frozen through these released gates.
+
+The final complete unit run includes all154 affected controller/hook/composition
+cases; source/test/build/graph bindings, 382 frozen inputs, failed comparisons,
+negative witnesses and native limitations are recorded in `review-fix`. This is
+corrective implementation/evidence, not thread resolution, formal approval or
+acceptance. Changed-head publication/CI/Kilo and every deferred debt remain open.
+
+The following implementation/adoption/native sections preserve the original
+`3086f49`/`e8aa923` evidence and do not establish corrected-head acceptance.
 
 ## Scope and accepted context
 
