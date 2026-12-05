@@ -1,0 +1,23 @@
+CHANGELOG.md
+  s_3eaafd3639f963::t_923c65148fd77c 18-19
+docs/development/progress.md
+  s_3eaafd3639f963::t_458a54af20ce2d 21-23
+docs/development/t38-discovery-sprint-forms.md
+  s_3eaafd3639f963::t_f509651cbdb781 36-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "40da823ec034a23f3b056eb52b5a866cc063782d",
+  "prompts": {},
+  "sessions": {
+    "s_3eaafd3639f963": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b404-75a6-7420-b1c8-5faf969954de",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
