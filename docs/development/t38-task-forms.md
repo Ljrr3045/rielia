@@ -3,11 +3,96 @@
 Exactly three existing templates are implemented locally: F05 task edit and quick
 capture in `projects/task-forms.tsx`, and F06 status-column capture in
 `projects/task-board.tsx`. RHF7.92.0 remains their sole editable field owner.
-[Draft PR81](https://github.com/Ljrr3045/rielia/pull/81) has completed round1
-feedback at `e8aa923`; this bounded corrective batch addresses its seven findings.
-Root independently adopts the exact corrective web baseline; the released normal
-coverage, infrastructure55 and local17-report package pass. Changed-head
-publication, CI, Kilo, thread disposition and coordinator acceptance remain pending. Full T38 remains open.
+[Draft PR81](https://github.com/Ljrr3045/rielia/pull/81) has completed round2
+feedback at `5120517`. This bounded batch corrects its one valid suggestion;
+the seven round1 fixes and their qualified evidence remain preserved below.
+Changed-head publication, CI, review, thread disposition and coordinator
+acceptance remain pending. Full T38 remains open.
+
+## PR81 round2 empty-list action eligibility
+
+At `5120517`, CI `47486919241` passes 26/26 (validate `145570581880`, app `15368`).
+Native Kilo `145574099626` (app `2193792`) completes SUCCESS on December 5 at
+06:51:55 UTC, with zero critical/warnings and one suggestion in COMMENTED
+review `6201179335`, “Address before merge.” This is completed feedback, not
+approval or acceptance. The prior seven threads are resolved. CI artifact `15918862573`
+contains 17 reports / 3,510,159 bytes: fifteen raw matches to the released local
+packet, two web files with 29 positive-only counter slots across four owners,
+exact maps/masks/summaries/manifests/normalized LCOV, cause UNVERIFIED.
+
+[Suggestion4809619458](https://github.com/Ljrr3045/rielia/pull/81#discussion_r4809619458)
+identifies an inert Create task action after Board → typed column → empty List.
+The quick field required no retained open column and an eligible draft, while
+both empty-list actions used only `canCapture`. One shared existing eligibility
+predicate now controls the quick field and `TaskList.canCreate`, covering empty
+and filtered-empty siblings together. Column raw state, status, ownership,
+Return/Discard and command fences stay unchanged. No hook, copy, CSS, design,
+dependency, backend, policy or wire changes occur.
+
+Real composition controls reproduce all three retained-column failures before
+the fix: empty, filtered-empty and one submitted variant with its distinct draft
+predicate. Ordinary empty-list Create already focuses a mounted input. GREEN
+passes all four and the complete existing composition suite, **45/45** in 8.206s;
+no prior assertion is removed. Return restores exact raw/default/dirty/touched/error
+state, original To do column/status/owner, actual focus and the same submitted
+command; it sends no command. Discard restores the mounted quick field and usable
+empty-list Create. Affected format/lint and web types pass. One final web build
+passes in 15.510s, build `GA-vggxS14DI5dqwsBJjj`.
+
+Bounded Orca native evidence uses that build at 1440 × 1000 EN and 390 × 844 ES.
+Desktop empty and filtered-empty lists hide Create while retaining recovery;
+mobile filtered-empty retains Clear filters without an inert Create. Both Return
+actions restore exact raw title, To do column/status and actual focus. Discard
+restores a mounted quick field; the restored Create actions focus it. Ordinary
+desktop empty-list Create also focuses the mounted input. Mobile touch/coarse
+pointer emulation and Tab/Shift+Tab pass; no page overflow is observed. Three
+screenshots are inspected. The finite gateway records **zero POSTs**. The task tab,
+gateway and Next child are stopped before measurement. These finite APIs and
+emulation do not prove persistence, physical devices, AT/WCAG, provider, authority
+or provenance conformity; earlier native evidence retains its source limits.
+
+The projects JS union is 1,227,335 raw / 351,669 gzip9 bytes, +12/+8 against the
+prior corrected build. Workspaces 887,100/268,232 and shared 800,279/246,334 remain
+exact. The existing Node 24.22.1 HTML/client-reference union and gzip9 method is
+unchanged; no browser performance benefit is claimed.
+
+Evidence lives only in ignored `apps/web/coverage/t38-task-forms/review-fix-round2`.
+The effective SOL xhigh, `auto_review`/`on-request`/`workspace-write`, strict
+Node 24.22.1/pnpm 12.15.0 environment with CI/HUSKY unset is recorded. Final
+382 source/test/tool inputs and 2,337 build files are bound before the single
+canonical built measurement. At that freeze, all eight protected baseline files
+remained untouched; the published predecessor was 54,519 bytes, SHA-256
+`b1fb9ef108b95a7574d2cda9ba436047a55473c27639d6ad2b91e4784887fc0b`.
+ONE canonical `pnpm unit:coverage -- --built --measure` passes **1,513 tests /
+208 inputs** in 86.238s: API 384/62, web 1,031/101, contracts 79/29, prototype 19/16;
+digest `3ade9a1a83fdd2aa455e4cfd731ee8ea9e257bdcdfb449d332bc0a182524ea0b`.
+All **848 published-baseline individual/total ratio AND absolute-uncovered
+comparisons**, **840 original predecessor comparisons** and **16 floors** pass.
+Inventories, both task owners, zero-unit witnesses, manifests and full report
+identities remain protected; no owner/cohort move, omission or waiver occurs.
+Root independently verifies all comparisons, 306 manifest bindings (including
+the generated compiler witness), frozen inputs/build and the source/test diff,
+then adopts only the exact 54,519-byte web candidate, SHA-256
+`809d20d00fd8ad9f488d6e5e0c3fb7c73372a5e071d6538b547aa8946742ccf7`.
+The `pr81-round2-adoption` archive preserves that decision and exact evidence.
+The other seven protected files and all dependency graphs remain exact.
+
+After root's explicit release, ONE normal `pnpm unit:coverage -- --built` passes
+**1,513/208** in 85.669s with the same digest and all gates. ONE official
+infrastructure run passes **55/55** in 8.029s. ONE local `pnpm unit:artifacts`
+package passes allowlist/schema/path/sanitization/2 MiB file/10 MiB total guards:
+**17 reports / 3,510,589 bytes**, without upload. All 17 reports match the frozen
+measure byte-for-byte, including maps, masks, summaries, manifests and LCOV;
+there are no counter variations in this replay and no numerical waiver.
+Production, tests, build and graphs remain frozen. Handoff hashes/assets/local
+file links and diff checks pass; Markdown remains outside the adopted formatting
+rollout. No full check, build/native, PG/Docker, audit or install replay occurs.
+Changed-head publication, CI/review, thread disposition and acceptance remain
+root-owned; `5120517` CI/Kilo is historical for the resulting corrective commit.
+
+Full T38, eleven F07–F12 templates, named testing/toolchain/dependency/provenance/
+provider/product debts, T38.6 Node20 action metadata and user-omitted cross-document
+Cancel/Leave remain open. No prior qualified evidence becomes new-head acceptance.
 
 ## PR81 round1 corrective batch
 

@@ -4,6 +4,20 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Correct PR81 round2's inert empty and filtered-empty Create task actions while
+  a typed column capture is retained. The quick field and both actions share
+  eligibility; Return preserves raw state/status/focus, and Discard restores usable
+  quick-create focus. Four focused regressions and all 45 composition cases pass,
+  with affected format/lint/types, one web build and bounded 1440 EN / 390 ES native
+  evidence recording zero POSTs. The [round2 receipt](docs/development/t38-task-forms.md#pr81-round2-empty-list-action-eligibility)
+  retains prior-head CI/Kilo and native limitations. One canonical measure passes
+  1,513/208, all 848 current/840 original comparisons and 16 floors. Root independently
+  adopts only the exact 54,519-byte `809d20d0…` web baseline; seven other protected
+  files/graphs stay exact. Released normal 1,513/208, official infrastructure 55/55
+  and local 17-report / 3,510,589-byte packaging pass without upload; all reports
+  match the frozen measure byte-for-byte. Changed-head publication/CI/review and
+  coordinator acceptance remain pending.
+
 - Correct PR81 round1's seven task-form findings: deliberate child-close
   acknowledgement and exact retries, verified pristine retirement, selected-column
   visibility, destination capture defaults, retained layout Return, archived resume

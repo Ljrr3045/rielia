@@ -1,5 +1,33 @@
 # Delivery progress and decisions
 
+## 2026-12-05 PR81 round2 — local corrective gates complete
+
+[PR81](https://github.com/Ljrr3045/rielia/pull/81) is Draft after completed
+Kilo `145574099626` feedback at `5120517`: zero critical/warnings and one valid
+suggestion, COMMENTED with Address before merge. CI `47486919241` passes 26/26;
+artifact `15918862573` has 17 reports / 3,510,159 bytes, fifteen raw matches and two
+web files with 29 positive-only slots across four owners, exact maps/masks/
+summaries/manifests/normalized LCOV, cause UNVERIFIED. Prior seven threads are resolved.
+
+The [round2 receipt](t38-task-forms.md#pr81-round2-empty-list-action-eligibility)
+shares the quick-field mount predicate with both empty-list Create actions.
+Four real-control regressions record retained empty/filtered-empty and submitted
+RED → GREEN, exact Return state/status/focus and usable Create after Discard;
+all 45 composition cases pass. Affected format/lint/types and one final web build
+pass. Bounded 1440 EN / 390 ES native recovery/focus and zero POSTs pass; fixture
+resources are stopped. One frozen canonical measure passes 1,513/208 in 86.238s,
+with all 848 published-baseline and 840 original ratio/uncovered comparisons and
+16 floors. Root independently adopts only the exact 54,519-byte web baseline
+`809d20d0…`; seven other protected files and all graphs remain exact. The released
+normal 1,513/208 gate, official 55/55 infrastructure and local sanitized 17 reports /
+3,510,589-byte package pass without upload. All 17 reports match the frozen
+measure byte-for-byte; no counter variation or numerical waiver occurs.
+Production/tests/build/graphs stay frozen. Publication, new-head CI/review,
+thread disposition and acceptance remain root-owned; `5120517` CI/Kilo stays
+historical for the resulting commit. Persistence/device/AT and earlier qualified
+evidence limits remain. Exactly
+three F05/F06 templates stay in scope; full T38 and every named deferred debt remain open.
+
 ## 2026-12-05 PR81 round1 corrective batch — local gates complete
 
 [PR81](https://github.com/Ljrr3045/rielia/pull/81) is Draft after completed native

@@ -344,20 +344,20 @@
     },
     "apps/web/src/app/projects/project-work-area.tsx": {
       "branches": {
-        "covered": 149,
-        "total": 183
+        "covered": 150,
+        "total": 184
       },
       "functions": {
-        "covered": 16,
+        "covered": 17,
         "total": 38
       },
       "lines": {
-        "covered": 21,
-        "total": 48
+        "covered": 23,
+        "total": 49
       },
       "statements": {
-        "covered": 22,
-        "total": 59
+        "covered": 24,
+        "total": 60
       }
     },
     "apps/web/src/app/projects/projects-view.tsx": {
@@ -1863,7 +1863,7 @@
       "apps/web/src/app/projects/project-recovery.tsx": "fce2c8b773c56bd8f5d0f746a500564cbbeb1b8d19dc3b1c1b955bd6c8a12313",
       "apps/web/src/app/projects/project-shell.tsx": "a75cada81b468a3b9d0161b28486a0877d785ababe4487b36f03a204ecf6d1bb",
       "apps/web/src/app/projects/project-ui.tsx": "86e79a16fd17d6491c41cfda2fef20d2d52d7685acf7af96c40a724adf86e3dd",
-      "apps/web/src/app/projects/project-work-area.tsx": "89ce021fe4e39ea43ed7db7f3eb071961aed1f3c938bea0c06995a8e4ca1c851",
+      "apps/web/src/app/projects/project-work-area.tsx": "08c25bf866447559b8b63f9fd83ad8af97af355f0b184f612ffbd94640d33354",
       "apps/web/src/app/projects/projects-view.tsx": "3e8b246c6b2c1a713a8f189be4e084c7b8f23a41a58d7dedb0fc3a4bec538620",
       "apps/web/src/app/projects/sprints/sprint-close-review.tsx": "c09a5f2211bd20065f70262f7966f3bef50ffebd2afae33c2f40b1145de43fa4",
       "apps/web/src/app/projects/sprints/sprint-conflict-review.tsx": "9f5050ca971b7351191da9ada8e9ce8b0c99eb12f7eed112a0cde69a642fab25",
@@ -1983,7 +1983,7 @@
       "apps/web/test/unit/sprint-planning.test.mjs": "70222cc53d375914bce83bc97f5f82e82234409ca0221ec52ee9ac80d32e504d",
       "apps/web/test/unit/sprint-query-owner.test.mjs": "e22d4912964648944c970f853025fae8f5af68447c1a0f31c974e1adc6be7ece",
       "apps/web/test/unit/sprint-screen-model.test.mjs": "c88bb693a0b830257283ef4ab57746feec9ef5c5c7e5e5a22cc80d5775cd3325",
-      "apps/web/test/unit/task-form-composition.test.mjs": "3f228323f446e49134aa95f5f872bc37157faf32a48022e49ef4d6d52bf451ba",
+      "apps/web/test/unit/task-form-composition.test.mjs": "a6380441a57c3b3b8fce985106d506c7372408fe23595298f910395cdc9a2c8a",
       "apps/web/test/unit/task-form-owner.test.mjs": "e858e5122823b63b979d03b47178c88738c7f11a2d8bce8c5c3da7af4a103cae",
       "apps/web/test/unit/task-planning.test.mjs": "8326563321e7c2c851304e975ae1b0c803eed58e8112409c9a3312f6496ab06e",
       "apps/web/test/unit/task-result-focus.test.mjs": "5757f02ab418471193903d20b1f1b6113c6f31e71d5f8349864c71a077768997",
@@ -2007,20 +2007,20 @@
   "scope": "web",
   "total": {
     "branches": {
-      "covered": 7056,
-      "total": 8539
+      "covered": 7057,
+      "total": 8540
     },
     "functions": {
-      "covered": 1408,
+      "covered": 1409,
       "total": 1717
     },
     "lines": {
-      "covered": 5533,
-      "total": 6265
+      "covered": 5535,
+      "total": 6266
     },
     "statements": {
-      "covered": 6142,
-      "total": 7134
+      "covered": 6144,
+      "total": 7135
     }
   }
 }

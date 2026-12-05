@@ -251,6 +251,12 @@ export function renderProjectWorkArea({
   views,
   workspace,
 }: ProjectWorkAreaPorts) {
+  const canQuickCapture =
+    taskView.layout === 'list' &&
+    !columnCaptureOpen &&
+    canCapture &&
+    (draft === null || (draft.type === 'create-task' && draft.projectId === project?.id));
+
   function renderProjectActions(compact: boolean) {
     const base = compact ? styles.projectMenuItem : styles.ghostButton;
     return (
@@ -790,27 +796,23 @@ export function renderProjectWorkArea({
 
                 {!feedbackInForm && recoveryBlock}
 
-                {taskView.layout === 'list' &&
-                  !columnCaptureOpen &&
-                  canCapture &&
-                  (draft === null ||
-                    (draft.type === 'create-task' && draft.projectId === project.id)) && (
-                    <TaskCaptureForm
-                      disabled={!canCapture}
-                      inputRef={captureRef}
-                      error={taskError}
-                      onBlur={taskFieldBlur}
-                      onChange={stageCapture}
-                      onSubmit={submitCapture}
-                      pending={pending === 'create-task'}
-                      value={captureTitle}
-                    />
-                  )}
+                {canQuickCapture && (
+                  <TaskCaptureForm
+                    disabled={!canCapture}
+                    inputRef={captureRef}
+                    error={taskError}
+                    onBlur={taskFieldBlur}
+                    onChange={stageCapture}
+                    onSubmit={submitCapture}
+                    pending={pending === 'create-task'}
+                    value={captureTitle}
+                  />
+                )}
 
                 {taskView.layout === 'list' && tasks !== null && (
                   <TaskList
                     archivedView={isArchivedTasks}
-                    canCreate={canCapture}
+                    canCreate={canQuickCapture}
                     canMove={canMoveTask}
                     changed={taskPageChanged}
                     columnCounts={tasks.columnCounts}

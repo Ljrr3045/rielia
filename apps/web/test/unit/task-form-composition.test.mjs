@@ -1320,3 +1320,83 @@ test('C1 closed warning', async (t) => {
   assert.equal(b.observation.content.form.version, 2);
   assert.equal(b.posts().length, 2);
 });
+
+// Round2: an empty-list action can only focus a mounted quick-capture field.
+// A retained column must remain recoverable without offering an inert Create.
+for (const [filtered, submitted] of [
+  [false, false],
+  [true, false],
+  [false, true],
+])
+  test(`Round2 retained column empty list filtered=${filtered} submitted=${submitted}`, async (t) => {
+    const b = await mount(
+      t,
+      `?workspace=a&project=p&taskLayout=board&column=todo${filtered ? '&status=todo' : ''}`,
+      'en',
+      (browser) => board(browser, 0),
+      true,
+    );
+    await b.click('Add task to To do');
+    let input = getByRole(b.container, 'textbox', { name: 'New task title in To do' });
+    await b.input(input, '  Retained column raw  ');
+    await act(async () => input.blur());
+    if (submitted) {
+      b.server.mutate = () => Response.json({ code: 'INVALID_INPUT' }, { status: 400 });
+      await b.click('Create task', input.form);
+    }
+    const owner = b.observation.hook.taskForm;
+    const command = b.observation.hook.draft;
+    const fields = globalThis.structuredClone(b.observation.content.taskFormState);
+    await b.click('List');
+    const empty = getByRole(b.container, 'heading', {
+      name: filtered ? 'No tasks match these filters' : 'This project has no tasks yet',
+    }).parentElement;
+    assert.equal(queryByRole(b.container, 'textbox', { name: /New task title/ }) === null, true);
+    assert.equal(
+      queryByRole(empty, 'button', { name: 'Create task', exact: true }) === null,
+      true,
+      'retained column has no usable quick-create surface',
+    );
+    if (filtered)
+      assert.equal(getByRole(empty, 'button', { name: 'Clear filters' }).disabled, false);
+    assert.equal(b.observation.hook.taskForm, owner);
+    assert.equal(b.observation.hook.draft, command);
+    await b.click('Return to draft');
+    input = getByRole(b.container, 'textbox', { name: 'New task title in To do' });
+    assert.equal(input.value, '  Retained column raw  ');
+    assert.equal(b.observation.hook.taskView.layout, 'board');
+    assert.equal(b.observation.hook.taskView.column, 'todo');
+    assert.equal(b.observation.content.captureStatus, 'todo');
+    assert.equal(b.document.activeElement, input);
+    assert.equal(b.observation.hook.taskForm, owner);
+    assert.deepEqual(b.observation.content.taskFormState, fields);
+    assert.equal(b.observation.hook.draft, command);
+    assert.equal(b.posts().length, submitted ? 1 : 0);
+    await b.click('List');
+    await b.click('Discard draft');
+    input = getByRole(b.container, 'textbox', { name: 'New task title', exact: true });
+    assert.equal(input.value, '');
+    assert.equal(b.observation.hook.taskForm, null);
+    assert.equal(b.observation.hook.draft, null);
+    const usableEmpty = getByRole(b.container, 'heading', {
+      name: filtered ? 'No tasks match these filters' : 'This project has no tasks yet',
+    }).parentElement;
+    await b.click('Create task', usableEmpty);
+    assert.equal(input.isConnected, true);
+    assert.equal(input.disabled, false);
+    assert.equal(b.document.activeElement, input);
+    assert.equal(b.posts().length, submitted ? 1 : 0);
+  });
+
+test('Round2 ordinary empty list Create focuses the mounted quick field', async (t) => {
+  const b = await mount(t, '?workspace=a&project=p', 'en', (browser) => board(browser, 0));
+  const input = getByRole(b.container, 'textbox', { name: 'New task title', exact: true });
+  const empty = getByRole(b.container, 'heading', {
+    name: 'This project has no tasks yet',
+  }).parentElement;
+  await b.click('Create task', empty);
+  assert.equal(input.isConnected, true);
+  assert.equal(input.disabled, false);
+  assert.equal(b.document.activeElement, input);
+  assert.equal(b.posts().length, 0);
+});
