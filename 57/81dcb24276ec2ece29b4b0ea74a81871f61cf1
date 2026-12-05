@@ -1,0 +1,69 @@
+docs/development/progress.md
+  s_e60fda746469e6::t_d352cbf3ba0330 3-9,13-14
+  s_e60fda746469e6::t_8d0676477d5feb 10-12
+scripts/unit/tools/pnpm-workspace.yaml
+  s_e60fda746469e6::t_741059cd4b1f94 5-6,8
+  s_e60fda746469e6::t_13b056d91fdecc 7
+docs/development/t38-safe-diagnostics.md
+  s_e60fda746469e6::t_3defb000858c6e 1-95
+docs/development/unit-coverage.md
+  s_e60fda746469e6::t_d352cbf3ba0330 3-6
+docs/development/t38-testing-tooling.md
+  s_e60fda746469e6::t_d352cbf3ba0330 3-6
+scripts/quality/package-policy.test.mjs
+  s_e60fda746469e6::t_13b056d91fdecc 18
+  s_e60fda746469e6::t_1ee4828ee8c03e 2
+  s_e60fda746469e6::t_6c2cf428663996 43-45,50-61,67-69,78-84,88-90,93-95,99-106,111-114,118-125,127-135,139-142,145-150,165-173,175-188,205-206,211-241,243-290,295-311,313-336
+  s_e60fda746469e6::t_a16511c7b8477f 1,3-5,7-17,19-30,33-42,46-49,62-66,70-77,85-87,91-92,96-98,107-110,115-117,126,136-138,143-144,151-164,174,189-204,207-210,242
+  s_e60fda746469e6::t_f6567a59141ae3 6
+  s_e60fda746469e6::t_a3957da9254216 31-32,291-294,312
+scripts/openapi/tools/pnpm-workspace.yaml
+  s_e60fda746469e6::t_741059cd4b1f94 5
+  s_e60fda746469e6::t_13b056d91fdecc 8
+package.json
+  s_e60fda746469e6::t_a16511c7b8477f 41
+pnpm-workspace.yaml
+  s_e60fda746469e6::t_741059cd4b1f94 8-9,11
+  s_e60fda746469e6::t_13b056d91fdecc 10
+.github/workflows/ci.yml
+  s_e60fda746469e6::t_741059cd4b1f94 40
+AGENTS.md
+  s_e60fda746469e6::t_d352cbf3ba0330 33-39
+CHANGELOG.md
+  s_e60fda746469e6::t_8d0676477d5feb 15-17
+  s_e60fda746469e6::t_d352cbf3ba0330 7-14,18
+CONTRIBUTING.md
+  s_e60fda746469e6::t_d352cbf3ba0330 3-8
+docs/development/development-quality-roadmap.md
+  s_e60fda746469e6::t_8d0676477d5feb 10-12
+  s_e60fda746469e6::t_d352cbf3ba0330 3-9,13-14
+docs/development/t38-boundary-inventory.md
+  s_e60fda746469e6::t_cadba4fdba899f 883-885
+  s_e60fda746469e6::t_d352cbf3ba0330 3-9,13-14
+  s_e60fda746469e6::t_8d0676477d5feb 10-12
+docs/development/t38-tooling-plan.md
+  s_e60fda746469e6::t_c540a22222ad7c 1216-1220
+  s_e60fda746469e6::t_8d0676477d5feb 10-12
+  s_e60fda746469e6::t_d352cbf3ba0330 3-9,13-14
+docs/development/t38-acceptance.md
+  s_e60fda746469e6::t_2b50ec96166011 1-2,5-28,30-94,96-223,225-237,239-242,244,246-273
+  s_e60fda746469e6::t_d352cbf3ba0330 95,238,243,245
+  s_e60fda746469e6::t_8d0676477d5feb 3-4,274-314
+  s_e60fda746469e6::t_1b45567db64536 29,224
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5781dcb24276ec2ece29b4b0ea74a81871f61cf1",
+  "prompts": {},
+  "sessions": {
+    "s_e60fda746469e6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2477f-8d54-7fa0-99ee-25676fc9a6e2",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
