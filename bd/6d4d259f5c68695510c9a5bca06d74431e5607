@@ -1,0 +1,57 @@
+CHANGELOG.md
+  s_2a8077a59a79b1::t_de679c2298039c 13-19
+  s_2a8077a59a79b1::t_b9fc6c307d4ae8 7-11,20-22
+  s_2a8077a59a79b1::t_9d6afca611da16 12
+docs/development/t38-boundary-inventory.md
+  s_2a8077a59a79b1::t_9d6afca611da16 10
+  s_2a8077a59a79b1::t_de679c2298039c 11-18
+  s_2a8077a59a79b1::t_b9fc6c307d4ae8 3-9,19-21
+apps/web/test/unit/task-form-owner.test.mjs
+  s_2a8077a59a79b1::t_6cc35221cd8c52 634-674
+apps/web/test/unit/task-form-composition.test.mjs
+  s_2a8077a59a79b1::t_6cc35221cd8c52 1537-1573
+docs/development/progress.md
+  s_2a8077a59a79b1::t_9d6afca611da16 10
+  s_2a8077a59a79b1::t_de679c2298039c 11-18
+  s_2a8077a59a79b1::t_b9fc6c307d4ae8 3-9,19-21
+apps/web/src/app/projects/use-task-form-owner.ts
+  s_2a8077a59a79b1::t_4080c7e19c6c0a 301
+docs/development/t38-collaboration-forms.md
+  s_2a8077a59a79b1::t_de679c2298039c 56-67
+  s_2a8077a59a79b1::t_9d6afca611da16 46-55
+  s_2a8077a59a79b1::t_b9fc6c307d4ae8 3-45,68-72,84-85
+docs/development/t38-tooling-plan.md
+  s_2a8077a59a79b1::t_9d6afca611da16 10
+  s_2a8077a59a79b1::t_b9fc6c307d4ae8 3-9,19-21
+  s_2a8077a59a79b1::t_de679c2298039c 11-18
+docs/development/unit-coverage.md
+  s_2a8077a59a79b1::t_de679c2298039c 11-18
+  s_2a8077a59a79b1::t_b9fc6c307d4ae8 3-9,19-21
+  s_2a8077a59a79b1::t_9d6afca611da16 10
+scripts/unit/baselines/web.json
+  s_3eaafd3639f963::t_a3dd123915a49b 923-924,1898,1986-1987,2010-2011
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bd6d4d259f5c68695510c9a5bca06d74431e5607",
+  "prompts": {},
+  "sessions": {
+    "s_2a8077a59a79b1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24541-91e0-7f81-bf5b-04e27c90286d",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    },
+    "s_3eaafd3639f963": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b404-75a6-7420-b1c8-5faf969954de",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
