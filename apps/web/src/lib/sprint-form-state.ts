@@ -183,7 +183,7 @@ export async function submitSprintForm(
   if (
     state.status !== 'ready' ||
     sprintFormIdentity(state) !== form.identity ||
-    state.draft?.type !== form.type
+    (state.formCapture ?? state.draft)?.type !== form.type
   )
     return { reason: 'unavailable', errors: {} };
   const parsed = parseSprintForm(form);
@@ -199,8 +199,28 @@ export async function submitSprintForm(
 }
 
 /** Preserve null, zero and the canonical retained off-scale estimate as distinct options. */
-export function sprintEstimateOptions(scale: readonly number[], current: number | null): string[] {
-  return [...new Set([...scale, ...(current === null ? [] : [current])])]
+export function sprintEstimateOptions(
+  scale: readonly number[],
+  current: number | null,
+  retained?: string,
+): string[] {
+  const parsed =
+    retained === undefined
+      ? null
+      : parseSprintForm({
+          identity: '',
+          timeZone: '',
+          type: 'estimate-task',
+          fields: { estimate: retained },
+        }).intent;
+  const estimate = parsed?.type === 'estimate-task' ? parsed.estimatePoints : null;
+  return [
+    ...new Set([
+      ...scale,
+      ...(current === null ? [] : [current]),
+      ...(estimate === null ? [] : [estimate]),
+    ]),
+  ]
     .sort((a, b) => a - b)
     .map(String);
 }

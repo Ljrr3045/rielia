@@ -1,5 +1,29 @@
 # Delivery progress and decisions
 
+## 2026-12-05 F10–F12 discovery and sprint forms
+
+The [six-template receipt](t38-discovery-sprint-forms.md) records RHF ownership,
+fieldless open-time versions, immutable submitted/retry commands and four genuine
+RED→GREEN lifecycle repairs. The complete affected700 suite and later85-case
+focus suite pass; standard stages complete with an explicitly preserved
+Git-AI trace-fixture failure corrected by task-local actual Git. Final build
+`_Cj9jhX-DaRqRpgHtzDrF` passes bounded EN1440/ES390 checks across all six forms
+and create/edit modes, including error/retry/Stay/Discard/focus/query/chooser
+outcomes. Finite HTTP, date-event and touch-emulation limits remain explicit.
+Task resources are stopped. The final built measure passes1,589/208, all848
+current/840 original comparisons and16 floors; root independently adopts the
+exact54,544-byte `ba9b2ee6…` web baseline. Rejected measure1 remains frozen; production/build/native
+evidence stays exact while four test witnesses resolve its measured gaps.
+Released normal1,589/208, infrastructure55/55 and local17-report/3,602,165-byte
+packaging pass without upload. Fifteen reports match measure2;29 positive-only web
+hit slots retain exact maps/masks/summaries/manifests/normalized LCOV, cause
+UNVERIFIED. Numerical adoption and final local gates are complete; the coherent
+commit uses both actual Git hooks. The complete batch is published in
+[Draft PR83](https://github.com/Ljrr3045/rielia/pull/83). Current-head CI, native Kilo
+and coordinator acceptance remain pending; full T38 and named debts remain OPEN.
+[PR82's final bounded decision](https://github.com/Ljrr3045/rielia/pull/82#issuecomment-7439265040)
+accepts F07–F09 and supersedes its dated pending snapshots below.
+
 ## 2026-12-05 PR82 corrective Draft batch — child-title validation
 
 [PR82's corrective Draft batch](t38-collaboration-forms.md#pr82-corrective-draft-batch--raw-child-title-guard)

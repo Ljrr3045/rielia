@@ -5,6 +5,7 @@ import {
   type SprintClientState,
   type SprintIntent,
   type SprintResource,
+  type SprintFormCapture,
 } from './sprint-client-state.ts';
 
 export type SprintIntentResult =
@@ -202,4 +203,71 @@ export function normalizeSprintCommand(command: SprintClientCommand): SprintClie
     if (value !== null && (!Number.isInteger(value) || value < 0 || value > 1000)) return null;
   }
   return command;
+}
+
+/** Drop editable payloads before the controller retains an opened form. */
+export function captureSprintForm(command: SprintClientCommand): SprintFormCapture | null {
+  const scope = { workspaceId: command.workspaceId, projectId: command.projectId };
+  switch (command.type) {
+    case 'configure-planning':
+      return { ...scope, type: command.type, expectedVersion: command.expectedVersion };
+    case 'create-sprint':
+      return {
+        ...scope,
+        type: command.type,
+        expectedProjectVersion: command.expectedProjectVersion,
+      };
+    case 'edit-sprint':
+      return {
+        ...scope,
+        type: command.type,
+        sprintId: command.sprintId,
+        expectedVersion: command.expectedVersion,
+      };
+    case 'estimate-task':
+      return { ...command, input: { expectedVersion: command.input.expectedVersion } };
+    case 'set-task-sprint':
+      return command;
+    default:
+      return null;
+  }
+}
+
+/** Used solely to probe current authority or explicitly rebase captured metadata. */
+export function sprintCaptureIntent(
+  capture: SprintFormCapture,
+  targetSprintId: string | null,
+): SprintIntent {
+  switch (capture.type) {
+    case 'configure-planning':
+      return { type: capture.type, settings: { mode: 'kanban', timeZone: 'UTC', pointScale: [0] } };
+    case 'create-sprint':
+    case 'edit-sprint':
+      return {
+        type: capture.type,
+        fields: { name: '', goal: '', startDate: '', endDateExclusive: '' },
+      };
+    case 'estimate-task':
+      return { type: capture.type, estimatePoints: null };
+    case 'set-task-sprint':
+      return { type: capture.type, targetSprintId };
+  }
+}
+
+/** Join a deliberately submitted payload with the original reviewed preconditions. */
+export function bindSprintFormCommand(
+  capture: SprintFormCapture,
+  intent: SprintIntent,
+  state: SprintClientState,
+): SprintClientCommand | SprintIntentResult {
+  if (capture.type !== intent.type) return 'unavailable';
+  const proposed = prepareSprintCommand(state, intent);
+  if (typeof proposed === 'string') return proposed;
+  if (proposed.type === 'estimate-task' && capture.type === proposed.type)
+    return { ...proposed, input: { ...proposed.input, ...capture.input } };
+  if (proposed.type === 'set-task-sprint' && capture.type === proposed.type) {
+    if (proposed.input.targetSprintId !== capture.input.targetSprintId) return 'stale';
+    return { ...proposed, input: capture.input };
+  }
+  return { ...proposed, ...capture } as SprintClientCommand;
 }

@@ -27,6 +27,9 @@ const css = registerHooks({
 });
 const observationModules = registerProjectViewObservation();
 const { ProjectsView } = await import('../../src/app/projects/projects-view.tsx');
+const { TaskDiscoveryBar, TaskCreateShortcut } =
+  await import('../../src/app/projects/task-discovery.tsx');
+const { LocaleProvider } = await import('../../src/app/projects/project-ui.tsx');
 observationModules.deregister();
 css.deregister();
 
@@ -108,6 +111,162 @@ async function mount(
   await flush();
   return { ...b, flush, click, input, observation };
 }
+
+for (const lang of ['en', 'es'])
+  test(`F10 search and chooser ${lang}`, async (t) => {
+    const path = '/api/v1/workspaces/a/task-discovery';
+    const result = (q = '') => ({
+      workspaceId: 'a',
+      principalId: 'domain-human',
+      revision: 'a'.repeat(64),
+      query: { scope: 'search', q, view: 'active', filters: {} },
+      items: [],
+      total: 0,
+      nextCursor: null,
+    });
+    const b = await mount(
+      t,
+      '?workspace=a&taskScope=search',
+      lang,
+      (browser) => {
+        browser.server.responses.set(path, result());
+      },
+      true,
+    );
+    const search = getByRole(b.container, 'searchbox');
+    const reads = () =>
+      b.requests.filter((r) => new URL(r.url, b.window.location.origin).pathname === path);
+    const initial = reads().length;
+    await b.input(search, '   ');
+    await b.click(lang === 'en' ? 'Search' : 'Buscar');
+    assert.equal(reads().length, initial);
+    assert.equal(search.value, '   ');
+    await b.input(search, '  literal query  ');
+    b.server.responses.set(path, result('literal query'));
+    await b.click(lang === 'en' ? 'Search' : 'Buscar');
+    assert.equal(
+      new URL(reads().at(-1).url, b.window.location.origin).searchParams.get('q'),
+      'literal query',
+    );
+    assert.equal(new URL(b.window.location.href).searchParams.get('q'), 'literal query');
+    assert.equal(getByRole(b.container, 'searchbox').value, 'literal query');
+    assert.equal(b.observation.stages.length, 0);
+    assert.equal(b.posts().length, 0);
+    await b.input(getByRole(b.container, 'searchbox'), 'Unsubmitted search draft');
+    b.window.history.pushState({}, '', '/projects?workspace=a&taskScope=search');
+    b.server.responses.set(path, result());
+    await b.event('popstate');
+    await b.flush();
+    assert.equal(getByRole(b.container, 'searchbox').value, '');
+    const details = b.container.querySelector('details form select').closest('details');
+    await act(async () => {
+      details.open = true;
+    });
+    const chooser = getByRole(details, 'combobox');
+    assert.equal(chooser.value, 'p');
+    await b.click(lang === 'en' ? 'Open quick capture' : 'Abrir captura', details);
+    assert.equal(b.observation.hook.selection.projectId, 'p');
+    assert.equal(b.observation.hook.draft, null);
+    assert.equal(b.observation.content.taskFormState, null);
+    assert.equal(b.observation.stages.length, 0);
+    const title = getByRole(b.container, 'textbox', {
+      name: /New task title|Título de la nueva tarea/,
+    });
+    assert.equal(b.document.activeElement, title);
+    assert.equal(b.posts().length, 0);
+    await b.input(title, 'From discovery chooser');
+    await b.click(lang === 'en' ? 'Create task' : 'Crear tarea');
+    assert.equal(b.posts().length, 1);
+    assert.equal(JSON.parse(b.posts()[0].options.body).title, 'From discovery chooser');
+  });
+
+test('F10 current eligibility and resets', async (t) => {
+  const b = projectBrowser(t);
+  b.replace(b.window, 'matchMedia', (media) => ({
+    media,
+    matches: false,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+  const chosen = [];
+  const searched = [];
+  const projects = [
+    project('p'),
+    project('q'),
+    { ...project('archived'), archivedAt: '2026-01-01' },
+    { ...project('read'), capabilities: { ...project('read').capabilities, canEdit: false } },
+  ];
+  let catalogue = projects;
+  let disabled = false;
+  let query = 'original';
+  const render = () =>
+    b.render(
+      createElement(
+        LocaleProvider,
+        { lang: 'en' },
+        createElement(TaskCreateShortcut, {
+          projects: catalogue,
+          disabled,
+          onChoose: (id) => chosen.push(id),
+        }),
+        createElement(TaskDiscoveryBar, {
+          scope: 'search',
+          query,
+          projectId: null,
+          projects: catalogue,
+          selectedProjectName: null,
+          filters: {},
+          archived: false,
+          disabled,
+          onSearch: (q) => searched.push(q),
+          onScope() {},
+          onFilters() {},
+          onProject() {},
+          onClearFilters() {},
+          onToggleArchive() {},
+        }),
+      ),
+    );
+  await render();
+  const select = b.container.querySelector('details form select');
+  assert.deepEqual(
+    [...select.options].map((o) => o.value),
+    ['p', 'q'],
+  );
+  await act(async () => {
+    select.value = 'q';
+    select.dispatchEvent(new b.window.Event('change', { bubbles: true }));
+  });
+  await render();
+  assert.equal(select.value, 'q');
+  catalogue = [projects[0], projects[2], projects[3]];
+  await render();
+  assert.equal(select.value, 'p');
+  disabled = true;
+  await render();
+  assert.equal(select.disabled, true);
+  await act(async () =>
+    select
+      .closest('form')
+      .dispatchEvent(new b.window.Event('submit', { bubbles: true, cancelable: true })),
+  );
+  const input = getByRole(b.container, 'searchbox');
+  await act(async () =>
+    input
+      .closest('form')
+      .dispatchEvent(new b.window.Event('submit', { bubbles: true, cancelable: true })),
+  );
+  assert.deepEqual(chosen, []);
+  assert.deepEqual(searched, []);
+  disabled = false;
+  query = 'externally changed';
+  await render();
+  assert.equal(input.value, query);
+  catalogue = projects.slice(2);
+  await render();
+  assert.equal(b.container.querySelector('details form'), null);
+  assert.match(b.container.textContent, /no visible editable projects/);
+});
 
 // Actual ProjectsView composition exercises registrations, props, DOM events,
 // RHF state and the real controller/transport for each of the three templates.

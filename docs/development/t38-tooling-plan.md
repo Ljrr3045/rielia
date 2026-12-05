@@ -1,5 +1,23 @@
 # T38 tool decisions and compatibility pilot
 
+## 2026-12-05 F10–F12 six-template local migration
+
+The [discovery/sprint form receipt](t38-discovery-sprint-forms.md) records sole RHF
+field/default/dirty/touched/error ownership for F10 search/chooser, F11 settings
+and shared create/edit, and F12 estimate/participation. Canonical Query/URL owners,
+fieldless captured versions and immutable submitted command/retry snapshots stay
+separate. The complete affected700 suite, later85-case focus suite, final build
+and bounded EN1440/ES390 checks pass. The final measure passes1,589/208 and all848
+current/840 original comparisons/16 floors; root independently adopts only the
+exact54,544-byte `ba9b2ee6…` web baseline. Rejected measure1 remains frozen.
+Released normal1,589/208, infrastructure55/55 and local17-report/3,602,165-byte
+packaging pass without upload. Fifteen reports are measure-exact;29 positive-only
+web hit slots retain exact maps/masks/summaries/manifests/normalized LCOV, cause
+UNVERIFIED. Numerical adoption and final local gates are complete with both actual
+Git hooks; coordinator acceptance remains pending. Full T38 and named debts stay OPEN.
+[PR82's final bounded acceptance](https://github.com/Ljrr3045/rielia/pull/82#issuecomment-7439265040)
+accepts F07–F09; its current receipt supersedes the dated pending snapshots below.
+
 ## 2026-12-05 PR82 corrective Draft batch — child-title validation
 
 [PR82's corrective Draft batch](t38-collaboration-forms.md#pr82-corrective-draft-batch--raw-child-title-guard)

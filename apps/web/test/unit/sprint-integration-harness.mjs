@@ -124,14 +124,24 @@ export async function sprintIntegrationBrowser(
       if (lang === 'en') await select('Idioma', 'en');
       await flush();
     },
-    async owners() {
+    async owners({ beforeRefresh, render } = {}) {
       let latest;
       const renders = [];
       function Harness() {
         const parent = useProjectTasks();
-        latest = useProjectSprintIntegration(parent);
+        latest = useProjectSprintIntegration(
+          beforeRefresh
+            ? {
+                ...parent,
+                refresh: async () => {
+                  await beforeRefresh();
+                  await parent.refresh();
+                },
+              }
+            : parent,
+        );
         renders.push(latest);
-        return createElement('output', null, latest.parent.status);
+        return render ? render(latest) : createElement('output', null, latest.parent.status);
       }
       await b.render(createElement(Harness));
       await b.clock.advance(500);

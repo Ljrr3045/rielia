@@ -28,6 +28,186 @@ import {
   resourcePage,
 } from './sprint-client-fixtures.mjs';
 
+for (const intent of [
+  { type: 'configure-planning', settings },
+  { type: 'create-sprint', fields },
+  { type: 'edit-sprint', fields },
+  { type: 'estimate-task', estimatePoints: null },
+  { type: 'set-task-sprint', targetSprintId: null },
+])
+  test(`F capture ${intent.type}`, async (t) => {
+    const b = await mountedSprint(t);
+    assert.equal(b.controller.captureForm(intent), 'ready');
+    const opened = b.state().draft;
+    assert.equal(opened, b.state().formCapture);
+    assert.equal('fields' in opened || 'settings' in opened, false);
+    if (intent.type === 'estimate-task') assert.equal('estimatePoints' in opened.input, false);
+    assert.equal(await b.controller.submit(), 'unavailable');
+    assert.equal(b.controller.captureForm(intent), 'busy');
+    assert.equal(b.controller.stage(intent), 'busy');
+    assert.equal(await b.controller.select('other', null), false);
+    assert.equal(await b.controller.preview('backlog'), false);
+    assert.equal(b.controller.changeDraft({ type: 'start-sprint' }), 'unavailable');
+    b.server.planning.projectVersion = 9;
+    b.server.sprint.version = 9;
+    b.server.task.snapshot.version = 9;
+    await b.controller.refresh();
+    assert.equal(b.state().needsReview, true);
+    assert.equal(b.state().draft, opened);
+    assert.equal(b.controller.rebaseDraft(), 'ready');
+    assert.equal(b.state().needsReview, false);
+    assert.equal('fields' in b.state().draft || 'settings' in b.state().draft, false);
+    assert.equal(b.posts().length, 0);
+    assert.equal(b.controller.changeDraft(intent), 'ready');
+    const command = b.state().draft;
+    assert.equal(command.type, intent.type);
+    assert.equal(
+      intent.type === 'create-sprint'
+        ? command.expectedProjectVersion
+        : intent.type === 'estimate-task'
+          ? command.input.expectedVersion
+          : intent.type === 'set-task-sprint'
+            ? command.input.expectedTaskVersion
+            : command.expectedVersion,
+      9,
+    );
+    assert.equal(b.controller.discardDraft(), true);
+    assert.equal(b.state().formCapture, null);
+    assert.equal(b.state().draft, null);
+  });
+
+test('F capture admission', async (t) => {
+  const b = await mountedSprint(t);
+  b.server.planning.capabilities.canConfigurePlanning = false;
+  await b.controller.refresh();
+  assert.equal(b.controller.captureForm({ type: 'configure-planning', settings }), 'forbidden');
+  b.server.get = ({ path }) =>
+    path.endsWith('/planning')
+      ? Response.json({ code: 'unavailable' }, { status: 503 })
+      : undefined;
+  await b.controller.reload('planning');
+  assert.equal(b.controller.captureForm({ type: 'create-sprint', fields }), 'stale');
+  b.controller.deny('forbidden');
+  assert.equal(
+    b.controller.captureForm({ type: 'estimate-task', estimatePoints: 0 }),
+    'unavailable',
+  );
+  assert.equal(b.state().draft, null);
+  assert.equal(b.state().formCapture, null);
+  assert.equal(b.posts().length, 0);
+});
+
+test('F capture excludes transition reviews', async (t) => {
+  const b = await mountedSprint(t);
+  b.server.sprint = plannedSprint('s');
+  b.server.scope.sprintVersion = 1;
+  await b.controller.refresh();
+  assert.equal(b.controller.captureForm({ type: 'start-sprint' }), 'unavailable');
+  assert.equal(b.state().draft, null);
+  assert.equal(b.controller.stage({ type: 'start-sprint' }), 'ready');
+  assert.equal(b.state().draft.type, 'start-sprint');
+  assert.equal(b.posts().length, 0);
+});
+
+test('F12 obsolete target read', async (t) => {
+  const b = await mountedSprint(t);
+  b.controller.captureForm({ type: 'set-task-sprint', targetSprintId: null });
+  const held = deferred();
+  b.server.get = ({ path }) => (path.endsWith('/sprints/target') ? held.promise : undefined);
+  const reading = b.controller.selectTarget('target');
+  b.controller.discardDraft();
+  assert.equal(b.controller.captureForm({ type: 'estimate-task', estimatePoints: 0 }), 'ready');
+  const successor = b.state().formCapture;
+  held.resolve(Response.json(b.server.target));
+  await reading;
+  assert.equal(b.state().formCapture, successor);
+  assert.equal(b.state().draft.type, 'estimate-task');
+  assert.equal('estimatePoints' in successor.input, false);
+  assert.equal(b.posts().length, 0);
+});
+
+test('F12 target read recovery', async (t) => {
+  const b = await mountedSprint(t);
+  b.controller.captureForm({ type: 'set-task-sprint', targetSprintId: null });
+  b.server.get = ({ path }) =>
+    path.endsWith('/sprints/target')
+      ? Response.json({ code: 'unavailable' }, { status: 503 })
+      : undefined;
+  await b.controller.selectTarget('target');
+  assert.equal(b.state().resources.target.status, 'error');
+  assert.equal(b.state().formCapture.input.targetSprintId, null);
+  b.server.get = () => undefined;
+  await b.controller.reload('target');
+  assert.equal(b.state().resources.target.status, 'ready');
+  assert.equal(b.controller.rebaseDraft(), 'ready');
+  assert.equal(b.state().formCapture.input.targetSprintId, 'target');
+  assert.equal(
+    b.controller.changeDraft({ type: 'set-task-sprint', targetSprintId: 'target' }),
+    'ready',
+  );
+  assert.equal(b.posts().length, 0);
+});
+
+test('F12 target capture and unknown retry', async (t) => {
+  const b = await mountedSprint(t);
+  assert.equal(
+    b.controller.captureForm({ type: 'set-task-sprint', targetSprintId: null }),
+    'ready',
+  );
+  assert.equal(await b.controller.selectTarget('target'), true);
+  const captured = b.state().formCapture;
+  assert.equal(captured.input.expectedTaskVersion, 3);
+  assert.equal(captured.input.expectedSourceVersion, 2);
+  assert.equal(captured.input.expectedTargetVersion, 1);
+  b.server.target.version = 8;
+  await b.controller.reload('target');
+  assert.equal(b.state().formCapture, captured);
+  assert.equal(
+    b.controller.changeDraft({ type: 'set-task-sprint', targetSprintId: null }),
+    'stale',
+  );
+  assert.equal(b.controller.rebaseDraft(), 'ready');
+  assert.equal(b.state().formCapture.input.expectedTargetVersion, 8);
+  assert.equal(
+    b.controller.changeDraft({ type: 'set-task-sprint', targetSprintId: 'target' }),
+    'ready',
+  );
+  b.server.post = () => {
+    throw new Error('Unknown target outcome');
+  };
+  await b.controller.submit();
+  const original = b.posts()[0];
+  assert.equal(b.state().mutation.status, 'unknown');
+  assert.deepEqual(JSON.parse(original.init.body), {
+    expectedTaskVersion: 3,
+    expectedCurrentParticipationId: 'visit',
+    expectedSourceVersion: 2,
+    targetSprintId: 'target',
+    expectedTargetVersion: 8,
+  });
+  b.server.target.version = 11;
+  b.server.post = () => {
+    b.server.task.currentParticipation = { id: 'new-visit', sprint: b.server.target };
+    return Response.json({
+      operation: {
+        activityId: 'activity',
+        type: 'set-task-sprint',
+        sprintId: 'target',
+        exitedVisitId: 'visit',
+        enteredVisitId: 'new-visit',
+      },
+      current: b.server.task,
+    });
+  };
+  await b.controller.retrySave();
+  assert.equal(b.posts()[1].init.body, original.init.body);
+  assert.equal(
+    b.posts()[1].init.headers['Idempotency-Key'],
+    original.init.headers['Idempotency-Key'],
+  );
+  assert.equal(b.state().mutation.status, 'confirmed');
+});
+
 test('planning, selected task/sprint, canonical scope and histories load without a write or preview', async (t) => {
   const b = await mountedSprint(t);
   for (const name of [

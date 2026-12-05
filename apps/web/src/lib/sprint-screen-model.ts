@@ -51,7 +51,7 @@ export function sprintNavigationGuard(state: SprintClientState) {
     ? 'pending'
     : state.recovery
       ? 'recovery'
-      : state.draft
+      : state.draft || state.formCapture
         ? 'draft'
         : 'none';
 }
@@ -141,15 +141,19 @@ export function sprintScreenModel(
         }
       : null;
   const conflictReview: SprintConflictReview | null =
-    visible && state.draft && state.mutation.current
+    visible && state.draft && state.draft !== state.formCapture && state.mutation.current
       ? {
-          draft: state.draft,
+          // Only a submitted command can produce a conflict; opening metadata has no payload.
+          draft: state.draft as SprintClientCommand,
           current: state.mutation.current,
           canRebase:
             !parentBlocked &&
             guard === 'draft' &&
             state.draft.type !== 'close-sprint' &&
-            typeof prepareSprintCommand(state, sprintCommandIntent(state.draft)) !== 'string',
+            typeof prepareSprintCommand(
+              state,
+              sprintCommandIntent(state.draft as SprintClientCommand),
+            ) !== 'string',
         }
       : null;
   return {

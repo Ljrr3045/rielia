@@ -1,5 +1,25 @@
 # T36 first unit and coverage delivery
 
+## 2026-12-05 F10–F12 exact adoption and local gates
+
+The [six-template receipt](t38-discovery-sprint-forms.md) records RHF adoption and
+four genuine RED→GREEN lifecycle witnesses,700 complete affected cases,85 later
+affected focus cases and three admission/obsolete-target witnesses. The final
+web build and bounded native checks pass; source/test/graph/config/build identities
+are frozen before the canonical built proposal. Rejected measure1 remains intact;
+four public witnesses change only one test file. The final measure passes1,589/208,
+all848 current/840 original comparisons and16 floors; all raw scopes reconcile.
+Root independently adopts only the exact54,544-byte `ba9b2ee6…` web baseline;
+seven other protected files and floors remain exact. Released normal1,589/208
+passes with the same digest, infrastructure passes55/55 and local packaging passes
+17 reports/3,602,165 bytes without upload. Fifteen reports match measure2; web
+JSON/LCOV have29 strictly positive hit slots across four unchanged owners, with
+exact maps/masks/summaries/manifests/status/normalized LCOV and cause UNVERIFIED.
+All395 filesystem inputs/2,584 build files and the separately labeled69/79/109/110
+test/helper registries reconcile. Final local gates and both actual Git hooks
+govern the coherent commit; coordinator acceptance remains pending. Full T38 and PR75/PR79,
+strict-policy/toolchain/provenance/provider/native/product debts remain OPEN.
+
 ## 2026-12-05 PR82 corrective Draft batch — child-title validation
 
 [PR82's corrective Draft batch](t38-collaboration-forms.md#pr82-corrective-draft-batch--raw-child-title-guard)

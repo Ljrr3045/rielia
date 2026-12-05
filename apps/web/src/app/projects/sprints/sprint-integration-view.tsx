@@ -236,17 +236,17 @@ export function SprintIntegrationFeedback({ integration: i }: { integration: Int
               {mutation.status === 'unknown' && i.retryAllowed && (
                 <Action
                   onClick={() => {
-                    void i.sprints.retrySave();
+                    void i.retrySave();
                   }}
                 >
                   {text.retry[lang]}
                 </Action>
               )}
-              {busy && <Action onClick={i.sprints.cancelPending}>{text.stopWaiting[lang]}</Action>}
+              {busy && <Action onClick={i.cancelPending}>{text.stopWaiting[lang]}</Action>}
               {mutation.status === 'confirmed' && (
                 <Action onClick={i.sprints.dismissResult}>{copy.common.close[lang]}</Action>
               )}
-              {!busy && i.sprints.draft && (
+              {!busy && (i.sprints.draft || i.sprints.formCapture) && (
                 <Action onClick={() => i.discard()}>{text.discard[lang]}</Action>
               )}
             </>
@@ -520,9 +520,11 @@ export function SprintIntegrationTask({ integration: i }: { integration: Integra
                 points: sprintEstimateOptions(
                   i.model.planning?.pointScale ?? [],
                   task.snapshot.estimatePoints,
+                  form.fields.estimate,
                 ),
                 error: i.errors.estimate ? errorText[i.errors.estimate][lang] : null,
                 onChange: (value) => i.changeField('estimate', value),
+                onBlur: () => i.blurField('estimate'),
                 onSubmit: (event) => {
                   event.preventDefault();
                   void i.submitForm();
@@ -542,6 +544,7 @@ export function SprintIntegrationTask({ integration: i }: { integration: Integra
                 destinations: destinations(i, false),
                 error: i.errors.destination ? errorText[i.errors.destination][lang] : null,
                 onChange: (value) => i.changeField('destination', value),
+                onBlur: () => i.blurField('destination'),
                 onSubmit: (event) => {
                   event.preventDefault();
                   void i.submitForm();
@@ -672,12 +675,14 @@ export function SprintIntegrationDialogs({ integration: i }: { integration: Inte
     >
       {form.type === 'configure-planning' ? (
         <SprintSettingsForm
+          focusScope={i.focusScope}
           value={form.fields}
           errors={errors}
           disabled={disabled}
           pending={pending}
           feedback={<SprintIntegrationFeedback integration={i} />}
           onChange={i.changeField}
+          onBlur={i.blurField}
           onSubmit={(event) => {
             event.preventDefault();
             void i.submitForm();
@@ -686,6 +691,7 @@ export function SprintIntegrationDialogs({ integration: i }: { integration: Inte
         />
       ) : (
         <SprintFieldsForm
+          focusScope={i.focusScope}
           value={form.fields}
           timeZone={form.timeZone}
           errors={errors}
@@ -694,6 +700,7 @@ export function SprintIntegrationDialogs({ integration: i }: { integration: Inte
           pending={pending}
           feedback={<SprintIntegrationFeedback integration={i} />}
           onChange={i.changeField}
+          onBlur={i.blurField}
           onSubmit={(event) => {
             event.preventDefault();
             void i.submitForm();

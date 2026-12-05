@@ -17,6 +17,7 @@ interface SprintTaskFieldPort {
   error: string | null;
   feedback?: ReactNode;
   onChange: (value: string) => void;
+  onBlur?: () => void;
   onSubmit: FormEventHandler<HTMLFormElement>;
   onCancel: () => void;
 }
@@ -100,6 +101,7 @@ export function SprintTaskPlanning({
       {estimateForm && (
         <form
           className={styles.form}
+          data-sprint-form-scope={focusScope}
           noValidate
           onSubmit={estimateForm.onSubmit}
           aria-labelledby={`${id}-estimate-heading`}
@@ -118,6 +120,7 @@ export function SprintTaskPlanning({
               aria-invalid={Boolean(estimateForm.error)}
               aria-describedby={estimateForm.error ? `${id}-estimate-error` : undefined}
               onChange={(event) => estimateForm.onChange(event.currentTarget.value)}
+              onBlur={estimateForm.onBlur}
             >
               <option value="">{c.unestimated[lang]}</option>
               {estimateForm.points.map((point) => (
@@ -152,6 +155,7 @@ export function SprintTaskPlanning({
       {participationForm && (
         <form
           className={styles.form}
+          data-sprint-form-scope={focusScope}
           noValidate
           onSubmit={participationForm.onSubmit}
           aria-labelledby={`${id}-participation-heading`}
@@ -170,6 +174,7 @@ export function SprintTaskPlanning({
               aria-invalid={Boolean(participationForm.error)}
               aria-describedby={participationForm.error ? `${id}-destination-error` : undefined}
               onChange={(event) => participationForm.onChange(event.currentTarget.value)}
+              onBlur={participationForm.onBlur}
             >
               <option value="">{c.backlog[lang]}</option>
               {participationForm.destinations.map((option) => (
