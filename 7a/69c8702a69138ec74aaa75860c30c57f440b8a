@@ -1,0 +1,61 @@
+scripts/unit/progress.test.mjs
+  s_772a91d22a5c5a::t_060c7836d0b0af 8,262-263,274
+  s_772a91d22a5c5a::t_3eadd880daad6a 250-257
+  s_772a91d22a5c5a::t_ad93d2a6ed6a9c 352-390
+  s_772a91d22a5c5a::t_21a28fc84bb2c1 9
+packages/contracts/test/input-properties.test.mjs
+  s_772a91d22a5c5a::t_2fa02e09279e8d 1,3-5
+  s_772a91d22a5c5a::t_3eadd880daad6a 2,6-94
+CHANGELOG.md
+  s_772a91d22a5c5a::t_b63315cbf3344b 7-10,15-16
+  s_772a91d22a5c5a::t_58c0c4de440b34 11-14
+docs/development/unit-coverage.md
+  s_772a91d22a5c5a::t_b63315cbf3344b 3-8,13
+  s_772a91d22a5c5a::t_58c0c4de440b34 9-12
+docs/development/progress.md
+  s_772a91d22a5c5a::t_b63315cbf3344b 3-6,10-12
+  s_772a91d22a5c5a::t_58c0c4de440b34 7-9
+docs/development/t38-testing-tooling.md
+  s_772a91d22a5c5a::t_0e8c8f08fad43d 103-111,124,126-155,157-162,164-172
+  s_772a91d22a5c5a::t_b63315cbf3344b 1-6,9-21,23-102,112-113,118-122
+  s_772a91d22a5c5a::t_58c0c4de440b34 7-8,22,114-117,123,125,156,163,173-198
+scripts/unit/tools/package.json
+  s_772a91d22a5c5a::t_060c7836d0b0af 13
+docs/development/t38-tooling-plan.md
+  s_772a91d22a5c5a::t_58c0c4de440b34 8-10
+  s_772a91d22a5c5a::t_b63315cbf3344b 3-7,11-12
+scripts/unit/baselines/api.json
+  s_3eaafd3639f963::t_f0572caf82eb28 1242
+scripts/unit/baselines/contracts.json
+  s_3eaafd3639f963::t_a3dabaa5fe1a90 591,602
+scripts/unit/baselines/prototype.json
+  s_3eaafd3639f963::t_a820c8cc90c121 346
+scripts/unit/baselines/web.json
+  s_3eaafd3639f963::t_2585418992a01d 1964,2005
+scripts/unit/tools/pnpm-lock.yaml
+  s_772a91d22a5c5a::t_2ddb9f6732cb4a 179-181,1011-1014,1559-1561,2892-2895,3494-3495
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7a69c8702a69138ec74aaa75860c30c57f440b8a",
+  "prompts": {},
+  "sessions": {
+    "s_3eaafd3639f963": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b404-75a6-7420-b1c8-5faf969954de",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    },
+    "s_772a91d22a5c5a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24713-7b8d-7ea1-b6e3-5b7192699d72",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
