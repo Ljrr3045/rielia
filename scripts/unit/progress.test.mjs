@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { syncBuiltinESMExports } from 'node:module';
+import { Buffer } from 'node:buffer';
 import { limits, scopes, webSuites } from './config.mjs';
 import {
   parentProgress,
@@ -245,11 +247,20 @@ test('review1 unregistered scope returns a fixed unavailable sentinel without fi
     new String('prototype'),
   ];
   try {
-    for (const name of ['lstatSync', 'realpathSync', 'fstatSync', 'readSync', 'openSync'])
+    for (const name of [
+      'lstatSync',
+      'readdirSync',
+      'realpathSync',
+      'fstatSync',
+      'readSync',
+      'openSync',
+    ])
       t.mock.method(fs, name, () => {
         filesystem++;
         throw new Error('Unregistered scope touched filesystem');
       });
+    // tree() imports named fs bindings; synchronize those as well as the default export.
+    syncBuiltinESMExports();
     for (const input of inputs) {
       const result = parent.read(input);
       assert.deepEqual(result, { status: 'unavailable', scope: 'unknown', reason: 'not-selected' });
@@ -260,6 +271,7 @@ test('review1 unregistered scope returns a fixed unavailable sentinel without fi
     assert.equal(userCode, 0);
   } finally {
     t.mock.restoreAll();
+    syncBuiltinESMExports();
   }
   assert.deepEqual(parent.read('prototype'), {
     status: 'unavailable',
@@ -337,6 +349,45 @@ function failureWithProgress(progress) {
   };
 }
 
+test('review2 path-bearing progress is rejected before failure packaging', (t) => {
+  const { directory, parent, file } = setup(t);
+  const progress = reporterProgress(directory, 'prototype');
+  t.after(() => progress.close());
+  progress.observe('test:dequeue', '/fixture/scripts/task-prototype.test.mjs', false);
+  const valid = parent.read('prototype');
+  assert.equal(valid.status, 'partial');
+  assert.deepEqual(parseProgress(JSON.stringify(valid)), valid);
+  const failure = failureWithProgress(valid);
+  write(directory, 'coverage/unit/failure.json', JSON.stringify(failure));
+  packageArtifacts(directory);
+  const output = path.join(directory, 'coverage/artifacts/failure.json');
+  assert.deepEqual(JSON.parse(fs.readFileSync(output)), failure);
+
+  // This raw, path-bearing snapshot must fail the schema before any publication.
+  const malformed = { ...valid, file: '/private/fixture/boundary-case.test.mjs' };
+  const text = JSON.stringify(malformed);
+  assert.ok(Buffer.byteLength(text) <= 512, 'Exercise schema rejection within the byte bound');
+  assert.throws(() => parseProgress(text), /progress schema/);
+  fs.writeFileSync(file, text);
+  assert.deepEqual(parent.read('prototype'), {
+    status: 'unavailable',
+    scope: 'prototype',
+    fileCount: 1,
+    reason: 'invalid',
+  });
+  const rejected = failureWithProgress(malformed);
+  assert.throws(() => validateFailure(rejected), /progress schema/);
+  write(directory, 'coverage/unit/failure.json', JSON.stringify(rejected));
+  assert.throws(() => packageArtifacts(directory), /progress schema/);
+  assert.equal(fs.existsSync(output), false, 'Malformed evidence must not be published');
+
+  fs.writeFileSync(file, JSON.stringify(valid));
+  assert.deepEqual(parent.read('prototype'), valid);
+  write(directory, 'coverage/unit/failure.json', JSON.stringify(failure));
+  packageArtifacts(directory);
+  assert.deepEqual(JSON.parse(fs.readFileSync(output)), failure);
+});
+
 for (const scope of scopes) {
   test(
     `review1 ${scope} inventory ceiling supports tree maximum plus maintained fixed entries`,
@@ -385,7 +436,6 @@ for (const scope of scopes) {
       );
       assert.deepEqual(packaged.progress, snapshot);
       assert.equal(packaged.firstFailure.reason, 'absolute-timeout');
-      assert.doesNotMatch(JSON.stringify(packaged), /fixture|boundary-|\.test\.mjs/);
     },
   );
 }

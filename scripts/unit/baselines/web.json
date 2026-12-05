@@ -1961,7 +1961,7 @@
       "apps/web/test/unit/identity-hook.test.mjs": "c9b0ae7bd603ab0e6cb375bb65106ff466bbfa46ebafa3803fdec0db6266ff2a",
       "apps/web/test/unit/identity-view.test.mjs": "5906ae34ba9b93abc070879303bebc326bc51853c6fb31366d4a03d8417d620a",
       "apps/web/test/unit/mutation-witness.mjs": "ad5ea2e60af38550c56dab4bd4cdcf33d4a8cd74319c02a311aacaa9501fc268",
-      "apps/web/test/unit/project-content-forms.test.mjs": "98dede10457592f2cb44425cb113dc842dc38efacb193211c6f63fb24d536101",
+      "apps/web/test/unit/project-content-forms.test.mjs": "e908e38c12b3a4cde24d9c52f3962874efd8c6b966ece5ae0e2e5438bb4211eb",
       "apps/web/test/unit/project-content-model.test.mjs": "ded751e8601f571d4536bdbeeb017752d5175e1723fbf7ee5bc7547423c2bd01",
       "apps/web/test/unit/project-dom-hooks.test.mjs": "fed7602ba90530cc2463794b6cf1beabfbada2704224cb30230f508faf756ed0",
       "apps/web/test/unit/project-hook-harness.mjs": "35a109eeb7959de6bd15b1d9fa7bf009851ecf3bf231aa44ac5ad23ae27638af",
@@ -2002,7 +2002,7 @@
       "scripts/unit/mirror-loader.mjs": "b3ef9e50e56ee2fa0079c794c044efbc6b953d75890b97889bc635e233d93115",
       "scripts/workspace-logic.test.mjs": "6c0ad6ff370cfc2b5053adc3d94597aa0fff411cda0cb301e06e04ff9c96a02d"
     },
-    "toolsLock": "47e2ac53aafa960f8bfdd01d8d228e524fa36c821499f028db4632221055ba9e"
+    "toolsLock": "4234c32d80843094fc926a954b06575182139393ed4f656b3ff8b7ce1c2b2099"
   },
   "scope": "web",
   "total": {

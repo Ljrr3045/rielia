@@ -1239,7 +1239,7 @@
       "apps/api/test/unit/workspace-receipts.test.mjs": "23561c4ceb6ac46fe6319d109a1b7054d35875021e81946eaf24bd76375c56e0",
       "scripts/unit/mirror-loader.mjs": "b3ef9e50e56ee2fa0079c794c044efbc6b953d75890b97889bc635e233d93115"
     },
-    "toolsLock": "47e2ac53aafa960f8bfdd01d8d228e524fa36c821499f028db4632221055ba9e"
+    "toolsLock": "4234c32d80843094fc926a954b06575182139393ed4f656b3ff8b7ce1c2b2099"
   },
   "scope": "api",
   "total": {

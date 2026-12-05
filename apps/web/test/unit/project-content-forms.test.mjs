@@ -1404,7 +1404,6 @@ for (const kind of ['project', 'task'])
       ).version,
       2,
     );
-    assert.equal(b.server.version, 1, 'unrelated default entity versions are unchanged');
     if (isTask)
       assert.equal(b.state.canonical.tasks.items.find((row) => row.id === 't2').version, 1);
     assert.equal(

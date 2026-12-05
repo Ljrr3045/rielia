@@ -1,5 +1,15 @@
 # Delivery progress and decisions
 
+## 2026-12-05 T38.5 test-tool evaluation and bounded adoption
+
+The [testing receipt](t38-testing-tooling.md) records the coordinator-released
+fast-check/three-assertion batch and the separately passing browser follow-up.
+RTL/browser remain outside maintained adoption. Root adopts only the exact four
+current provenance candidates; normal1,593/208 and17 local artifact payloads pass
+with measure-exact bytes. Publication/current-head CI/review remain pending. [PR83 final acceptance](https://github.com/Ljrr3045/rielia/pull/83#issuecomment-7441442232)
+accepts F10–F12, completing bounded acceptance for all18 F01–F12 templates; it
+supersedes their dated pending labels below. Full T38 and retained debts stay OPEN.
+
 ## 2026-12-05 F10–F12 discovery and sprint forms
 
 The [six-template receipt](t38-discovery-sprint-forms.md) records RHF ownership,
