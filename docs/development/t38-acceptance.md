@@ -1,5 +1,7 @@
 # T38 current acceptance, ownership and maintenance
 
+Delivery and final decision record: [PR85](https://github.com/Ljrr3045/rielia/pull/85).
+
 **Current local batch: READY FOR COORDINATOR REVIEW.** Current-head hosted CI,
 Kilo, final merge/exact-merge verification and full T38 acceptance remain pending.
 This is the current inventory for T38.1–6. Explicit final decisions below govern
@@ -24,15 +26,15 @@ own wire shape; backend services/policies retain authority, transactions,
 version/idempotency/replay and atomic activity/outbox. Runtime validation does not
 manufacture trusted principal context or replace SQL constraints.
 
-| HTTP / shared family | Current owner and bounded accepted evidence |
-| --- | --- |
-| H30–35 / G03 | `packages/contracts/src/sprint-schemas.ts`, API `projects/sprint-input.ts`; [PR58](https://github.com/Ljrr3045/rielia/pull/58#issuecomment-7120471111), [receipt](t38-sprint-schemas.md) |
-| H01–04/H55–66 / G01 | Contracts infrastructure/identity/principal/workspace schemas; API workspace input/service and identity/principal/readiness controllers; [PR59](https://github.com/Ljrr3045/rielia/pull/59#issuecomment-7122689772), [receipt](t38-workspace-schemas.md). Execution projection is informational, never WeakMap trust |
-| H05–22 / G02 | Contracts project/task input/output schemas; API `project-task-input.ts` and command/DTO/read owners; [PR60](https://github.com/Ljrr3045/rielia/pull/60#issuecomment-7125188276), [receipt](t38-project-task-schemas.md) |
-| H49–50 / G05 | Contracts discovery/event schemas; discovery service and SSE adapter; [PR61](https://github.com/Ljrr3045/rielia/pull/61#issuecomment-7147377623), [receipt](t38-discovery-event-schemas.md) |
-| H36–48 / G04 | Contracts collaboration input/output schemas; API collaboration service; [PR62](https://github.com/Ljrr3045/rielia/pull/62#issuecomment-7150139496), [receipt](t38-collaboration-schemas.md). Discriminator-only staging guards remain intentionally partial |
-| H27–29/H51–54 / G06 | Contracts task-planning input/output schemas; API task-planning/scope/start/history owners; [PR63](https://github.com/Ljrr3045/rielia/pull/63#issuecomment-7152173975), [receipt](t38-planning-schemas.md). Its documented historical compatibility remains qualified |
-| H23–26 / G07 | Contracts closure input/output schemas; API close/preview/closure owners; [PR64](https://github.com/Ljrr3045/rielia/pull/64#issuecomment-7175578830), [receipt](t38-closure-schemas.md). Null/backlog/planned destinations and correlated outcomes stay distinct |
+| HTTP / shared family | Current owner and bounded accepted evidence                                                                                                                                                                                                                                                                          |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| H30–35 / G03         | `packages/contracts/src/sprint-schemas.ts`, API `projects/sprint-input.ts`; [PR58](https://github.com/Ljrr3045/rielia/pull/58#issuecomment-7120471111), [receipt](t38-sprint-schemas.md)                                                                                                                             |
+| H01–04/H55–66 / G01  | Contracts infrastructure/identity/principal/workspace schemas; API workspace input/service and identity/principal/readiness controllers; [PR59](https://github.com/Ljrr3045/rielia/pull/59#issuecomment-7122689772), [receipt](t38-workspace-schemas.md). Execution projection is informational, never WeakMap trust |
+| H05–22 / G02         | Contracts project/task input/output schemas; API `project-task-input.ts` and command/DTO/read owners; [PR60](https://github.com/Ljrr3045/rielia/pull/60#issuecomment-7125188276), [receipt](t38-project-task-schemas.md)                                                                                             |
+| H49–50 / G05         | Contracts discovery/event schemas; discovery service and SSE adapter; [PR61](https://github.com/Ljrr3045/rielia/pull/61#issuecomment-7147377623), [receipt](t38-discovery-event-schemas.md)                                                                                                                          |
+| H36–48 / G04         | Contracts collaboration input/output schemas; API collaboration service; [PR62](https://github.com/Ljrr3045/rielia/pull/62#issuecomment-7150139496), [receipt](t38-collaboration-schemas.md). Discriminator-only staging guards remain intentionally partial                                                         |
+| H27–29/H51–54 / G06  | Contracts task-planning input/output schemas; API task-planning/scope/start/history owners; [PR63](https://github.com/Ljrr3045/rielia/pull/63#issuecomment-7152173975), [receipt](t38-planning-schemas.md). Its documented historical compatibility remains qualified                                                |
+| H23–26 / G07         | Contracts closure input/output schemas; API close/preview/closure owners; [PR64](https://github.com/Ljrr3045/rielia/pull/64#issuecomment-7175578830), [receipt](t38-closure-schemas.md). Null/backlog/planned destinations and correlated outcomes stay distinct                                                     |
 
 These rows cover all66 H IDs and seven G families (42 original public guard/parser
 entrypoints, not42 complete DTO validators). Public guard signatures delegate to
@@ -42,17 +44,17 @@ preserves original response objects/extras; strict input copies do not silently
 replace successful transport objects. Dense-array, scalar/provenance and other
 explicit family dispositions remain exactly those of the accepted receipts.
 
-| Backend-private boundary | Current owner / accepted decision |
-| --- | --- |
-| Workspace receipt JSON | `workspace.service.ts`; [PR66](https://github.com/Ljrr3045/rielia/pull/66#issuecomment-7208579762) |
-| Project/task receipt JSON | `project-task-mutation.ts`; PR66 |
-| Sprint metadata receipt JSON | `sprint-mutation.ts`; [PR65](https://github.com/Ljrr3045/rielia/pull/65#issuecomment-7206762092) |
-| Scope/start receipt JSON | `sprint-scope-mutation.ts`; PR65 |
-| Close receipt JSON | `sprint-close.ts`; PR65 |
-| Activity change filtering | `task-collaboration.service.ts`; PR66 |
-| Planning-history snapshots | `sprint-scope-read.ts`; PR66 |
-| Frozen outcome snapshots | `sprint-closure-read.ts`; PR66 |
-| Six opaque decoder owners | `project-task-read.ts`, `task-collaboration.service.ts`, `task-discovery.service.ts`, `sprint-read.ts`, `sprint-scope-read.ts`, `sprint-close-preview.ts`; PR66 |
+| Backend-private boundary     | Current owner / accepted decision                                                                                                                               |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Workspace receipt JSON       | `workspace.service.ts`; [PR66](https://github.com/Ljrr3045/rielia/pull/66#issuecomment-7208579762)                                                              |
+| Project/task receipt JSON    | `project-task-mutation.ts`; PR66                                                                                                                                |
+| Sprint metadata receipt JSON | `sprint-mutation.ts`; [PR65](https://github.com/Ljrr3045/rielia/pull/65#issuecomment-7206762092)                                                                |
+| Scope/start receipt JSON     | `sprint-scope-mutation.ts`; PR65                                                                                                                                |
+| Close receipt JSON           | `sprint-close.ts`; PR65                                                                                                                                         |
+| Activity change filtering    | `task-collaboration.service.ts`; PR66                                                                                                                           |
+| Planning-history snapshots   | `sprint-scope-read.ts`; PR66                                                                                                                                    |
+| Frozen outcome snapshots     | `sprint-closure-read.ts`; PR66                                                                                                                                  |
+| Six opaque decoder owners    | `project-task-read.ts`, `task-collaboration.service.ts`, `task-discovery.service.ts`, `sprint-read.ts`, `sprint-scope-read.ts`, `sprint-close-preview.ts`; PR66 |
 
 The [private-boundary receipt](t38-private-schemas.md) accounts for all eight JSON
 owners and six decoder files, including multiple variants in an owner. Public
@@ -60,17 +62,17 @@ schemas/private schemas are reused with the accepted corruption policy; current
 authority is rechecked before replay. Encodings, context/revision/hash binding,
 transaction handles and stored valid historical formats are not redefined here.
 
-| Config / tooling IDs | Current owner and disposition |
-| --- | --- |
-| C01 | API `identity/config.ts`: conditional/canonical provider/proxy/private values; [PR67](https://github.com/Ljrr3045/rielia/pull/67#issuecomment-7210974600), [runtime receipt](t38-runtime-schemas.md) |
-| C02–03 | API `runtime/config.ts`: exact local opt-in, DB pass-through and bounded Number(PORT) result; callers retain runtime/readiness/migration/HOST ownership; PR67 |
-| C04 | Web `lib/server/api-upstream.ts`: shared native URL construction, caller-specific staged failures; PR67. No added web Zod dependency |
-| C05 | MCP-local `config.ts`: staged raw/parsed-origin validation, HTTPS/numeric-loopback rules; PR67 |
-| C06 | Prisma tooling config pass-through deliberately excluded from schema replacement; tooling owns it, PR67 assessment |
-| C07–09 | API `runtime/diagnostic-schemas.ts`: command/payload/result/heartbeat shapes; CLI/worker keep ordering, status/output, clocks, signal/deadline and cleanup ownership; PR67 |
-| C10 | Typed build/package/TS configuration excluded from runtime Zod replacement; existing strict pins/patches/lifecycle/closure remain, plus the package-policy enforcement below |
-| C11 | Compose/Docker/operator templates excluded from Zod replacement; T04 owns default-disabled identity, migration-only storage writes and private configuration; PR67 assessment |
-| C12 | Quality/Git/index/commit, unit coverage/progress/budgets, artifacts, handoff and skill tooling keep their dedicated validators; PR67 assessment plus accepted PR76–80 safeguards and PR84 assertion repairs. New package-policy checks join existing quality CI |
+| Config / tooling IDs | Current owner and disposition                                                                                                                                                                                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C01                  | API `identity/config.ts`: conditional/canonical provider/proxy/private values; [PR67](https://github.com/Ljrr3045/rielia/pull/67#issuecomment-7210974600), [runtime receipt](t38-runtime-schemas.md)                                                            |
+| C02–03               | API `runtime/config.ts`: exact local opt-in, DB pass-through and bounded Number(PORT) result; callers retain runtime/readiness/migration/HOST ownership; PR67                                                                                                   |
+| C04                  | Web `lib/server/api-upstream.ts`: shared native URL construction, caller-specific staged failures; PR67. No added web Zod dependency                                                                                                                            |
+| C05                  | MCP-local `config.ts`: staged raw/parsed-origin validation, HTTPS/numeric-loopback rules; PR67                                                                                                                                                                  |
+| C06                  | Prisma tooling config pass-through deliberately excluded from schema replacement; tooling owns it, PR67 assessment                                                                                                                                              |
+| C07–09               | API `runtime/diagnostic-schemas.ts`: command/payload/result/heartbeat shapes; CLI/worker keep ordering, status/output, clocks, signal/deadline and cleanup ownership; PR67                                                                                      |
+| C10                  | Typed build/package/TS configuration excluded from runtime Zod replacement; existing strict pins/patches/lifecycle/closure remain, plus the package-policy enforcement below                                                                                    |
+| C11                  | Compose/Docker/operator templates excluded from Zod replacement; T04 owns default-disabled identity, migration-only storage writes and private configuration; PR67 assessment                                                                                   |
+| C12                  | Quality/Git/index/commit, unit coverage/progress/budgets, artifacts, handoff and skill tooling keep their dedicated validators; PR67 assessment plus accepted PR76–80 safeguards and PR84 assertion repairs. New package-policy checks join existing quality CI |
 
 PR67 acceptance is qualified incremental28-path review plus separate coordinator
 doc/baseline/artifact inspection, not a universal34-file line-review claim.
@@ -108,12 +110,12 @@ modules remain explicit exclusions with their existing owners.
 
 ## Query and editable fields
 
-| Resource family | Sole canonical owner / acceptance |
-| --- | --- |
+| Resource family                                                                                                                 | Sole canonical owner / acceptance                                                                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Sprint eleven resources: planning, sprints, sprint, target, task, scope, sprintHistory, taskHistory, preview, closure, outcomes | `sprint-query-owner.ts`; [PR72 planning/list/create](https://github.com/Ljrr3045/rielia/pull/72) and [PR73 remaining nine](https://github.com/Ljrr3045/rielia/pull/73), both explicit final body decisions; [receipt](t38-sprint-query.md) |
-| Workspace catalogue/detail/members/invitations | `workspace-query-owner.ts`; [PR74 final body decision](https://github.com/Ljrr3045/rielia/pull/74), [receipt](t38-workspace-query.md) |
-| Project/task/access/assignees, collaboration/reviews/relations/checklist/comments/history and discovery/page chains | `project-task-query-owner.ts` / `project-task-query-pages.ts`; [PR75 final body decision](https://github.com/Ljrr3045/rielia/pull/75), [receipt](t38-project-query.md) |
-| Identity verification / commands / location / SSE | Existing identity controller and hook, feature controllers/integration and single parent SSE lifetime; intentionally not a second canonical Query DTO store |
+| Workspace catalogue/detail/members/invitations                                                                                  | `workspace-query-owner.ts`; [PR74 final body decision](https://github.com/Ljrr3045/rielia/pull/74), [receipt](t38-workspace-query.md)                                                                                                      |
+| Project/task/access/assignees, collaboration/reviews/relations/checklist/comments/history and discovery/page chains             | `project-task-query-owner.ts` / `project-task-query-pages.ts`; [PR75 final body decision](https://github.com/Ljrr3045/rielia/pull/75), [receipt](t38-project-query.md)                                                                     |
+| Identity verification / commands / location / SSE                                                                               | Existing identity controller and hook, feature controllers/integration and single parent SSE lifetime; intentionally not a second canonical Query DTO store                                                                                |
 
 Each feature's private Query lifetime/epoch owns admitted DTO records and immutable
 page composition. Controllers retain selection, verification, status/revision
@@ -128,13 +130,13 @@ SSE hints invalidate/refetch authorized scope and stale preview; they are not DT
 or mutation-success authority. Retain original expiry and exact key/body/version
 on explicit unknown-outcome retry. No new key/refetch/form reset resubmits writes.
 
-| Form IDs / templates | Editable owner / accepted evidence |
-| --- | --- |
-| F01–03 /3 | Workspace entry, invitation, agent RHF stores; [PR80 final decision](https://github.com/Ljrr3045/rielia/pull/80), [receipt](t38-workspace-forms.md) |
-| F04 /1 | `use-project-form-owner.ts`; PR76/77 as retained by PR80's accepted F04 accounting; [receipt](t38-project-forms.md) |
-| F05–06 /3 | Task edit, quick and column RHF stores in `use-task-form-owner.ts`; [PR81](https://github.com/Ljrr3045/rielia/pull/81#issuecomment-7434627141), [receipt](t38-task-forms.md) |
-| F07–09 /5 | Independent checklist add/edit, comment add/edit and child title RHF stores; [PR82](https://github.com/Ljrr3045/rielia/pull/82#issuecomment-7439265040), [receipt](t38-collaboration-forms.md) |
-| F10–12 /6 | Discovery search/chooser, settings/shared sprint create-edit, estimate/participation RHF stores; [PR83](https://github.com/Ljrr3045/rielia/pull/83#issuecomment-7441442232), [receipt](t38-discovery-sprint-forms.md) |
+| Form IDs / templates | Editable owner / accepted evidence                                                                                                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F01–03 /3            | Workspace entry, invitation, agent RHF stores; [PR80 final decision](https://github.com/Ljrr3045/rielia/pull/80), [receipt](t38-workspace-forms.md)                                                                   |
+| F04 /1               | `use-project-form-owner.ts`; PR76/77 as retained by PR80's accepted F04 accounting; [receipt](t38-project-forms.md)                                                                                                   |
+| F05–06 /3            | Task edit, quick and column RHF stores in `use-task-form-owner.ts`; [PR81](https://github.com/Ljrr3045/rielia/pull/81#issuecomment-7434627141), [receipt](t38-task-forms.md)                                          |
+| F07–09 /5            | Independent checklist add/edit, comment add/edit and child title RHF stores; [PR82](https://github.com/Ljrr3045/rielia/pull/82#issuecomment-7439265040), [receipt](t38-collaboration-forms.md)                        |
+| F10–12 /6            | Discovery search/chooser, settings/shared sprint create-edit, estimate/participation RHF stores; [PR83](https://github.com/Ljrr3045/rielia/pull/83#issuecomment-7441442232), [receipt](t38-discovery-sprint-forms.md) |
 
 All18 count actual product form templates once, including reused create/edit.
 RHF owns values/defaults/dirty/touched/errors. Fieldless lifetime/version receipts
@@ -145,29 +147,29 @@ are not RHF omissions. No broad delete/refactor or presentation change is needed
 
 ## Practical maintained use
 
-* Validate unknown input with the existing named schema, for example
+- Validate unknown input with the existing named schema, for example
   `createProjectInputSchema.safeParse(payload)` from contracts; map unsuccessful
   parsing to the existing stable feature error, never raw issues/values. Keep
   allowlisted request keys, explicit omission/null/scalar rules, UTF-16/raw/trim
   behavior and date/correlation refinements. Use the named loose output guard
   before its caller's scope checks, preserving the admitted original object.
-* Change server reads through the existing Query owner's binding/read/invalidation
+- Change server reads through the existing Query owner's binding/read/invalidation
   API. Pass its signal into the existing typed transport; preserve captured epoch,
   scope, page-chain and post-await currentness checks. Do not add useState DTO
   mirrors, global Query clients, private-data SSR hydration or a second SSE owner.
-* Change editable fields through the mounted RHF owner's controlled methods.
+- Change editable fields through the mounted RHF owner's controlled methods.
   Reset only at the accepted explicit discard/context/rebase boundary. Submit a
   captured command once; explicit recovery reuses its exact key/body/versions.
   Pending/confirmed/failed/forbidden/unknown remain distinct.
-* Run `pnpm openapi:check` for canonical generation drift and `pnpm test:openapi`
+- Run `pnpm openapi:check` for canonical generation drift and `pnpm test:openapi`
   for schema/type/transport probes; edit maintained schemas/bindings, not generated
   declarations. The TS5 generator stays isolated from the TS6 application graph.
-* Run `pnpm unit:contracts` for the four fast-check properties or
+- Run `pnpm unit:contracts` for the four fast-check properties or
   `pnpm unit:coverage` for all canonical scopes. Seed381205/80 runs per property
   and native failure seed/path permit deterministic replay; preserve meaningful
   independent oracles. [PR84's receipt](t38-testing-tooling.md) retains the false
   Unicode shrink/replay witness and exact property command pattern.
-* Run `pnpm test:quality` (also in `pnpm check`/CI) for actual package-policy
+- Run `pnpm test:quality` (also in `pnpm check`/CI) for actual package-policy
   rejection, weakened controls, installed-tree refusal/restore and process cleanup,
   alongside all existing real hook/index/commit regressions. Frozen installs are
   explicit; hooks never invoke a package manager to install or repair state.
@@ -231,19 +233,19 @@ gate; local source/static inspection is not hosted runner evidence.
 
 ## Decisions, costs and retained debt
 
-| Candidate / maintained decision | Source-qualified cost/evidence |
-| --- | --- |
-| Zod4.6.7 / adopted shared and API-private schemas | Accepted PR57–67, receipts above; schema/type parity plus real PG/runtime/security remain required where affected |
-| Query/core5.108.4 / adopted three feature owners | PR72–75; initial planning/list/create observation +38,908raw/+11,768gzip9 browser bytes,30→31 JS files, not a universal latency claim; later receipt costs remain source-bound |
-| RHF7.92.0 / all18 forms | PR76/77/80–83; sole field ownership, controller recovery and qualified EN/ES/native evidence. Resolver7.0.8 remains unevaluated/deferred: existing schema/manual adapters retain parity; no second form store adopted |
-| Canonical OpenAPI / adopted isolated generator and typed native fetch | PR68–71; accepted packaging overhead1,621,219 bytes/four groups/S01 remains owned debt; generated refinements, one-way typing and absolute-only image/bundle observations stay qualified |
-| fast-check4.11.0/pure-rand8.4.2 / adopted isolated units | PR84 four properties; pilot install1.323s/test0.152s/78MB/logical1.6MB |
-| RTL16.3.3 / evaluated, deferred | PR84:2/2 plus negative assertion, TS6/attribution proof; convenience did not justify replacing safeguarded helper/singleton/provenance owner. Install6.371s/test3.053s/580MB/logical14.1MB |
-| Playwright1.65.1 + axe4.14.x / isolated compatibility, maintained graph/CI deferred | PR84 corrected one-case follow-up4.282s/381MB,6 clean scans and2 deliberate defects. Browser tools22.6MB/cache219.1MB; browser/helper install10.783s, fixture build8.811s/938MB/task output207.6MB. Darwin arm64 Chromium1255, one worker/retries0; prior failed aggregates remain |
-| MSW3.0.7 / deferred | Existing HTTP/boundary doubles retained; no demonstrated shared interception benefit warrants another maintained network owner/service-worker artifact |
-| Pino10.4.0 / evaluated, maintained deferral | [Diagnostics receipt](t38-safe-diagnostics.md): compatible finite adapter proof,13 packages/1.2MB; no deployable destination/access/retention/lifecycle policy selected. T15/T24 own future operational decision, not a universal Pino defect |
-| OTel API1.10.0 / retain existing pin; SDK0.301.2/HTTP instrumentation0.301.2/exporter deferred | API presence is not active telemetry; no collector/SaaS/credentials/deployment |
-| Existing deterministic units, real HTTP/PG/runtime and DOM helper / retained | PR84 accepted1,593/208,56 infrastructure,17 reports/3,602,522 bytes; exact unchanged-input reuse below, not newly rerun metrics |
+| Candidate / maintained decision                                                                | Source-qualified cost/evidence                                                                                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Zod4.6.7 / adopted shared and API-private schemas                                              | Accepted PR57–67, receipts above; schema/type parity plus real PG/runtime/security remain required where affected                                                                                                                                                                  |
+| Query/core5.108.4 / adopted three feature owners                                               | PR72–75; initial planning/list/create observation +38,908raw/+11,768gzip9 browser bytes,30→31 JS files, not a universal latency claim; later receipt costs remain source-bound                                                                                                     |
+| RHF7.92.0 / all18 forms                                                                        | PR76/77/80–83; sole field ownership, controller recovery and qualified EN/ES/native evidence. Resolver7.0.8 remains unevaluated/deferred: existing schema/manual adapters retain parity; no second form store adopted                                                              |
+| Canonical OpenAPI / adopted isolated generator and typed native fetch                          | PR68–71; accepted packaging overhead1,621,219 bytes/four groups/S01 remains owned debt; generated refinements, one-way typing and absolute-only image/bundle observations stay qualified                                                                                           |
+| fast-check4.11.0/pure-rand8.4.2 / adopted isolated units                                       | PR84 four properties; pilot install1.323s/test0.152s/78MB/logical1.6MB                                                                                                                                                                                                             |
+| RTL16.3.3 / evaluated, deferred                                                                | PR84:2/2 plus negative assertion, TS6/attribution proof; convenience did not justify replacing safeguarded helper/singleton/provenance owner. Install6.371s/test3.053s/580MB/logical14.1MB                                                                                         |
+| Playwright1.65.1 + axe4.14.x / isolated compatibility, maintained graph/CI deferred            | PR84 corrected one-case follow-up4.282s/381MB,6 clean scans and2 deliberate defects. Browser tools22.6MB/cache219.1MB; browser/helper install10.783s, fixture build8.811s/938MB/task output207.6MB. Darwin arm64 Chromium1255, one worker/retries0; prior failed aggregates remain |
+| MSW3.0.7 / deferred                                                                            | Existing HTTP/boundary doubles retained; no demonstrated shared interception benefit warrants another maintained network owner/service-worker artifact                                                                                                                             |
+| Pino10.4.0 / evaluated, maintained deferral                                                    | [Diagnostics receipt](t38-safe-diagnostics.md): compatible finite adapter proof,13 packages/1.2MB; no deployable destination/access/retention/lifecycle policy selected. T15/T24 own future operational decision, not a universal Pino defect                                      |
+| OTel API1.10.0 / retain existing pin; SDK0.301.2/HTTP instrumentation0.301.2/exporter deferred | API presence is not active telemetry; no collector/SaaS/credentials/deployment                                                                                                                                                                                                     |
+| Existing deterministic units, real HTTP/PG/runtime and DOM helper / retained                   | PR84 accepted1,593/208,56 infrastructure,17 reports/3,602,522 bytes; exact unchanged-input reuse below, not newly rerun metrics                                                                                                                                                    |
 
 Install/resource observations are single source/platform-qualified runs, with
 warm/cold distinctions in their linked receipts; logical sizes are not transfer

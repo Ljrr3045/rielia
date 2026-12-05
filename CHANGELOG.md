@@ -4,7 +4,8 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
-- Consolidate the [current T38 ownership/acceptance inventory](docs/development/t38-acceptance.md)
+- [PR85](https://github.com/Ljrr3045/rielia/pull/85) consolidates the
+  [current T38 ownership/acceptance inventory](docs/development/t38-acceptance.md)
   and qualified [safe-diagnostics deferral](docs/development/t38-safe-diagnostics.md).
   Persist the agreed strict age/missing-time/verify-error policy in all three
   pnpm graphs; add real local-registry, installed-state and cleanup witnesses to
