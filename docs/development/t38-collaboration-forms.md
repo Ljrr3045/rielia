@@ -5,14 +5,16 @@
 This bounded A38.4 production migration covers exactly five existing templates:
 F07 checklist add/edit, F08 comment add/edit and F09 child-task capture.
 The five forms and bounded section-retry, Discard and RHF subscription repairs
-are implemented and locally verified. Root independently adopts the exact web
+are implemented and locally verified. Root independently adopted the exact web
 baseline; normal1,559/208, all848 published/840 original comparisons,16 floors,
 infrastructure55/55 and17 sanitized local reports pass. Source/tests/builds remain
 frozen, with failed measures, genuine REDs and native/audit limits preserved below.
 
-Delivery is one complete local batch through both real Git hooks. The coordinator
-owns publication, current-head CI, native review and acceptance. Full T38 issue53,
-its six remaining F10–F12 templates and original-ticket acceptance remain open.
+[Draft PR82](https://github.com/Ljrr3045/rielia/pull/82) publishes the complete local
+batch, verified through both real Git hooks, plus its coordinator publication record.
+Current-head hosted CI, native Kilo review and coordinator acceptance remain pending.
+Full T38 issue53, its six remaining F10–F12 templates and original-ticket acceptance
+remain open. Historical gate snapshots below retain their original evidence and limits.
 
 The prerequisite [PR81 final acceptance](https://github.com/Ljrr3045/rielia/pull/81#issuecomment-7434627141)
 accepts F05/F06 at reviewed `f8bf8c3e`, merged `0ae3b02e`, with the same reviewed

@@ -40,9 +40,9 @@ Fifteen normal outputs are measure-exact; web raw JSON/LCOV have ten positive-on
 slots in one owner, with exact maps/masks/summaries/manifests/normalized LCOV and
 cause UNVERIFIED. Source/test/build/graph identities, the unchanged Prisma audit
 supplement and generated-fixture identity are reconciled. The complete local batch
-uses both real Git hooks; coordinator publication/current-head CI/review/acceptance
-remain separate. No adoption, final local gate or publication/
-review/acceptance is claimed.
+uses both real Git hooks. [Draft PR82](https://github.com/Ljrr3045/rielia/pull/82)
+publishes the bounded batch; numerical adoption and final local gates are complete.
+Current-head hosted CI, native Kilo review and coordinator acceptance remain pending.
 Six F10–F12 templates, full T38 and all named testing/toolchain/dependency/
 provider/native/authority/provenance/product/Cancel-Leave debts stay open.
 

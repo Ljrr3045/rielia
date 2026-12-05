@@ -4,7 +4,8 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
-- Migrate exactly five F07–F09 checklist/comment/child forms to independent RHF
+- [Draft PR82](https://github.com/Ljrr3045/rielia/pull/82) migrates exactly five
+  F07–F09 checklist/comment/child forms to independent RHF
   field stores under the existing task-form lifetime. Preserve captured versions,
   raw submitted bodies, exact unknown retries, memory-only recovery and guarded
   Return/Discard/focus. A coordinator-released correction makes inherited section
