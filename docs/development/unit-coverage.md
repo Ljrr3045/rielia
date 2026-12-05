@@ -1,5 +1,54 @@
 # T36 first unit and coverage delivery
 
+## 2026-12-04 PR80 review — reduced active-scope metadata bound
+
+At `bad1446be9d8d31d4f1e1e744d2efd890acd2949`, CI47448524763 passes all 26
+steps, including standard, 1,425/206 coverage/840 contexts/16 floors, infrastructure
+52, PostgreSQL, Docker and three audits. Native Kilo145449436496 completes SUCCESS
+with zero critical/warnings and **one suggestion**, not a formal approval.
+Root accepts [that finding](https://github.com/Ljrr3045/rielia/pull/80#discussion_r4807774873)
+and returns PR80 to Draft for this correction; these results belong to that
+reviewed predecessor, not the corrected head.
+
+The validator previously bounded a record's absolute limit using every selected
+scope's production maximum, including an active scope declaring a shorter limit.
+A single web scope could therefore report scope 120s/absolute 240s although no
+watchdog configuration produces that combination. The bound now uses the
+**declared active limit plus the production maximum of each other selected
+scope**. Single-scope absolute limits cannot exceed their declared scope limit;
+legitimate mixed reduced-clock records remain valid. Actual runtime deadlines,
+selected order, schema, cleanup and first-failure precedence are unchanged.
+
+Three focused regressions start from real watchdog snapshots, accept valid
+reduced single/multi-scope records and production-other-scope boundary controls,
+then change only the outer deadline and reported absolute limit. Web/API single
+scopes and both active indexes in a mixed selection require the specific watchdog
+metadata rejection; unrelated guards cannot supply a false positive. The old
+predicate records **RED 0/3** in 0.135s; the correction records **GREEN 3/3** in
+0.123s. **One official infrastructure run passes 55/55** in 8.257s, retaining
+all 52 existing cases. Initial lint then reports two unqualified `structuredClone`
+references in the new tests; explicit `globalThis` qualification passes lint and
+only the affected three witnesses rerun, **3/3** in 0.127s. The full-suite receipt
+predates that lint-only qualification; no second aggregate run conceals it.
+
+The ignored `apps/web/coverage/t38-workspace-forms-review-fix/` packet preserves
+RED/GREEN/official/final-focused receipts, lint failure, source hashes and frozen
+bindings. App/tests/build/providers/dependencies/all eight baselines and earlier
+sealed packets remain exact. No local full standard/build/normal/audit/install/
+PG/Docker replay occurs. The predecessor CI's 17 unit reports remain reference
+evidence: 15 raw matches to the local security run; two web reports have 44
+positive-only slots across five unrelated owners, with maps/masks/manifests/
+summaries/normalized LCOV exact and cause UNVERIFIED. No numerical waiver or new
+coverage validation is inferred.
+
+Changed-head CI/review, thread disposition, publication/merge and acceptance stay
+root-owned. Full T38 and 14 form templates remain open, alongside lower-severity
+dependencies, native/device/AT/provider/authority/provenance and user-omitted
+Cancel/Leave debt. PR75's fixture-constant nit and PR79's named filesystem import/
+readdir mutation witness and malformed path-bearing snapshot assertions remain
+T38.5 debt. The nonblocking pinned-pnpm-action Node20 metadata warning remains
+T38.6 maintenance debt; its pin is unchanged.
+
 ## 2026-12-04 PR80 cross-spawn 7.1.1 — adopted and validated
 
 CI47441954092 / validate145421684049 at `2938de6228e50f5be3957eb3d2bb8a7bf785dd62`

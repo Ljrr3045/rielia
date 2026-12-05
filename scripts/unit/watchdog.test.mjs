@@ -533,3 +533,106 @@ test(
     t.diagnostic(JSON.stringify({ witness: 'web-child', failure: result.failure }));
   },
 );
+
+function failureFromReducedScopeClock(selected, scopeMs, activeScope = selected[0]) {
+  let time = 0;
+  let latest;
+  const policy = scopeWatchdog(selected, { scopeMs, now: () => time });
+  const driver = stageDriver({
+    receive(message) {
+      latest = message;
+      return policy.receive(message);
+    },
+  });
+  driver.phase('build');
+  driver.command('build');
+  for (const scope of selected) {
+    driver.scope(scope);
+    if (scope === activeScope) break;
+  }
+  time = 10;
+  return {
+    status: 'failed',
+    phase: latest.phase,
+    diagnostics: [],
+    ...metadata,
+    exit: 1,
+    reason: 'exit',
+    elapsedMs: time,
+    deadlineMs: policy.absoluteMs,
+    ordinal: latest.ordinal,
+    totalElapsedMs: time,
+    stageElapsedMs: 1,
+    historyTruncated: false,
+    watchdog: policy.snapshot(),
+    progress: {
+      status: 'unavailable',
+      scope: activeScope,
+      fileCount: progressFiles(activeScope).length,
+      reason: 'not-observed',
+    },
+    firstFailure: {
+      origin: 'pipeline',
+      phase: latest.phase,
+      ordinal: latest.ordinal,
+      reason: 'exit',
+    },
+  };
+}
+
+for (const [scope, limit] of [
+  ['web', 120000],
+  ['api', 60000],
+])
+  test(`reduced ${scope} failure budget rejects an impossible single-scope absolute limit`, (t) => {
+    const valid = failureFromReducedScopeClock([scope], limit);
+    assert.deepEqual(validateFailure(valid), valid);
+    const forged = globalThis.structuredClone(valid);
+    forged.deadlineMs *= 2;
+    forged.watchdog.absoluteLimitMs *= 2;
+    t.diagnostic(
+      JSON.stringify({
+        scope,
+        declaredScope: limit,
+        validAbsolute: valid.deadlineMs,
+        forgedAbsolute: forged.deadlineMs,
+      }),
+    );
+    assert.throws(() => validateFailure(forged), {
+      code: 'ERR_ASSERTION',
+      message: 'Invalid artifact watchdog metadata',
+    });
+  });
+
+test('reduced multi-scope failure budgets retain valid snapshots and reject excess absolute time', (t) => {
+  for (const activeScope of ['api', 'web']) {
+    const reduced = failureFromReducedScopeClock(
+      ['api', 'web'],
+      { api: 60000, web: 120000 },
+      activeScope,
+    );
+    assert.deepEqual(validateFailure(reduced), reduced);
+    const boundary = failureFromReducedScopeClock(
+      ['api', 'web'],
+      activeScope === 'api' ? { api: 60000, web: 240000 } : { api: 120000, web: 120000 },
+      activeScope,
+    );
+    assert.deepEqual(validateFailure(boundary), boundary);
+    const forged = globalThis.structuredClone(boundary);
+    forged.deadlineMs++;
+    forged.watchdog.absoluteLimitMs++;
+    t.diagnostic(
+      JSON.stringify({
+        activeScope,
+        activeIndex: boundary.watchdog.activeScopeIndex,
+        declaredScope: boundary.watchdog.scopeLimitMs,
+        validAbsolute: boundary.deadlineMs,
+        forgedAbsolute: forged.deadlineMs,
+      }),
+    );
+    assert.throws(() => validateFailure(forged), {
+      code: 'ERR_ASSERTION',
+      message: 'Invalid artifact watchdog metadata',
+    });
+  }
+});

@@ -4,6 +4,18 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Correct PR80's valid Kilo suggestion: failure metadata now bounds absolute time
+  by its declared active scope plus production maxima for other selected scopes.
+  Runtime deadlines, order, schema, cleanup and failure precedence stay unchanged.
+  Three real-snapshot regressions record RED 0/3→GREEN 3/3; one official suite passes
+  55/55 with all 52 retained. A lint-only Node-global qualification then passes
+  affected 3/3/lint, with the earlier full-suite receipt explicitly qualified.
+  The [receipt](docs/development/unit-coverage.md#2026-12-04-pr80-review--reduced-active-scope-metadata-bound)
+  preserves predecessor CI26/26 and Kilo's one suggestion/zero critical/warnings,
+  not formal approval or review of the new head. All app/build/graph/baseline
+  bindings and existing form/T38/testing/native/dependency/Node20-metadata debts
+  remain; changed-head CI/review/acceptance stay root-owned.
+
 - Apply the bounded cross-spawn 7.1.1 security patch for GHSA-w3gc-668g-rf8f in
   existing root/unit overrides and lockfiles, preserving all other pins and policy.
   Strict frozen installs, registry/tarball/closure checks and root/unit/OpenAPI

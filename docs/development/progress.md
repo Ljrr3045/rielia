@@ -1,5 +1,22 @@
 # Delivery progress and decisions
 
+## 2026-12-04 PR80 — valid review suggestion corrected locally
+
+CI47448524763 passes 26/26 at `bad1446`; native Kilo145449436496 completes
+SUCCESS with zero critical/warnings and one suggestion, not formal approval.
+Root returns PR80 to Draft and accepts the
+[reduced-scope metadata correction](unit-coverage.md#2026-12-04-pr80-review--reduced-active-scope-metadata-bound):
+the absolute ceiling uses the declared active limit plus production maxima for
+other selected scopes, without changing runtime budgets or schema. Focused
+RED 0/3→GREEN 3/3 and one official 55/55 retain all 52 cases. A subsequent lint-only
+Node-global qualification passes lint and affected 3/3; the full-suite receipt is
+qualified accordingly, without an aggregate replay. All app/test/build/provider/
+dependency/baseline bindings and earlier packets stay exact. Full changed-head
+CI/review/root acceptance remain due; no local standard/normal/build/audit/install/
+PG/Docker replay. Fourteen forms/full T38, lower dependencies, PR75/PR79 testing,
+native/provider/authority/provenance/Cancel-Leave and nonblocking pinned-pnpm-action
+Node20 metadata/T38.6 maintenance debts remain open.
+
 ## 2026-12-04 PR80 — targeted cross-spawn security patch validated
 
 CI47441954092 at `2938de6` passes standard, normal 1,425/206, infrastructure 52,

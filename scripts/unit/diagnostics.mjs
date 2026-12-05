@@ -169,7 +169,11 @@ export function validateFailure(failure) {
         integer(budget.absoluteLimitMs) &&
         budget.absoluteLimitMs > 0 &&
         budget.absoluteLimitMs <=
-          Object.values(selectedBudgets).reduce((sum, limit) => sum + limit, 0) &&
+          Object.entries(selectedBudgets).reduce(
+            (sum, [scope, limit]) =>
+              sum + (scope === budget.activeScope ? budget.scopeLimitMs : limit),
+            0,
+          ) &&
         integer(budget.absoluteElapsedMs) &&
         budget.scopeElapsedMs <= budget.absoluteElapsedMs &&
         failure.deadlineMs === budget.absoluteLimitMs &&
