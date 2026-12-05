@@ -1,6 +1,6 @@
 # T38 maintained-boundary inventory
 
-## 2026-12-04 F05/F06 task forms — complete local batch, root publication pending
+## 2026-12-04 F05/F06 task forms — Draft PR81
 
 [PR80](https://github.com/Ljrr3045/rielia/pull/80) is ACCEPTED for F01–F03 and its
 bounded runner/security corrections: reviewed `9aa7b7e`, merged `49a0d107`, final
@@ -24,8 +24,9 @@ normal1,478/208 gate, official55/55 infrastructure and local sanitized17 reports
 have29 positive-only slots across4owners, maps/masks/summaries/manifests/normalized
 LCOV exact, cause UNVERIFIED. Historical failures/qualified evidence stay sealed.
 
-Root publication/current-head CI/review/acceptance remain pending; no PR URL or
-feature/full T38 acceptance is invented. F07–F12 eleven templates, full T38,
+[Draft PR81](https://github.com/Ljrr3045/rielia/pull/81) publishes the complete local batch from
+`3086f49`. Current-head CI, native Kilo review and coordinator acceptance remain
+pending; no feature or full T38 acceptance is claimed. F07–F12 eleven templates, full T38,
 PR75/PR79 testing, lower dependencies, T38.6 Node20/action pins, native/provider/
 authority/provenance and user-omitted cross-document Cancel/Leave debts remain OPEN.
 
@@ -759,8 +760,8 @@ presentation remains unchanged unless separately coordinated.
 | F02 `workspaces/workspace-invitations.tsx` | 1 | Accepted PR80 F02: recipient/role in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
 | F03 `workspaces/workspace-agents.tsx` | 1 | Accepted PR80 F03: name/role/custodian in RHF; same bounded [workspace form contract](t38-workspace-forms.md) |
 | F04 `projects/project-forms.tsx` | 1 | Accepted through PR76/PR77: sole RHF `use-project-form-owner.ts`; content hook retains modal/target orchestration, controller retains fieldless intent/immutable commands; dated [receipts](t38-project-forms.md) retain their source-qualified checks and debt |
-| F05 `projects/task-forms.tsx` | 2 | Task edit and quick capture; sole RHF task-form owner, fieldless controller intent; [current receipt](t38-task-forms.md), locally delivered/numerical adoption complete; root publication/CI/review/acceptance pending |
-| F06 `projects/task-board.tsx` | 1 | Status-column capture; independent RHF capture identity, fieldless controller intent; [current receipt](t38-task-forms.md), locally delivered/numerical adoption complete; root publication/CI/review/acceptance pending |
+| F05 `projects/task-forms.tsx` | 2 | Task edit and quick capture; sole RHF task-form owner, fieldless controller intent; [current receipt](t38-task-forms.md), locally delivered/numerical adoption complete; [Draft PR81](https://github.com/Ljrr3045/rielia/pull/81); CI/review/acceptance pending |
+| F06 `projects/task-board.tsx` | 1 | Status-column capture; independent RHF capture identity, fieldless controller intent; [current receipt](t38-task-forms.md), locally delivered/numerical adoption complete; [Draft PR81](https://github.com/Ljrr3045/rielia/pull/81); CI/review/acceptance pending |
 | F07 `projects/task-checklist.tsx` | 2 | Add/edit checklist item; collaboration draft/controller |
 | F08 `projects/task-comments.tsx` | 2 | Add/edit own comment; collaboration draft/controller |
 | F09 `projects/task-relations.tsx` | 1 | Child-task capture; collaboration draft/controller. Parent picker uses separate non-form controls/local selected ID |

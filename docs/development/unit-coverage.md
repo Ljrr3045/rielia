@@ -17,8 +17,9 @@ measure6 bytes; two web reports differ in29 positive-only slots across4owners.
 Maps/metadata/masks/summaries/manifests/normalized LCOV are exact, cause UNVERIFIED.
 Frozen inputs/build/native bindings and historical failed packets remain preserved.
 No runner/provider/deadline/source-selection/artifact/dependency policy changes.
-The three forms are delivered locally; root publication/CI/review/acceptance,
-F07–F12 eleven templates/full T38 and all previously owned debts stay open.
+The three forms are published in [Draft PR81](https://github.com/Ljrr3045/rielia/pull/81). Current-head CI, native Kilo
+review and coordinator acceptance remain pending. F07–F12 eleven templates,
+full T38 and all previously owned debts stay open.
 
 
 ## 2026-12-04 PR80 review — reduced active-scope metadata bound

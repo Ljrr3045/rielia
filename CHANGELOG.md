@@ -11,7 +11,8 @@ This records repository changes. No application version has been released.
   verification, captured surface/status Return recovery and native EN/ES focus
   parity; root adopts the corrected exact web baseline, and final normal coverage,
   infrastructure55/55 and local17-report packaging pass without upload.
-  Publication/current-head CI/review/acceptance remain root-owned and pending.
+  [Draft PR81](https://github.com/Ljrr3045/rielia/pull/81) is open; current-head CI, native Kilo review and coordinator
+  acceptance remain pending.
   PR80 F01–F03 and runner/security corrections
   are accepted at merge `49a0d107`, with final native Kilo and both CI runs passed.
   F04 remains accepted; eleven F07–F12 templates and full T38 remain open with all

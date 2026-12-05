@@ -1,6 +1,6 @@
 # T38 tool decisions and compatibility pilot
 
-## 2026-12-04 F05/F06 task forms — complete local batch, root publication pending
+## 2026-12-04 F05/F06 task forms — Draft PR81
 
 [PR80](https://github.com/Ljrr3045/rielia/pull/80) is ACCEPTED for F01–F03 and its
 bounded runner/security corrections: reviewed `9aa7b7e`, merged `49a0d107`, final
@@ -24,8 +24,9 @@ normal1,478/208 gate, official55/55 infrastructure and local sanitized17 reports
 have29 positive-only slots across4owners, maps/masks/summaries/manifests/normalized
 LCOV exact, cause UNVERIFIED. Historical failures/qualified evidence stay sealed.
 
-Root publication/current-head CI/review/acceptance remain pending; no PR URL or
-feature/full T38 acceptance is invented. F07–F12 eleven templates, full T38,
+[Draft PR81](https://github.com/Ljrr3045/rielia/pull/81) publishes the complete local batch from
+`3086f49`. Current-head CI, native Kilo review and coordinator acceptance remain
+pending; no feature or full T38 acceptance is claimed. F07–F12 eleven templates, full T38,
 PR75/PR79 testing, lower dependencies, T38.6 Node20/action pins, native/provider/
 authority/provenance and user-omitted cross-document Cancel/Leave debts remain OPEN.
 

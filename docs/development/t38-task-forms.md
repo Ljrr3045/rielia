@@ -4,7 +4,9 @@ Exactly three existing templates are implemented locally: F05 task edit and quic
 capture in `projects/task-forms.tsx`, and F06 status-column capture in
 `projects/task-board.tsx`. RHF7.92.0 owns their editable fields. Corrected local
 verification is complete; root adopted the exact replacement numerical baseline
-and the released normal gate/infrastructure/package pass. No feature acceptance, PR, publication or full T38 completion is claimed.
+and the released normal gate/infrastructure/package pass. [Draft PR81](https://github.com/Ljrr3045/rielia/pull/81) is
+open with implementation commit `3086f49`; current-head CI, native Kilo review
+and coordinator acceptance remain pending. Full T38 remains open.
 
 ## Scope and accepted context
 
