@@ -5,7 +5,9 @@ import {
   taskFormMatches,
   taskFormCommandMatches,
   type TaskFormIntent,
+  type CollaborationFormTarget,
 } from '../../lib/task-form-intent';
+import type { CollaborationFormBindings } from './task-collaboration-view';
 import { useProjectFormOwner, type ProjectFormOwnerPorts } from './use-project-form-owner';
 import { projectEditorMatches, type ProjectEditorIntent } from '../../lib/project-editor-intent';
 import type { Dispatch, SetStateAction, RefObject } from 'react';
@@ -44,7 +46,7 @@ export interface ProjectContentFormsPorts extends ProjectFormOwnerPorts, TaskFor
     receipt: ProjectCommandReceipt,
     editor: TaskFormIntent | null,
     selection?: ProjectTaskState['selection'],
-    command?: ProjectTaskCommand,
+    command?: ProjectTaskCommand | TaskCollaborationCommand,
   ) => boolean;
   projectEditor: ProjectTaskState['projectEditor'];
   getProjectCommandReceipt: () => ProjectCommandReceipt;
@@ -66,6 +68,7 @@ export interface ProjectContentFormsPorts extends ProjectFormOwnerPorts, TaskFor
   canRestoreProject: boolean;
   captureRef: RefObject<HTMLInputElement | null>;
   collaborationDraft: TaskCollaborationCommand | null;
+  collaboration: ProjectTaskState['collaboration'];
   discardDraft: () => boolean;
   dismissOutcome: () => void;
   draft: ProjectTaskCommand | null;
@@ -128,6 +131,7 @@ export function useProjectContentForms({
   canRestoreProject,
   captureRef,
   collaborationDraft,
+  collaboration,
   discardDraft,
   dismissOutcome,
   draft,
@@ -186,6 +190,46 @@ export function useProjectContentForms({
       : (taskView.filters.status ?? 'backlog');
   const columnCaptureOpen =
     selectedTaskOwner && taskOwner.kind === 'task-capture' && taskOwner.surface === 'column';
+
+  function canResumeCollaboration(owner: CollaborationFormTarget) {
+    if (
+      !taskFormMatches(owner, selection) ||
+      !task ||
+      task.archivedAt !== null ||
+      projectArchived ||
+      mutationPending !== null ||
+      status !== 'ready'
+    )
+      return false;
+    const slot =
+      owner.form === 'child'
+        ? collaboration.relations
+        : owner.form.startsWith('checklist')
+          ? collaboration.checklist
+          : collaboration.comments;
+    if (slot.status !== 'ready' || slot.stale || !slot.data) return false;
+    if (owner.form === 'child')
+      return (
+        collaboration.relations.data?.capabilities.canCreate === true &&
+        collaboration.relations.data.parent === null
+      );
+    if (owner.form === 'checklist-add')
+      return collaboration.checklist.data?.capabilities.canCreate === true;
+    if (owner.form === 'checklist-edit')
+      return (
+        collaboration.checklist.data?.capabilities.canEdit === true &&
+        collaboration.checklist.data.items.some(
+          (item) => item.id === owner.itemId && item.capabilities.canEdit,
+        )
+      );
+    if (owner.form === 'comment-add')
+      return collaboration.comments.data?.capabilities.canCreate === true;
+    return (
+      collaboration.comments.data?.items.some(
+        (item) => item.id === owner.commentId && item.capabilities.canEdit,
+      ) === true
+    );
+  }
 
   useEffect(() => {
     // Masked projections cannot authorize retirement of a retained capture.
@@ -321,24 +365,26 @@ export function useProjectContentForms({
   }
 
   const canResumeDraft =
-    draft !== null
-      ? canResume(draft) &&
-        ((draft.type === 'edit-task' || draft.type === 'create-task') && taskOwner
-          ? taskFormCommandMatches(taskOwner, draft)
-          : true) &&
-        (draft.type !== 'create-project' && draft.type !== 'edit-project'
-          ? true
-          : projectCommandOwner(draft) !== null)
-      : taskForm !== null
-        ? taskFormMatches(taskForm, selection) &&
-          mutationPending === null &&
-          (taskForm.kind === 'task-capture'
-            ? canCapture
-            : task?.capabilities.canEdit === true && task.archivedAt === null && !projectArchived)
-        : projectEditor !== null &&
-          projectEditorMatches(projectEditor, selection) &&
-          mutationPending === null &&
-          (projectEditor.kind === 'project-create' ? canCreateProject : canEditProject);
+    taskOwner?.kind === 'collaboration'
+      ? canResumeCollaboration(taskOwner)
+      : draft !== null
+        ? canResume(draft) &&
+          ((draft.type === 'edit-task' || draft.type === 'create-task') && taskOwner
+            ? taskFormCommandMatches(taskOwner, draft)
+            : true) &&
+          (draft.type !== 'create-project' && draft.type !== 'edit-project'
+            ? true
+            : projectCommandOwner(draft) !== null)
+        : taskForm !== null
+          ? taskFormMatches(taskForm, selection) &&
+            mutationPending === null &&
+            (taskForm.kind === 'task-capture'
+              ? canCapture
+              : task?.capabilities.canEdit === true && task.archivedAt === null && !projectArchived)
+          : projectEditor !== null &&
+            projectEditorMatches(projectEditor, selection) &&
+            mutationPending === null &&
+            (projectEditor.kind === 'project-create' ? canCreateProject : canEditProject);
   const formResource =
     form?.kind === 'project-create'
       ? resources?.projects
@@ -358,6 +404,10 @@ export function useProjectContentForms({
     );
 
   function resumeDraft(command: ProjectTaskCommand) {
+    if (taskOwner?.kind === 'collaboration') {
+      resumeCollaboration();
+      return;
+    }
     // canResume requires the selected authoritative project for edit-project.
     if (!projectCallbackCurrent() || !canResume(command)) return;
     if (command.type === 'create-project' || command.type === 'edit-project') {
@@ -459,7 +509,10 @@ export function useProjectContentForms({
     );
   }
 
-  function projectCallbackCurrent(atSelection = false) {
+  function projectCallbackCurrent(
+    atSelection = false,
+    controllerCommand?: TaskCollaborationCommand,
+  ) {
     const editor = projectFields.getEditor();
     return (
       projectFields.callbackCurrent() &&
@@ -468,6 +521,7 @@ export function useProjectContentForms({
         taskReceipt,
         taskOwner,
         atSelection || (taskOwner === null && editor === null) ? selection : undefined,
+        controllerCommand,
       ) &&
       projectCommandCurrent(
         commandReceipt,
@@ -876,7 +930,7 @@ export function useProjectContentForms({
     if (!projectCallbackCurrent()) return;
     const accepted = rebaseDraft();
     if ((form?.kind === 'project-edit' || form?.kind === 'project-create') && !accepted) return;
-    if (accepted && (accepted.kind === 'task-edit' || accepted.kind === 'task-capture')) {
+    if (accepted && accepted.kind !== 'project-edit' && accepted.kind !== 'project-create') {
       taskFieldsOwner.rebase(accepted);
       if (accepted.kind === 'task-edit')
         setForm({
@@ -915,7 +969,14 @@ export function useProjectContentForms({
   }
 
   function discardCurrentDraft() {
-    if (!projectCallbackCurrent() || !discardDraft()) return;
+    if (
+      !projectCallbackCurrent(
+        false,
+        taskOwner === null ? (collaborationDraft ?? undefined) : undefined,
+      ) ||
+      !discardDraft()
+    )
+      return;
     const hadForm = form !== null;
     if (hadForm) dismissFocusPendingRef.current = true;
     else focusDismissedSurface(false);
@@ -979,6 +1040,10 @@ export function useProjectContentForms({
 
   function resumeCurrentDraft() {
     if (!projectCallbackCurrent()) return;
+    if (taskOwner?.kind === 'collaboration') {
+      resumeCollaboration();
+      return;
+    }
     if (
       taskOwner?.kind === 'task-capture' &&
       (taskView.layout !== (taskOwner.surface === 'column' ? 'board' : 'list') ||
@@ -1034,7 +1099,130 @@ export function useProjectContentForms({
     if (commandMatches(draft, selection)) resumeDraft(draft);
     else handleReturnToDraft();
   }
+  function focusCollaboration(owner: Extract<TaskFormIntent, { kind: 'collaboration' }>) {
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (!projectCallbackCurrent(true) || !taskFormCurrent(owner)) return;
+        const id =
+          owner.form === 'checklist-add'
+            ? 'collab-checklist-add'
+            : owner.form === 'checklist-edit'
+              ? `checklist-edit-${owner.itemId}`
+              : owner.form === 'comment-add'
+                ? 'collab-comment-body'
+                : owner.form === 'comment-edit'
+                  ? `comment-edit-${owner.commentId}`
+                  : 'collab-child-title';
+        const field = document.getElementById(id);
+        const target = field?.matches(':disabled') ? field.closest('form') : field;
+        target?.focus();
+      }),
+    );
+  }
+  function resumeCollaboration() {
+    if (!projectCallbackCurrent() || taskOwner?.kind !== 'collaboration') return;
+    if (!taskFormMatches(taskOwner, selection)) {
+      handleReturnToDraft();
+      return;
+    }
+    if (canResumeCollaboration(taskOwner)) focusCollaboration(taskOwner);
+  }
+  const collaborationForm: CollaborationFormBindings = {
+    retained: taskOwner?.kind === 'collaboration',
+    active: taskForm?.kind === 'collaboration',
+    editor: taskFieldsOwner.collaboration?.editor ?? null,
+    value: taskFieldsOwner.collaboration?.value ?? '',
+    invalid: !!taskFieldsOwner.collaboration?.state.errors.value,
+    begin(target, raw) {
+      if (projectCallbackCurrent(true) && !blocked) taskFieldsOwner.beginCollaboration(target, raw);
+    },
+    change(target, raw) {
+      if (projectCallbackCurrent(true) && !blocked)
+        taskFieldsOwner.changeCollaboration(target, raw);
+    },
+    blur: taskFieldsOwner.collaborationBlur,
+    submit(target) {
+      if (!projectCallbackCurrent(true) || blocked || !canResumeCollaboration(target)) return;
+      const snapshot = taskFieldsOwner.validateCollaboration(target);
+      if (!snapshot) return;
+      const { editor, value } = snapshot;
+      const scope = {
+        workspaceId: editor.workspaceId,
+        projectId: editor.projectId,
+        taskId: editor.taskId,
+        expectedVersion: editor.version,
+      };
+      const command: ProjectCommand =
+        editor.form === 'child'
+          ? {
+              type: 'create-task',
+              workspaceId: editor.workspaceId,
+              projectId: editor.projectId,
+              fields: {
+                title: value,
+                parentTaskId: editor.taskId,
+                expectedParentVersion: editor.version,
+              },
+            }
+          : editor.form === 'checklist-add'
+            ? { type: 'add-checklist-item', ...scope, text: value, beforeItemId: null }
+            : editor.form === 'checklist-edit'
+              ? { type: 'edit-checklist-item', ...scope, itemId: editor.itemId, text: value }
+              : editor.form === 'comment-add'
+                ? { type: 'add-comment', ...scope, body: value }
+                : {
+                    type: 'edit-comment',
+                    ...scope,
+                    commentId: editor.commentId,
+                    expectedCommentVersion: editor.commentVersion,
+                    body: value,
+                  };
+      if (!stage(command, editor)) return;
+      lastOutcomeSourceRef.current = 'collaboration';
+      void submit();
+    },
+    discard() {
+      if (!projectCallbackCurrent() || taskOwner?.kind !== 'collaboration' || !discardDraft())
+        return;
+      const receipt = getTaskFormReceipt();
+      const owner = taskOwner;
+      requestAnimationFrame(() => {
+        if (!taskFormCallbackCurrent(receipt, null, selection)) return;
+        const opener =
+          owner.form === 'checklist-edit'
+            ? document.querySelector<HTMLElement>(`[data-checklist-edit="${owner.itemId}"]`)
+            : owner.form === 'comment-edit'
+              ? document.querySelector<HTMLElement>(`[data-comment-edit="${owner.commentId}"]`)
+              : null;
+        const heading = document.getElementById(
+          owner.form.startsWith('checklist')
+            ? 'collab-checklist-heading'
+            : owner.form.startsWith('comment')
+              ? 'collab-comments-heading'
+              : 'collab-relations-heading',
+        );
+        (opener ?? heading)?.focus();
+      });
+    },
+    returnToForm: resumeCollaboration,
+    rebase() {
+      if (!projectCallbackCurrent() || taskOwner?.kind !== 'collaboration') return;
+      const accepted = rebaseDraft();
+      if (accepted?.kind === 'collaboration') taskFieldsOwner.rebase(accepted);
+    },
+  };
   return {
+    collaborationForm,
+    stageCollaborationCommand(command: ProjectCommand) {
+      if (
+        !projectCallbackCurrent(true) ||
+        blocked ||
+        (taskOwner && !taskFieldsOwner.releasePristine())
+      )
+        return false;
+      return stage(command);
+    },
+    collaborationFormState: taskFieldsOwner.collaboration?.state ?? null,
     confirmClose,
     canResumeDraft,
     formAuthorized: memoryVisible && formAuthorized,
@@ -1048,7 +1236,7 @@ export function useProjectContentForms({
     taskValue: memoryVisible ? taskValue : emptyTask,
     taskFieldBlur: taskFieldsOwner.blur,
     taskError: taskFieldsOwner.error,
-    taskFormState: taskFieldsOwner.state,
+    taskFormState: taskOwner?.kind === 'collaboration' ? null : taskFieldsOwner.state,
     captureTitle: memoryVisible ? captureTitle : '',
     captureStatus,
     columnCaptureOpen: memoryVisible && columnCaptureOpen,

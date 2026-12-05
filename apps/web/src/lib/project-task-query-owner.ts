@@ -22,6 +22,7 @@ import {
   type TaskStatus,
   type TaskInvalidation,
   type TaskCollaborationPages,
+  type CollaborationCollection,
 } from '@rielia/contracts';
 import { createClientQueryResource, type ClientQueryResource } from './client-query-resource.ts';
 import { freezeSprintValue } from './sprint-client-state.ts';
@@ -509,7 +510,14 @@ export function createProjectTaskQueryOwner(options: {
     },
     readColumn: (status: TaskStatus, more = false) => columns[status].read(more),
     readNext: (
-      name: 'workspaces' | 'members' | 'projects' | 'tasks' | 'projectAccess' | 'assignees',
+      name:
+        | 'workspaces'
+        | 'members'
+        | 'projects'
+        | 'tasks'
+        | 'projectAccess'
+        | 'assignees'
+        | CollaborationCollection,
     ) => slots[name].readNext(),
     readColumnNext: (status: TaskStatus) => columns[status].readNext(),
   };

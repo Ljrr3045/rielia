@@ -1,13 +1,21 @@
 # T38.4b task form ownership
 
-Exactly three existing templates are implemented locally: F05 task edit and quick
-capture in `projects/task-forms.tsx`, and F06 status-column capture in
-`projects/task-board.tsx`. RHF7.92.0 remains their sole editable field owner.
-[Draft PR81](https://github.com/Ljrr3045/rielia/pull/81) has completed round2
-feedback at `5120517`. This bounded batch corrects its one valid suggestion;
-the seven round1 fixes and their qualified evidence remain preserved below.
-Changed-head publication, CI, review, thread disposition and coordinator
-acceptance remain pending. Full T38 remains open.
+Exactly three existing F05/F06 templates are **ACCEPTED** in
+[PR81's final decision](https://github.com/Ljrr3045/rielia/pull/81#issuecomment-7434627141):
+reviewed `f8bf8c3ef2137592398958a3a0692a023c3c2336`, merged
+`0ae3b02e7d4ee66e665194b6b00ff57a5449cd52`, identical reviewed tree
+`42b16d82f2431233df5f1c1f778facf8baf31de4`. Reviewed-head CI47494419381 and
+exact-merge CI47496069467 each pass26/26. Native Kilo145597624858 (app2193792)
+reports No Issues Found / Merge, with all eight earlier findings resolved in its
+incremental review chain. No formal GitHub APPROVED is claimed; author/merge
+actor Ljrr3045 used only the configured own-PR ownership exception.
+
+RHF7.92.0 remains the sole field owner for task edit/quick capture in
+`projects/task-forms.tsx` and status-column capture in `projects/task-board.tsx`.
+The accepted worktree was removed through Orca after preserving evidence.
+The dated local/review receipts below retain their original qualifications.
+The next bounded [F07–F09 collaboration migration](t38-collaboration-forms.md)
+does not accept full T38 or the six remaining F10–F12 templates.
 
 ## PR81 round2 empty-list action eligibility
 

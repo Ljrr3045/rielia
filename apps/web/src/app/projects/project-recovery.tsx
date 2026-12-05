@@ -413,6 +413,19 @@ export function createProjectRecoveryView({
     form === null &&
     retryTarget === null &&
     !draftVisibleInCapture &&
+    !(
+      taskForm?.kind === 'collaboration' &&
+      taskForm.form !== 'checklist-add' &&
+      taskForm.form !== 'child' &&
+      draftGuard.atTarget &&
+      canResumeDraft
+    ) &&
+    !(
+      taskForm?.kind === 'collaboration' &&
+      (collaborationDraft !== null ||
+        collaborationRetryTarget !== null ||
+        draft?.type === 'create-task')
+    ) &&
     outcome !== 'forbidden';
 
   const taskFeedbackId =
@@ -1338,7 +1351,8 @@ export function createProjectRecoveryView({
               <button
                 className={styles.secondary}
                 onClick={() => {
-                  if (collabGlobalParentId !== null) void selectTask(collabGlobalParentId);
+                  if (taskForm?.kind === 'collaboration') resumeCurrentDraft();
+                  else if (collabGlobalParentId !== null) void selectTask(collabGlobalParentId);
                   else void returnToDraft();
                 }}
                 type="button"

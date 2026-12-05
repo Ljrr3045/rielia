@@ -4,6 +4,47 @@ This records repository changes. No application version has been released.
 
 ## Unreleased
 
+- Correct [PR82's child-title validation finding](https://github.com/Ljrr3045/rielia/pull/82#discussion_r4811026362)
+  by including child capture in the existing raw CR/LF/TAB/NUL guard. Invalid input
+  stays in RHF with field feedback and zero staging/POST; correction clears the
+  error and submits one unchanged parent/version-bound command. Two genuine
+  RED→GREEN regressions,129 affected cases, format/lint/types, one final web build
+  and bounded EN1440/ES390 native checks pass. One frozen built measure passes
+  1,561/208, all848 current/840 original comparisons and16 floors. Root adopts the
+  exact54,538-byte `516dce1a…` baseline; released normal1,561/208,
+  infrastructure55/55 and local17-report/3,568,974-byte artifacts pass without upload.
+  Two nonzero raw counter differences retain exact maps/masks/summaries/manifests
+  and normalized LCOV with frozen source/build identities; cause UNVERIFIED.
+  Adoption/final local gates are complete, with both actual hooks for the complete
+  corrective Draft commit; changed-head publication/CI/review/acceptance stay pending, and full
+  acceptance and all named debts remain open in the
+  [collaboration receipt](docs/development/t38-collaboration-forms.md).
+
+- [Draft PR82](https://github.com/Ljrr3045/rielia/pull/82) migrates exactly five
+  F07–F09 checklist/comment/child forms to independent RHF
+  field stores under the existing task-form lifetime. Preserve captured versions,
+  raw submitted bodies, exact unknown retries, memory-only recovery and guarded
+  Return/Discard/focus. A coordinator-released correction makes inherited section
+  Retry reuse existing Query root/append recovery. The [collaboration receipt](docs/development/t38-collaboration-forms.md)
+  records bounded local checks/build/native evidence and the first canonical
+  1,547/208 measure: all16 floors pass, but13 published and one original owner
+  comparisons fail. The sealed proposal is NOT ADOPTABLE; a bounded test-only
+  repair exposes and preserves two genuine non-form Discard RED witnesses. The
+  separately released two-owner repair passes focused/461 affected checks,
+  replacement build and bounded native recovery with two exact rejected writes;
+  the changed-input measure passes1,559/208 and16 floors but retains one published
+  branch-uncovered miss. The54,538-byte candidate is NOT ADOPTABLE; a one-test
+  same-event handoff witness is released and reproduces an RHF dirty-state defect.
+  The released public subscription repair passes127 owner/composition cases,
+  affected checks, one replacement build and bounded native first-input/recovery.
+  The final built measure passes1,559/208, all848 published/840 original comparisons
+  and16 floors. Root adopts only the exact54,538-byte web baseline; released normal
+  1,559/208, infrastructure55 and local17-report/3,568,814-byte packaging pass.
+  Ten positive-only raw counter variations remain qualified with exact covered
+  masks; seven other baselines/floors and frozen source/build identities stay exact.
+  Audit supplements and all native/deferred limits remain explicit. PR81 F05/F06 is accepted under its
+  linked final decision; full T38, six F10–F12 templates and named debts stay open.
+
 - Correct PR81 round2's inert empty and filtered-empty Create task actions while
   a typed column capture is retained. The quick field and both actions share
   eligibility; Return preserves raw state/status/focus, and Discard restores usable
@@ -41,7 +82,6 @@ This records repository changes. No application version has been released.
   are accepted at merge `49a0d107`, with final native Kilo and both CI runs passed.
   F04 remains accepted; eleven F07–F12 templates and full T38 remain open with all
   named testing, dependency, native/provider/authority/provenance and Cancel/Leave debt.
-
 
 - Correct PR80's valid Kilo suggestion: failure metadata now bounds absolute time
   by its declared active scope plus production maxima for other selected scopes.
@@ -157,7 +197,6 @@ This records repository changes. No application version has been released.
   records 44 positive-only web counter variations with cause UNVERIFIED and four
   toolsLock-only manifests, with 17 byte-bound packaged payloads; root adoption and
   final normal gated CI remain pending, without repeated broader checks or T38 acceptance.
-
 
 - Add bounded T38.5 runner diagnostics/T38.6 capacity: compact validated summaries,
   visible failing details, private UTF-8-safe failure prefixes, stage/timing metadata
@@ -544,7 +583,6 @@ This records repository changes. No application version has been released.
   Configuration and later T38 tools
   remain separately scoped; full T38 is open.
 
-
 - Record [T38.2g acceptance/delivery in PR64](https://github.com/Ljrr3045/rielia/pull/64#issuecomment-7175578830),
   reviewed `9886fb2a`, merged `541ac5de`, with reviewed/exact-merge CI, native
   Kilo and settled checkout cleanup. Implement the released
@@ -611,7 +649,6 @@ This records repository changes. No application version has been released.
   owned cleanup pass. Original failures and resumed-sequence/MCP correction remain;
   current-head review/acceptance and inherited limits stay open.
 
-
 - Record [T38.2d acceptance/delivery in PR61](https://github.com/Ljrr3045/rielia/pull/61#issuecomment-7147377623),
   reviewed `09d257a5`, merged `0a2cb115`, with reviewed/exact-merge CI, native Kilo
   retry and settled clean-worktree cleanup; retain insufficient-credit and dated
@@ -677,7 +714,6 @@ This records repository changes. No application version has been released.
   governs its final state while dated local receipts remain unchanged. Full
   T38.2/T38 stay open; configuration/private JSON and other families retain
   explicit owners.
-
 
 - Record [T38.2a acceptance in PR58](https://github.com/Ljrr3045/rielia/pull/58#issuecomment-7120471111)
   at reviewed `5e2671bd`, merge `e1ebe3ac`, with reviewed/exact-merge CI and native
@@ -1051,6 +1087,7 @@ This records repository changes. No application version has been released.
   ancestry integration remain pending. Earlier checkpoint statements below retain
   their historical status. Prior native images are before-change references;
   source checks/hooks are not rendered, persisted or complete T37.5 acceptance.
+
 ### T37.4 project/task presentation and recovery — [Draft PR #48](https://github.com/Ljrr3045/rielia/pull/48)
 
 - Correct round2 focus ownership when task detail and form both have dialog roles:
@@ -1075,7 +1112,6 @@ This records repository changes. No application version has been released.
   execute in real units; retain actual unexecuted AST denominators and all gate
   rejection witnesses. One targeted 20-case run passes using exact-head CI reports,
   with unchanged application source/tests and all eight baselines.
-
 
 ### T37.4 bounded project/task recovery
 

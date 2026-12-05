@@ -69,6 +69,8 @@ export function commandMatches(
   if (command.workspaceId !== selection.workspaceId) return false;
   if (!('projectId' in command)) return true;
   if (command.projectId !== selection.projectId) return false;
+  if (command.type === 'create-task' && command.fields.parentTaskId !== undefined)
+    return command.fields.parentTaskId === selection.taskId;
   if ('taskId' in command) return command.taskId === selection.taskId;
   return true;
 }

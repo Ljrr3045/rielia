@@ -10,7 +10,7 @@ import { TaskComments } from './task-comments';
 import { TaskDescription } from './task-description';
 import { TaskHistory } from './task-history';
 import { TaskRelations } from './task-relations';
-import type { TaskCollaborationPort } from './task-collaboration-view';
+import type { TaskCollaborationPort, CollaborationFormBindings } from './task-collaboration-view';
 import styles from './projects.module.css';
 
 type SuccessKind = 'comment' | 'commentEdit' | 'checklist' | 'parent' | 'child' | null;
@@ -43,6 +43,7 @@ function kindForCommand(command: ProjectCommand | null): SuccessKind {
 
 export function TaskCollaboration({
   hook,
+  forms,
   onDiscard,
   onReloadConflict,
   onRetry,
@@ -53,6 +54,7 @@ export function TaskCollaboration({
   task,
 }: {
   hook: TaskCollaborationPort;
+  forms: CollaborationFormBindings;
   onDiscard: () => void;
   onReloadConflict: () => void;
   onRetry: () => void;
@@ -112,6 +114,10 @@ export function TaskCollaboration({
   }
 
   function returnToDraftContext() {
+    if (forms.retained) {
+      forms.returnToForm();
+      return;
+    }
     const parentId =
       anyChildDraft?.fields.parentTaskId ?? anyChildRetry?.fields.parentTaskId ?? null;
     if (parentId !== null) {
@@ -122,9 +128,26 @@ export function TaskCollaboration({
   }
 
   function discardAndRefresh() {
-    onDiscard();
+    discard();
     void hook.refresh();
   }
+  const discard = forms.retained ? forms.discard : onDiscard;
+  const formBindings: CollaborationFormBindings = {
+    ...forms,
+    submit(target) {
+      setSuccessKind(
+        target.form === 'child'
+          ? 'child'
+          : target.form === 'comment-add'
+            ? 'comment'
+            : target.form === 'comment-edit'
+              ? 'commentEdit'
+              : 'checklist',
+      );
+      forms.submit(target);
+    },
+  };
+  const rebase = forms.editor ? forms.rebase : hook.rebaseDraft;
 
   function reviewConflict() {
     onReloadConflict();
@@ -212,7 +235,7 @@ export function TaskCollaboration({
           </div>
           <div className={styles.collabRowActions}>
             {canRebase() && (
-              <button className={styles.secondary} onClick={() => hook.rebaseDraft()} type="button">
+              <button className={styles.secondary} onClick={rebase} type="button">
                 {copy.collaboration.conflictKeep[lang]}
               </button>
             )}
@@ -266,7 +289,7 @@ export function TaskCollaboration({
           </p>
           <div className={styles.collabRowActions}>
             {canRebase() && (
-              <button className={styles.secondary} onClick={() => hook.rebaseDraft()} type="button">
+              <button className={styles.secondary} onClick={rebase} type="button">
                 {copy.collaboration.conflictKeepChange[lang]}
               </button>
             )}
@@ -314,7 +337,7 @@ export function TaskCollaboration({
                   {copy.collaboration.draftReturn[lang]}
                 </button>
               )}
-              <button className={styles.ghostButton} onClick={onDiscard} type="button">
+              <button className={styles.ghostButton} onClick={discard} type="button">
                 {copy.collaboration.discard[lang]}
               </button>
             </>
@@ -337,7 +360,7 @@ export function TaskCollaboration({
                 </button>
               )}
               {hook.draftGuard.canDiscard && (
-                <button className={styles.ghostButton} onClick={onDiscard} type="button">
+                <button className={styles.ghostButton} onClick={discard} type="button">
                   {copy.collaboration.draftDiscard[lang]}
                 </button>
               )}
@@ -390,7 +413,7 @@ export function TaskCollaboration({
       {hook.outcome === 'error' && retry === null && activeDraft !== null && (
         <FeedbackPanel
           actions={
-            <button className={styles.ghostButton} onClick={onDiscard} type="button">
+            <button className={styles.ghostButton} onClick={discard} type="button">
               {copy.collaboration.discard[lang]}
             </button>
           }
@@ -404,7 +427,7 @@ export function TaskCollaboration({
       {hook.outcome === 'invalid' && activeDraft !== null && (
         <FeedbackPanel
           actions={
-            <button className={styles.ghostButton} onClick={onDiscard} type="button">
+            <button className={styles.ghostButton} onClick={discard} type="button">
               {copy.collaboration.discard[lang]}
             </button>
           }
@@ -417,7 +440,7 @@ export function TaskCollaboration({
       {hook.outcome === 'forbidden' && activeDraft !== null && (
         <FeedbackPanel
           actions={
-            <button className={styles.ghostButton} onClick={onDiscard} type="button">
+            <button className={styles.ghostButton} onClick={discard} type="button">
               {copy.collaboration.discard[lang]}
             </button>
           }
@@ -428,6 +451,7 @@ export function TaskCollaboration({
       )}
 
       <TaskRelations
+        forms={formBindings}
         hook={{
           collaboration: {
             relations: hook.collaboration['relations'],
@@ -451,6 +475,7 @@ export function TaskCollaboration({
         task={task}
       />
       <TaskChecklist
+        forms={formBindings}
         hook={{
           collaboration: { checklist: hook.collaboration['checklist'] },
           mutationPending: hook.mutationPending,
@@ -467,6 +492,7 @@ export function TaskCollaboration({
         task={task}
       />
       <TaskComments
+        forms={formBindings}
         hook={{
           collaboration: { comments: hook.collaboration['comments'] },
           mutationPending: hook.mutationPending,

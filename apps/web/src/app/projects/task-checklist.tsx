@@ -12,18 +12,19 @@ import {
   useLocale,
 } from './project-ui';
 import { copy } from './strings';
-import type { TaskChecklistPort } from './task-collaboration-view';
+import type { TaskChecklistPort, CollaborationFormBindings } from './task-collaboration-view';
 import styles from './projects.module.css';
 
 export function TaskChecklist({
   hook,
-  onDiscard,
+  forms,
   onStage,
   onSubmit,
   projectArchived,
   task,
 }: {
   hook: TaskChecklistPort;
+  forms: CollaborationFormBindings;
   onDiscard: () => void;
   onStage: (command: ProjectCommand) => void;
   onSubmit: () => void;
@@ -37,16 +38,21 @@ export function TaskChecklist({
   const archived = projectArchived || task.archivedAt !== null;
   const stale = slot.stale || slot.status !== 'ready';
   const retrying = hook.collaborationRetryTarget !== null;
-  const collaborationDraft =
-    hook.collaborationDraft?.taskId === task.id ? hook.collaborationDraft : null;
-  const addDraft = collaborationDraft?.type === 'add-checklist-item' ? collaborationDraft : null;
-  const editDraft =
-    collaborationDraft?.type === 'edit-checklist-item' && collaborationDraft.text !== undefined
-      ? collaborationDraft
-      : null;
+  const editor = forms.editor?.taskId === task.id ? forms.editor : null;
+  const addDraft = editor?.form === 'checklist-add' ? { ...editor, text: forms.value } : null;
+  const editDraft = editor?.form === 'checklist-edit' ? { ...editor, text: forms.value } : null;
   const otherDraft = hook.draftGuard.kind !== 'none' && addDraft === null && editDraft === null;
-  const anyChecklistDraft = addDraft !== null || editDraft !== null;
-  const disabled = archived || pending || retrying || stale || otherDraft;
+  const anyChecklistDraft = (addDraft !== null && forms.active) || editDraft !== null;
+  const disabled =
+    archived ||
+    pending ||
+    retrying ||
+    stale ||
+    otherDraft ||
+    (editDraft !== null &&
+      (data?.capabilities.canEdit !== true ||
+        !data.items.some((item) => item.id === editDraft.itemId && item.capabilities.canEdit))) ||
+    (addDraft !== null && data?.capabilities.canCreate !== true);
   const [removeId, setRemoveId] = useState<string | null>(null);
   const canCreate = data?.capabilities.canCreate === true && !archived;
   const canEditPage = data?.capabilities.canEdit === true && !archived;
@@ -59,35 +65,14 @@ export function TaskChecklist({
     setRemoveId(null);
   }, [task.id]);
 
-  function stageAdd(text: string) {
-    if (!canCreate || disabled || (anyChecklistDraft && addDraft === null)) return;
-    if (text.trim().length === 0) {
-      if (addDraft !== null) onDiscard();
-      return;
-    }
-    onStage({
-      type: 'add-checklist-item',
-      workspaceId: task.workspaceId,
-      projectId: task.projectId,
-      taskId: task.id,
-      expectedVersion: task.version,
-      text,
-      beforeItemId: null,
-    });
-  }
-
-  function stageEdit(itemId: string, text: string) {
-    if (!canEditPage || disabled || (anyChecklistDraft && editDraft?.itemId !== itemId)) return;
-    onStage({
-      type: 'edit-checklist-item',
-      workspaceId: task.workspaceId,
-      projectId: task.projectId,
-      taskId: task.id,
-      expectedVersion: task.version,
-      itemId,
-      text,
-    });
-  }
+  const target = {
+    kind: 'collaboration' as const,
+    workspaceId: task.workspaceId,
+    projectId: task.projectId,
+    taskId: task.id,
+    version: task.version,
+  };
+  const addTarget = { ...target, form: 'checklist-add' as const };
 
   function toggleItem(itemId: string, completedState: boolean) {
     if (!canEditPage || disabled || anyChecklistDraft) return;
@@ -132,11 +117,7 @@ export function TaskChecklist({
   }
 
   function cancelEdit(itemId: string) {
-    onDiscard();
-    requestAnimationFrame(() => {
-      const opener = document.querySelector<HTMLElement>(`[data-checklist-edit="${itemId}"]`);
-      (opener ?? document.getElementById('collab-checklist-heading'))?.focus();
-    });
+    if (editDraft?.itemId === itemId) forms.discard();
   }
 
   if (data === null) {
@@ -262,10 +243,12 @@ export function TaskChecklist({
                 <div className={styles.checklistMain}>
                   {editing ? (
                     <form
+                      tabIndex={-1}
                       className={styles.checklistEditForm}
                       onSubmit={(event) => {
                         event.preventDefault();
-                        if ((editDraft?.text ?? '').trim().length > 0) onSubmit();
+                        if (!disabled)
+                          forms.submit({ ...target, form: 'checklist-edit', itemId: item.id });
                       }}
                     >
                       <label className={styles.srOnly} htmlFor={`checklist-edit-${item.id}`}>
@@ -276,13 +259,20 @@ export function TaskChecklist({
                         disabled={disabled}
                         id={`checklist-edit-${item.id}`}
                         maxLength={500}
-                        onChange={(event) => stageEdit(item.id, event.currentTarget.value)}
+                        aria-invalid={forms.invalid}
+                        onBlur={forms.blur}
+                        onChange={(event) =>
+                          forms.change(
+                            { ...target, form: 'checklist-edit', itemId: item.id },
+                            event.currentTarget.value,
+                          )
+                        }
                         value={editDraft?.text ?? ''}
                       />
                       <div className={styles.collabRowActions}>
                         <button
                           className={styles.secondary}
-                          disabled={pending || (editDraft?.text ?? '').trim().length === 0}
+                          disabled={disabled || (editDraft?.text ?? '').trim().length === 0}
                           type="submit"
                         >
                           {copy.collaboration.checklistSave[lang]}
@@ -335,7 +325,12 @@ export function TaskChecklist({
                         className={styles.iconButton}
                         data-checklist-edit={item.id}
                         disabled={itemDisabled || pending}
-                        onClick={() => stageEdit(item.id, item.text)}
+                        onClick={() =>
+                          forms.begin(
+                            { ...target, form: 'checklist-edit', itemId: item.id },
+                            item.text,
+                          )
+                        }
                         type="button"
                       >
                         <IconEdit size={16} />
@@ -362,10 +357,11 @@ export function TaskChecklist({
 
       {canCreate && (
         <form
+          tabIndex={-1}
           className={styles.collabInlineForm}
           onSubmit={(event) => {
             event.preventDefault();
-            if (addDraft !== null && addDraft.text.trim().length > 0) onSubmit();
+            if (!disabled) forms.submit(addTarget);
           }}
         >
           <label className={styles.srOnly} htmlFor="collab-checklist-add">
@@ -375,7 +371,14 @@ export function TaskChecklist({
             disabled={disabled || (anyChecklistDraft && addDraft === null)}
             id="collab-checklist-add"
             maxLength={500}
-            onChange={(event) => stageAdd(event.currentTarget.value)}
+            aria-invalid={addDraft !== null && forms.invalid}
+            onFocus={() => {
+              if (!disabled) forms.begin(addTarget);
+            }}
+            onBlur={forms.blur}
+            onChange={(event) => {
+              if (!disabled) forms.change(addTarget, event.currentTarget.value);
+            }}
             placeholder={copy.collaboration.checklistPlaceholder[lang]}
             type="text"
             value={addDraft?.text ?? ''}
