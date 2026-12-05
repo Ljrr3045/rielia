@@ -33,8 +33,10 @@ The sole worker uses no delegates and changes no global configuration.
 Root independently adopted the exact protected web baseline and released the
 final local gates. Numerical adoption, normal coverage, infrastructure and local
 artifact packaging are complete; the coherent local commit uses both actual Git
-hooks. Root controls publication, review and merge. These six templates have
-local migration evidence; coordinator acceptance remains pending.
+hooks. The complete batch is published in
+[Draft PR83](https://github.com/Ljrr3045/rielia/pull/83), initially at `239371d`.
+Root controls the final Draft batch, review and merge. Current-head CI, completed
+native Kilo feedback and coordinator acceptance remain pending.
 
 ## Field and command owners
 

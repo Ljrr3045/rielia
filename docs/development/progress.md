@@ -18,8 +18,9 @@ Released normal1,589/208, infrastructure55/55 and local17-report/3,602,165-byte
 packaging pass without upload. Fifteen reports match measure2;29 positive-only web
 hit slots retain exact maps/masks/summaries/manifests/normalized LCOV, cause
 UNVERIFIED. Numerical adoption and final local gates are complete; the coherent
-commit uses both actual Git hooks. Coordinator publication/CI/Kilo/acceptance
-remain pending; full T38 and named debts remain OPEN.
+commit uses both actual Git hooks. The complete batch is published in
+[Draft PR83](https://github.com/Ljrr3045/rielia/pull/83). Current-head CI, native Kilo
+and coordinator acceptance remain pending; full T38 and named debts remain OPEN.
 [PR82's final bounded decision](https://github.com/Ljrr3045/rielia/pull/82#issuecomment-7439265040)
 accepts F07–F09 and supersedes its dated pending snapshots below.
 

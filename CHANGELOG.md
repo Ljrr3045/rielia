@@ -15,7 +15,8 @@ This records repository changes. No application version has been released.
   infrastructure55/55 and local17-report/3,602,165-byte packaging pass without upload.
   Positive-only raw hit variations retain exact maps/masks/summaries/manifests/
   normalized LCOV, cause UNVERIFIED. Local gates and both actual Git hooks govern
-  the coherent commit; coordinator publication/review/acceptance remain pending.
+  the coherent commit, published in [Draft PR83](https://github.com/Ljrr3045/rielia/pull/83).
+  Current-head CI, native review and coordinator acceptance remain pending.
   Full T38 and all named debts remain open in the
   [receipt](docs/development/t38-discovery-sprint-forms.md).
 
