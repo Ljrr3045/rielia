@@ -1,0 +1,23 @@
+CHANGELOG.md
+  s_1ccafe1716d502::t_b2f7e6c673e201 13-15
+docs/development/progress.md
+  s_1ccafe1716d502::t_340889fc8cfb54 9-11
+docs/development/t38-testing-tooling.md
+  s_1ccafe1716d502::t_810cd4311f2007 8-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4054d588116e506a069f42257c99a5d42fcb40cb",
+  "prompts": {},
+  "sessions": {
+    "s_1ccafe1716d502": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24710-0bb0-7912-9a5f-e3e93fe3854a",
+        "model": "unknown"
+      },
+      "human_author": "Ljrr3045 <ljrr3045@gmail.com>"
+    }
+  }
+}
