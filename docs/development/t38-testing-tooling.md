@@ -5,7 +5,8 @@ exact fast-check **4.11.0** and pure-rand **8.4.2** only to the existing isolate
 unit-tool graph, four contract properties, and three previously deferred assertion
 repairs. Production schemas, application behavior, CI, providers, source selection,
 floors and historical pre-unit baselines remain unchanged. The coordinator has adopted exact current-baseline provenance; local gates are
-complete, while publication/current-head CI/native review remain coordinator gates.
+complete. [Draft PR84](https://github.com/Ljrr3045/rielia/pull/84) publishes the
+complete batch; current-head CI/native review and acceptance remain coordinator gates.
 
 [PR83's final decision](https://github.com/Ljrr3045/rielia/pull/83#issuecomment-7441442232)
 accepts exactly F10–F12 at reviewed `40da823e`, merged `e6412e78`, with identical tree

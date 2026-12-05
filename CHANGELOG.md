@@ -10,8 +10,9 @@ This records repository changes. No application version has been released.
   deferred RTL/browser candidates and the passing corrected browser follow-up.
   Root adopts exactly four current provenance-only baselines; normal1,593/208
   and17 local reports/3,602,522bytes match measure exactly, without upload. Four
-  historical pre-unit baselines and production behavior stay unchanged; remote delivery
-  and current-head CI/review remain gated. PR83
+  historical pre-unit baselines and production behavior stay unchanged.
+  [Draft PR84](https://github.com/Ljrr3045/rielia/pull/84) publishes the batch;
+  current-head CI/review and acceptance remain pending. PR83
   accepts all18 form templates under the linked bounded decisions; full T38 stays open.
 
 - Migrate the remaining six F10–F12 discovery/sprint form templates to RHF:
